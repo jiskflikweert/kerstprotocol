@@ -544,7 +544,7 @@ function connect(code){
     client=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{connectTimeout:9000,reconnectPeriod:3000,clean:true});
   }catch(e){netBadge('Geen verbinding');return}
   client.on('connect',()=>{
-    connected=true;netBadge('');
+    connected=true;netBadge('');if(!isTV)keepMe();
     client.subscribe('kerstspel/'+room+'/state',()=>{
       // even luisteren of er al een kamer bestaat; pas daarna mogen we zelf zenden
       setTimeout(()=>{ netReady=true; publish(); },2500);
@@ -629,7 +629,8 @@ function tvHTML(){
   const p=S.current?byName(S.current):null;
   if(S.screen==='lobby')return `<div class="tvwrap">${top}<div class="tvtitle">Doe mee op je telefoon</div>
     <p class="tvsub">Ga naar</p><div class="tvlink">jiskflikweert.github.io/kerstprotocol</div>
-    <p class="tvsub">en vul deze kamercode in:</p><div class="tvcode">${esc(room)}</div>${tvPlayers()}</div>`;
+    <p class="tvsub">en vul deze kamercode in:</p><div class="tvcode">${esc(room)}</div>
+    <p class="tvsub" style="font-size:clamp(20px,2.3vw,32px)">${S.players.length} ${S.players.length===1?'speler':'spelers'} klaar</p>${tvPlayers()}</div>`;
   if(S.screen==='wheel')return `<div class="tvwrap">${top}<div class="tvtitle">Wie is er aan de beurt?</div>
     <div id="wheelwrap"><span id="pointer">🔻</span><canvas id="wheelcv" width="760" height="760"></canvas></div>
     <p class="tvsub">Nog aan de beurt: <b style="color:var(--gold2)">${remaining().map(esc).join(', ')}</b></p></div>`;
@@ -706,7 +707,9 @@ function head(){
 /* ---- lobby ---- */
 function lobbyOthers(){
   if(!S.players.length)return '<p class="sub">Nog niemand. Deel de code hierboven.</p>';
-  return S.players.map(p=>`<div class="lobbyrow">${avInline(p)}<b>${esc(p.name)}</b>${p.id===me.id?'<span class="pill">jij</span>':''}</div>`).join('');
+  const n=S.players.length;
+  return `<p class="plabel" style="margin-bottom:10px">${n} ${n===1?'speler':'spelers'} in de kamer</p>`+
+    S.players.map(p=>`<div class="lobbyrow">${avInline(p)}<b>${esc(p.name)}</b>${p.id===me.id?'<span class="pill">jij</span>':''}</div>`).join('');
 }
 function lobbyHTML(){
   const mine=myPlayer();
@@ -931,7 +934,23 @@ function setupWheel(){
     })();
   }else{if(sp)rot=sp.to;drawWheel();spinRAF=requestAnimationFrame(function g(){if(S.screen==='wheel'){drawWheel();spinRAF=requestAnimationFrame(g)}})}
 }
+let keepT=null;
+function keepMe(){
+  clearInterval(keepT);
+  keepT=setInterval(()=>{
+    if(isTV||!connected||!netReady)return;
+    const naam=(me.name||'').trim();
+    const mp=myPlayer();
+    if(!mp){
+      // bij gelijktijdig inloggen kan je entry overschreven zijn: zet jezelf er weer in
+      bump(()=>{S.players.push({id:me.id,name:naam||('Speler '+(S.players.length+1)),av:me.av})});
+      return;
+    }
+    if(naam&&mp.name!==naam)bump(()=>{mp.name=naam});
+  },2500);
+}
 function dropMe(){
+  clearInterval(keepT);
   // een tv is nooit een speler: haal dit toestel uit de lijst, ook als het eerder meedeed
   let tries=0;
   const t=setInterval(()=>{
