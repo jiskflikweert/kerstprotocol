@@ -69,7 +69,6 @@ p.sub{text-align:center;color:var(--dim);margin:8px 0 20px;font-size:17px}
 .pcard .mid{flex:1;min-width:0}
 .pcard input{width:100%;min-height:48px;padding:8px 12px;border-radius:12px;background:#07190f;border:2px solid var(--line);color:var(--ink);font:700 18px Inter,sans-serif}
 .pcard input:focus{outline:3px solid var(--gold);outline-offset:1px}
-.pcard .rolerow{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13.5px;color:var(--gold);font-weight:700}
 .pcard .acts{flex:none;display:grid;gap:6px}
 .pcard .acts button{width:48px;height:40px;border-radius:11px;border:2px solid var(--line);background:#ffffff08;font-size:18px;line-height:1}
 .share{margin-top:28px;padding-top:20px;border-top:1px dashed #ffffff22}
@@ -112,13 +111,6 @@ p.sub{text-align:center;color:var(--dim);margin:8px 0 20px;font-size:17px}
 .opt.on{border-color:var(--gold);background:#2a2210;color:var(--gold2);box-shadow:0 0 0 2px #edc57155}
 .opt .sw{width:34px;height:34px;border-radius:50%;border:2px solid #0006}
 .opt .em{font-size:26px}
-.rolelist{display:grid;gap:10px}
-.rolecard{display:flex;gap:12px;align-items:flex-start;padding:13px;border-radius:16px;background:#07190f;border:2px solid var(--line);text-align:left;width:100%}
-.rolecard.on{border-color:var(--gold);background:#2a2210}
-.rolecard .ri{flex:none;font-size:30px;width:40px;text-align:center}
-.rolecard .rn{display:block;font-weight:800;font-size:17px}
-.rolecard .rp{display:block;font-size:14px;color:var(--dim);font-weight:500;line-height:1.35;margin-top:2px}
-.rolecard.on .rn{color:var(--gold2)}
 </style>
 <section id="editor" class="view">
   <div class="stage">
@@ -204,6 +196,10 @@ p.sub{text-align:center;color:var(--dim);margin:8px 0 20px;font-size:17px}
 .pn{display:flex;align-items:center;gap:9px;min-height:62px;padding:8px 10px;border-radius:15px;background:#07190f;border:2px solid var(--line);font-weight:700;font-size:16px;text-align:left}
 .pn svg{flex:none;width:32px;height:38px}
 .pn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn.on{border-color:var(--gold);background:#2a2210;color:var(--gold2);box-shadow:0 0 0 2px #edc57155}
+.plabel{text-align:center;color:var(--dim);font-size:16px;margin-bottom:12px}
+.lotbox{display:grid;place-items:center;min-height:130px;border-radius:20px;background:linear-gradient(170deg,#43350f,#1d2b1f);border:2px solid var(--gold);box-shadow:var(--sh)}
+#lotname{font-family:Fraunces;font-weight:900;font-size:clamp(30px,9vw,52px);color:var(--gold2);text-align:center;padding:0 12px;word-break:break-word}
 </style>
 <section id="play" class="view">
   <div id="playhead">—</div>
@@ -238,7 +234,6 @@ p.sub{text-align:center;color:var(--dim);margin:8px 0 20px;font-size:17px}
 #win svg.big{width:190px;height:228px;filter:drop-shadow(0 16px 20px #000a);animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 #winname{font-family:Fraunces;font-weight:900;font-size:clamp(40px,13vw,80px);line-height:1.02;color:var(--gold2);word-break:break-word}
-#winrole{color:var(--gold);font-size:17px;font-weight:700}
 #win .lbl{color:var(--dim);font-size:19px}
 #win .btn{max-width:340px}
 </style>
@@ -246,7 +241,6 @@ p.sub{text-align:center;color:var(--dim);margin:8px 0 20px;font-size:17px}
   <div id="winav"></div>
   <div class="lbl">Aan de beurt:</div>
   <div id="winname">—</div>
-  <div id="winrole"></div>
   <button class="btn gold" id="winclose" style="margin-top:8px">Kies een spel</button>
 </div>
 
@@ -524,18 +518,6 @@ const BUILD=['slank','gewoon','stevig'];
 const BUILDLBL={slank:'Slank',gewoon:'Gewoon',stevig:'Stevig'};
 const PAT=['effen','strepen','sterren','zigzag'];
 const PATLBL={effen:'Effen',strepen:'Strepen',sterren:'Sterren',zigzag:'Zigzag'};
-const ROLES=[
- {id:'kerstman',ic:'🎅',n:'De Kerstman',p:'Bij twijfel of gelijkspel beslis jij wie het cadeau krijgt.'},
- {id:'elf',ic:'🧝',n:'De Elf',p:'Eén keer per avond mag je jouw beurt doorgeven aan iemand anders.'},
- {id:'rendier',ic:'🦌',n:'Het Rendier',p:'Eén keer per avond mag je een extra beurt opeisen.'},
- {id:'grinch',ic:'😈',n:'De Grinch',p:'Eén keer per avond mag je een ongeopend cadeau van iemand afpakken.'},
- {id:'engel',ic:'👼',n:'De Engel',p:'Eén keer per avond mag je jouw cadeau aan iemand anders geven.'},
- {id:'sneeuwpop',ic:'⛄',n:'De Sneeuwpop',p:'Eén keer per avond mag je een kaartje weigeren en een nieuwe pakken.'},
- {id:'koekje',ic:'🍪',n:'Het Koekjesmonster',p:'Eén keer per avond mag je om een hint vragen.'},
- {id:'ster',ic:'⭐',n:'De Ster',p:'Jij mag bepalen wie er na jou aan de beurt is.'}
-];
-const roleById=id=>ROLES.find(r=>r.id===id)||ROLES[0];
-
 let UID=0;
 function avatarSVG(a,inner){
   const id='c'+(UID++);
@@ -593,13 +575,13 @@ let players=LS.get('kp4_players',null);
 if(!players){
   const old=LS.get('kp3_names',null);
   players=(old&&old.filter(n=>n&&n.trim()).length?old.filter(n=>n&&n.trim()):['','','',''])
-    .map(n=>({name:(n||'').trim(),role:pick(ROLES).id,av:randAv()}));
-  while(players.length<3)players.push({name:'',role:pick(ROLES).id,av:randAv()});
+    .map(n=>({name:(n||'').trim(),av:randAv()}));
+  while(players.length<3)players.push({name:'',av:randAv()});
 }
 let gifts=LS.get('kp4_gifts',{});
 let turnDone=LS.get('kp4_done',[]);
 let roundNo=LS.get('kp4_round',1);
-let current=null,view='setup',timers=[],wheelList=[],editIdx=0,editTab='rol';
+let current=null,view='setup',timers=[],wheelList=[],editIdx=0,editTab='lijf';
 const save=()=>{LS.set('kp4_players',players);LS.set('kp4_gifts',gifts);LS.set('kp4_done',turnDone);LS.set('kp4_round',roundNo)};
 const clearTimers=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t);cancelAnimationFrame(t)});timers=[]};
 const filled=()=>players.filter(p=>p.name.trim()).map(p=>p.name.trim());
@@ -630,13 +612,10 @@ function tally(){
 
 /* ===================== spelerslijst ===================== */
 function renderPlayers(){
-  $('#plist').innerHTML=players.map((p,i)=>{
-    const r=roleById(p.role);
-    return `<div class="pcard"><div class="av">${avInline(p)}</div>
-      <div class="mid"><input data-i="${i}" value="${esc(p.name)}" placeholder="Naam speler ${i+1}" autocomplete="off" enterkeyhint="done">
-        <div class="rolerow">${r.ic} ${esc(r.n)}</div></div>
-      <div class="acts"><button data-edit="${i}" aria-label="Poppetje aanpassen">✏️</button><button data-del="${i}" aria-label="Weghalen">×</button></div></div>`;
-  }).join('');
+  $('#plist').innerHTML=players.map((p,i)=>
+    `<div class="pcard"><div class="av">${avInline(p)}</div>
+      <div class="mid"><input data-i="${i}" value="${esc(p.name)}" placeholder="Naam speler ${i+1}" autocomplete="off" enterkeyhint="done"></div>
+      <div class="acts"><button data-edit="${i}" aria-label="Poppetje aanpassen">✏️</button><button data-del="${i}" aria-label="Weghalen">×</button></div></div>`).join('');
 }
 $('#plist').addEventListener('input',e=>{const i=e.target.dataset.i;if(i===undefined)return;players[+i].name=e.target.value;save()});
 $('#plist').addEventListener('click',e=>{
@@ -644,7 +623,7 @@ $('#plist').addEventListener('click',e=>{
   if(ed){openEditor(+ed.dataset.edit);return}
   if(dl&&players.length>2){players.splice(+dl.dataset.del,1);save();renderPlayers();tone(300,.07)}
 });
-$('#addp').onclick=()=>{if(players.length>=12)return;players.push({name:'',role:pick(ROLES).id,av:randAv()});save();renderPlayers();openEditor(players.length-1)};
+$('#addp').onclick=()=>{if(players.length>=12)return;players.push({name:'',av:randAv()});save();renderPlayers();openEditor(players.length-1)};
 $('#setupdone').onclick=()=>{
   if(filled().length<2){$('#setuperr').textContent='Vul minstens twee namen in.';buzz();return}
   $('#setuperr').textContent='';go('spinview');
@@ -652,8 +631,8 @@ $('#setupdone').onclick=()=>{
 $('#editnames').onclick=()=>{renderPlayers();go('setup')};
 
 /* ===================== poppetje-editor ===================== */
-const TABS=[['rol','Rol'],['lijf','Lijf'],['haar','Haar'],['gezicht','Gezicht'],['hoofd','Hoofd'],['kleren','Kleren']];
-function openEditor(i){editIdx=i;editTab='rol';drawEditor();go('editor')}
+const TABS=[['lijf','Lijf'],['haar','Haar'],['gezicht','Gezicht'],['hoofd','Hoofd'],['kleren','Kleren']];
+function openEditor(i){editIdx=i;editTab='lijf';drawEditor();go('editor')}
 function drawEditor(){
   const p=players[editIdx];
   $('#bigav').innerHTML=avatarSVG(p.av,true);
@@ -662,9 +641,6 @@ function drawEditor(){
   const A=p.av;
   const sw=(c)=>`<span class="sw" style="background:${c}"></span>`;
   let h='';
-  if(editTab==='rol'){
-    h='<div class="rolelist">'+ROLES.map(r=>`<button class="rolecard ${p.role===r.id?'on':''}" data-role="${r.id}"><span class="ri">${r.ic}</span><span><span class="rn">${esc(r.n)}</span><span class="rp">${esc(r.p)}</span></span></button>`).join('')+'</div>';
-  }
   if(editTab==='lijf'){
     h='<div class="opts">'+BUILD.map(b=>`<button class="opt ${A.build===b?'on':''}" data-set="build" data-v="${b}"><span>${BUILDLBL[b]}</span></button>`).join('')+'</div>'
      +'<p class="sub" style="margin:16px 0 8px">Huidskleur</p><div class="opts">'+SKINS.map((c,k)=>`<button class="opt ${A.skin===k?'on':''}" data-set="skin" data-v="${k}">${sw(c)}</button>`).join('')+'</div>';
@@ -689,14 +665,13 @@ function drawEditor(){
 }
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;editTab=b.dataset.tab;tone(640,.05);drawEditor()});
 $('#optarea').addEventListener('click',e=>{
-  const r=e.target.closest('[data-role]'), o=e.target.closest('[data-set]');
-  if(r){players[editIdx].role=r.dataset.role;tone(760,.07)}
-  else if(o){const k=o.dataset.set,v=o.dataset.v;players[editIdx].av[k]=/^\d+$/.test(v)?+v:v;tone(700,.05)}
-  else return;
+  const o=e.target.closest('[data-set]');
+  if(!o)return;
+  const k=o.dataset.set,v=o.dataset.v;players[editIdx].av[k]=/^\d+$/.test(v)?+v:v;tone(700,.05);
   save();drawEditor();
 });
 $('#ename').addEventListener('input',e=>{players[editIdx].name=e.target.value;save()});
-$('#randomize').onclick=()=>{players[editIdx].av=randAv();players[editIdx].role=pick(ROLES).id;save();drawEditor();tone(900,.09,'triangle');vibe(30)};
+$('#randomize').onclick=()=>{players[editIdx].av=randAv();save();drawEditor();tone(900,.09,'triangle');vibe(30)};
 $('#edone').onclick=()=>{save();renderPlayers();go('setup')};
 $('#delp').onclick=()=>{if(players.length>2){players.splice(editIdx,1);save();renderPlayers();go('setup')}else{buzz()}};
 
@@ -751,10 +726,9 @@ $('#spin').onclick=()=>{
     if(p<1)timers.push(requestAnimationFrame(step));
     else{
       spinning=false;current=list[segIndex(rot,list.length)]||list[0];
-      const pl=byName(current),r=roleById(pl.role);
+      const pl=byName(current);
       $('#winav').innerHTML=`<svg viewBox="0 0 100 120" class="big">${avatarSVG(pl.av,true)}</svg>`;
       $('#winname').textContent=current;
-      $('#winrole').textContent=r.ic+' '+r.n;
       $('#win').classList.add('on');fanfare();vibe([60,70,60]);
     }
   })(t0);
@@ -763,9 +737,9 @@ $('#winclose').onclick=()=>{$('#win').classList.remove('on');openMenu()};
 
 /* ===================== keuzes ===================== */
 function openMenu(){
-  const p=byName(current),r=roleById(p.role);
+  const p=byName(current);
   $('#pickhead').innerHTML=avInline(p)+`<h2 class="t" style="font-size:clamp(23px,6.4vw,30px)">${esc(current)}</h2>`;
-  $('#pickrole').innerHTML=`<b style="color:var(--gold)">${r.ic} ${esc(r.n)}</b> — ${esc(r.p)}`;
+  $('#pickrole').textContent='Kies zelf welk spel je doet.';
   $('#gamemenu').innerHTML=GAMES.map(g=>
     `<button class="mbtn" data-g="${g.id}"><span class="ic">${g.ic}</span><span class="tx"><span class="tt">${esc(g.t)}</span><span class="ds">${esc(g.d)}</span></span></button>`).join('');
   go('pickgame');
@@ -785,16 +759,44 @@ $('#thememenu').addEventListener('click',e=>{const b=e.target.closest('[data-t]'
 /* ===================== spellen ===================== */
 const BODY=$('#playbody'),FOOT=$('#playfoot');
 function head(txt){const p=byName(current);$('#playhead').innerHTML=avInline(p)+'<span>'+txt+'</span>'}
+function drawLots(el,arr,onPick){
+  const w=pick(arr);
+  el.innerHTML='<div class="plabel">Meerdere goed — de app loot wie het cadeau pakt…</div><div class="lotbox"><div id="lotname">…</div></div>';
+  let i=0,n=0,delay=55;
+  (function tick(){
+    const el2=$('#lotname');if(!el2)return;
+    n++;
+    if(n>=18){el2.textContent=w;fanfare();vibe([70,60,70]);timers.push(setTimeout(()=>onPick(w),1200));return}
+    el2.textContent=arr[i++%arr.length];tone(920,.03,'square',.07);
+    delay*=1.10;timers.push(setTimeout(tick,delay));
+  })();
+}
 function namePicker(el,label,onPick){
-  el.innerHTML=`<div style="text-align:center;color:var(--dim);font-size:16px;margin-bottom:12px">${esc(label)}</div>
-    <div class="picknames">${players.filter(p=>p.name.trim()).map(p=>`<button class="pn" data-n="${esc(p.name.trim())}">${avInline(p)}<span>${esc(p.name.trim())}</span></button>`).join('')}</div>`;
-  el.querySelector('.picknames').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)onPick(b.dataset.n)});
+  const sel=new Set();
+  function render(){
+    const a=[...sel];
+    const lbl=a.length===0?'Tik aan wie het goed had':a.length===1?('🎁 '+a[0]+' pakt een cadeau'):('🎲 Loot wie het cadeau pakt — '+a.length+' goed');
+    el.innerHTML=`<div class="plabel">${esc(label)}</div>
+      <div class="picknames">${players.filter(p=>p.name.trim()).map(p=>{const n=p.name.trim();
+        return `<button class="pn ${sel.has(n)?'on':''}" data-n="${esc(n)}">${avInline(p)}<span>${esc(n)}</span></button>`}).join('')}</div>
+      <div class="gap"></div>
+      <button class="btn ${a.length?'gold':'ghost'}" id="pconfirm">${esc(lbl)}</button>`;
+    el.querySelector('.picknames').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;
+      const n=b.dataset.n;sel.has(n)?sel.delete(n):sel.add(n);tone(sel.has(n)?760:420,.06);render()};
+    el.querySelector('#pconfirm').onclick=()=>{
+      const a2=[...sel];
+      if(!a2.length){buzz();return}
+      if(a2.length===1)return onPick(a2[0]);
+      drawLots(el,a2,onPick);
+    };
+  }
+  render();
 }
 function awardTo(name){gifts[name]=(gifts[name]||0)+1;save();fanfare();vibe([50,60,50]);endTurn()}
 function toResult(title,sub){clearTimers();$('#resulttitle').textContent=title;$('#resultsub').textContent=sub;$('#someoneslot').innerHTML='';$('#giftline2').innerHTML=tally();go('result')}
 $('#won').onclick=()=>{gifts[current]=(gifts[current]||0)+1;save();fanfare();vibe([50,60,50]);endTurn()};
 $('#lost').onclick=()=>{tone(300,.12);endTurn()};
-$('#someone').onclick=()=>{tone(680,.07);namePicker($('#someoneslot'),'Wie pakt het cadeau?',awardTo)};
+$('#someone').onclick=()=>{tone(680,.07);namePicker($('#someoneslot'),'Tik aan wie het cadeau verdient.',awardTo)};
 
 function startGame(id){
   if(id==='stelling')return startStelling();
@@ -844,7 +846,7 @@ function startStelling(){
       $('#answerslot').innerHTML=`<div class="answerbox" style="${it.a?'':'border-color:var(--red)'}"><div class="al" style="${it.a?'':'color:var(--red)'}">Het antwoord</div><div class="av2" style="${it.a?'':'color:#ff9d8a'}">${it.a?'WAAR':'NIET WAAR'}</div></div>`;
       tone(it.a?760:300,.18,'triangle');
       FOOT.innerHTML='<div id="who"></div><div class="gap"></div><button class="btn ghost small" id="nobody">Niemand goed — andere stelling</button><div class="gap"></div><button class="btn ghost small" id="quitq2">Stoppen — ander spel</button>';
-      namePicker($('#who'),'Wie had het goed? Die pakt een cadeau.',awardTo);
+      namePicker($('#who'),'Tik iedereen aan die het goed had.',awardTo);
       $('#nobody').onclick=render;$('#quitq2').onclick=openMenu;
       scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
     };
@@ -868,7 +870,7 @@ function startQuiz(theme){
       $('#answerslot').innerHTML=`<div class="answerbox"><div class="al">Het antwoord</div><div class="av2">${esc(answer)}</div></div>`;
       tone(760,.14,'triangle');
       FOOT.innerHTML='<div id="who"></div><div class="gap"></div><button class="btn ghost small" id="nobody">Niemand goed — andere vraag</button><div class="gap"></div><button class="btn ghost small" id="quitq2">Stoppen — ander spel</button>';
-      namePicker($('#who'),est?'Wie zat het dichtste bij? Die pakt een cadeau.':'Wie had het goed? Die pakt een cadeau.',awardTo);
+      namePicker($('#who'),est?'Tik aan wie het dichtste bij zat.':'Tik aan wie het goed had.',awardTo);
       $('#nobody').onclick=render;$('#quitq2').onclick=openMenu;
       scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
     };
