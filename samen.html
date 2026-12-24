@@ -704,9 +704,9 @@ function tvHTML(){
   return `<div class="tvwrap">${top}</div>`;
 }
 function screenHTML(){
+  if(localView==='rescue')return rescueHTML();
   if(localView==='editor')return editorHTML();
   switch(S.screen){
-    case 'rescue': return rescueHTML();
     case 'lobby': return lobbyHTML();
     case 'editor': return editorHTML();
     case 'wheel': return wheelHTML();
