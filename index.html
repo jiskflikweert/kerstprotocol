@@ -3,23 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Het Kerstprotocol</title>
-<meta name="claude:search" content="Het Kerstprotocol is een kerst-partyspel dat iedereen op zijn eigen telefoon speelt om te bepalen wie de cadeaus onder de boom mag pakken. Eén spelleider-scherm met programma, scorebord en cadeauteller, en spelerstelefoons met geheime rollen, missies en vijf minigames: sneeuwbal stoppen, kerstquiz, kerstbal-geheugen, rendier-reflex en pakjes stapelen. Donker feestelijk thema met sneeuw, goud en kerstrood. Lijkt op Jackbox, Weerwolven of een digitaal gezelschapsspel.">
+<title>Wie mag er pakken?</title>
+<meta name="claude:search" content="Een eenvoudig kerst-partyspel dat bepaalt wie een cadeau onder de boom mag pakken. Een draairad wijst aan wie aan de beurt is; die persoon kiest zelf een spel: quiz met een thema naar keuze, uitbeelden, een lied neurien, wie-van-ons, tongbrekers of stop de ster. Grote knoppen, weinig tekst, geschikt voor kinderen en ouderen. Donker kerstthema met goud en rood.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#07130f;--bg2:#0d2019;--panel:#112a21;--panel2:#16362b;--line:#24503f;--ink:#f2efe6;--dim:#9fb8ab;--gold:#e8bf6a;--gold2:#f6dca4;--red:#d9452f;--green:#3fa776;--blue:#5aa9d6;--shadow:0 18px 40px -18px #000c}
+:root{--bg:#07130f;--bg2:#0e2219;--panel:#143024;--line:#2b5c46;--ink:#f6f3ea;--dim:#a8c2b4;--gold:#edc571;--gold2:#fae3b0;--red:#d9452f;--green:#3fa776}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg) 70%);color:var(--ink);font:400 16px/1.5 Inter,system-ui,sans-serif;min-height:100dvh;overflow-x:hidden}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:800;line-height:1.1;margin:0}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+body{overflow-x:hidden;background:radial-gradient(130% 80% at 50% 0%,var(--bg2),var(--bg) 70%);color:var(--ink);font:600 18px/1.45 Inter,system-ui,sans-serif;min-height:100dvh;-webkit-text-size-adjust:100%}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:900;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #snow{position:fixed;inset:0;z-index:0;pointer-events:none}
-#app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom))}
-.view{display:none}.view.on{display:block;animation:fade .35s ease}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#app{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:72px;padding:16px;border-radius:18px;background:var(--panel);border:2px solid var(--line);font-weight:700;font-size:20px;text-align:center}
+.btn:active{transform:scale(.985)}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b1d05;border-color:#c09a4a}
+.btn.red{background:linear-gradient(180deg,#e45a42,var(--red));color:#fff;border-color:#a33123}
+.btn.green{background:linear-gradient(180deg,#4cc08c,var(--green));color:#06241a;border-color:#2b7e59}
+.btn.small{min-height:56px;font-size:17px;padding:14px}
+.gap{height:12px}
 </style>
 </head>
 <body>
@@ -27,840 +33,410 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 <div id="app">
 
 <style>
-.brand{width:100%;display:flex;align-items:center;gap:10px;justify-content:center;margin:6px 0 18px}
-.brand .star{width:26px;height:26px;flex:none}
-.brand b{font-family:Fraunces;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--gold)}
-.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
-.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);font-weight:600;transition:transform .12s,background .2s}
-.btn:active{transform:scale(.98)}
-.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1d05;border-color:#b98f3c}
-.btn.red{background:linear-gradient(180deg,#e2543d,var(--red));color:#fff;border-color:#9c2e1d}
-.btn.ghost{background:transparent}
-.btn.sm{padding:11px 14px;width:auto;border-radius:11px;font-size:14px}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-.muted{color:var(--dim);font-size:14px}
-.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:6px}
-input,select{width:100%;padding:13px 14px;border-radius:12px;background:#0a1c16;border:1px solid var(--line);color:var(--ink);font:inherit}
-input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
-label{display:block;font-size:13px;color:var(--dim);margin:0 0 6px;font-weight:600}
-.field{margin-bottom:12px}
+#setup h1{font-size:clamp(32px,9vw,44px);text-align:center;margin-bottom:6px;background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+#setup p.lead{color:var(--dim);text-align:center;margin:0 0 22px}
+.nameitem{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.nameitem input{flex:1;min-width:0;min-height:58px;padding:12px 16px;border-radius:14px;background:#0a1c16;border:2px solid var(--line);color:var(--ink);font:600 19px Inter,sans-serif}
+.nameitem input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.nameitem button{flex:none;width:58px;height:58px;border-radius:14px;border:2px solid var(--line);color:var(--dim);font-size:26px;line-height:1}
 </style>
-<button class="brand" id="homebtn" aria-label="Naar het hoofdmenu"><svg class="star" viewBox="0 0 24 24" fill="none"><path d="M12 1.5l2.6 6.3 6.9.6-5.2 4.5 1.6 6.7L12 16.1 6.1 19.6l1.6-6.7L2.5 8.4l6.9-.6z" fill="#e8bf6a"/></svg><b>Het Kerstprotocol</b></button>
-
-<style>
-#welcome .hero{text-align:center;padding:8px 4px 16px}
-#welcome h1{font-size:clamp(32px,9vw,46px);background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-#welcome .sub{color:var(--dim);margin:10px auto 0;max-width:34ch}
-.steps{counter-reset:s;margin:0;padding:0;list-style:none}
-.steps li{counter-increment:s;display:flex;gap:12px;padding:9px 0;border-bottom:1px dashed #ffffff14;font-size:14.5px}
-.steps li:last-child{border:0}
-.steps li::before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#2a1d05;font-weight:700;font-size:13px;display:grid;place-items:center}
-</style>
-<section id="welcome" class="view on">
-  <div class="hero">
-    <h1>Wie mag er<br>pakken?</h1>
-    <p class="sub">Vijf minigames, geheime rollen en één Grinch bepalen de volgorde waarin de cadeaus onder de boom vandaan komen.</p>
-  </div>
-  <div class="card" id="resume" style="display:none">
-    <div class="eyebrow">Er loopt al een spel op deze telefoon</div>
-    <div id="resumebtns"></div>
-  </div>
-  <div class="card">
-    <button class="btn gold" data-go="host-setup">🎄 Ik ben de spelleider</button>
-    <div style="height:10px"></div>
-    <button class="btn" data-go="join">📱 Meespelen met een code</button>
-  </div>
-  <div class="card">
-    <div class="eyebrow">Hoe het werkt</div>
-    <ol class="steps">
-      <li>Eén iemand start als spelleider en vult de namen in.</li>
-      <li>Iedereen opent dezelfde link en typt de spelcode van 5 tekens in.</li>
-      <li>Elke telefoon toont jouw geheime rol en jouw eigen minigames.</li>
-      <li>Score roep je hardop; de spelleider tikt de winnaar aan.</li>
-      <li>Wie wint, pakt een cadeau. De finale verdeelt de rest.</li>
-    </ol>
-    <p class="muted" style="margin:12px 0 0">Telefoons praten niet met elkaar — de spelcode zorgt dat elk toestel exact hetzelfde spel uitrekent. Werkt dus ook met wankele wifi.</p>
-  </div>
+<section id="setup" class="view on">
+  <div style="font-size:48px;text-align:center">🎄</div>
+  <h1>Wie doen er mee?</h1>
+  <p class="lead">Typ de namen. Dit hoeft maar één keer.</p>
+  <div id="names"></div>
+  <button class="btn small" id="addname">+ Naam erbij</button>
+  <div class="gap"></div>
+  <button class="btn gold" id="setupdone">Klaar — beginnen</button>
+  <p id="setuperr" style="text-align:center;color:var(--red);min-height:24px;font-size:16px"></p>
 </section>
 
 <style>
-.namelist{display:grid;gap:8px;margin-bottom:10px}
-.nameitem{display:flex;gap:8px;align-items:center}
-.nameitem .seat{flex:none;width:30px;height:30px;border-radius:9px;background:#0a1c16;border:1px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--gold)}
-.nameitem button{flex:none;width:38px;height:44px;border-radius:11px;color:var(--dim);font-size:19px}
-.toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed #ffffff14}
-.toggle:last-of-type{border:0}
-.toggle .t{font-weight:600;font-size:15px}
-.toggle .d{font-size:13px;color:var(--dim)}
-.sw{flex:none;width:52px;height:30px;border-radius:30px;background:#0a1c16;border:1px solid var(--line);position:relative;transition:background .2s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:.2s}
-.sw[aria-pressed="true"]{background:var(--green);border-color:var(--green)}
-.sw[aria-pressed="true"]::after{left:26px;background:#fff}
+#wheelwrap{display:grid;place-items:center;margin:2px 0 14px;position:relative}
+#wheelcv{display:block;width:min(82vw,380px);height:min(82vw,380px);touch-action:manipulation}
+#pointer{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:32px;filter:drop-shadow(0 2px 6px #000a)}
+#spinview h2{text-align:center;font-size:clamp(26px,7.5vw,34px);margin-bottom:10px}
+#giftline{text-align:center;color:var(--dim);font-size:15px;margin-top:16px;line-height:1.6}
 </style>
-<section id="host-setup" class="view">
-  <div class="card">
-    <div class="eyebrow">Stap 1</div>
-    <h2 style="font-size:22px;margin-bottom:12px">Wie doen er mee?</h2>
-    <div class="namelist" id="namelist"></div>
-    <button class="btn ghost sm" id="addname">+ Speler toevoegen</button>
-  </div>
-  <div class="card">
-    <div class="eyebrow">Stap 2</div>
-    <h2 style="font-size:22px;margin-bottom:6px">Cadeaus</h2>
-    <div class="field" style="margin-top:12px">
-      <label for="giftcount">Hoeveel cadeaus liggen er onder de boom?</label>
-      <input id="giftcount" type="number" min="1" max="99" value="12" inputmode="numeric">
-    </div>
-    <p class="muted">Na elke gewonnen ronde mag de winnaar er één pakken. Wat overblijft wordt in de finale verdeeld op volgorde van score.</p>
-  </div>
-  <div class="card">
-    <div class="eyebrow">Stap 3</div>
-    <h2 style="font-size:22px;margin-bottom:4px">Programma</h2>
-    <div id="roundtoggles"></div>
-  </div>
-  <p class="muted" id="setuperr" style="text-align:center;color:var(--red);min-height:20px"></p>
-  <button class="btn gold" id="startgame">Spel starten →</button>
-  <div style="height:10px"></div>
-  <button class="btn ghost" data-go="welcome">← Terug</button>
+<section id="spinview" class="view">
+  <h2>Wie is er aan de beurt?</h2>
+  <div id="wheelwrap"><span id="pointer">🔻</span><canvas id="wheelcv" width="760" height="760" aria-label="Draairad met namen"></canvas></div>
+  <button class="btn gold" id="spin">Draaien!</button>
+  <div class="gap"></div>
+  <button class="btn small" id="editnames">Namen aanpassen</button>
+  <div id="giftline"></div>
 </section>
 
 <style>
-.codebox{text-align:center;padding:4px 0 2px}
-.code{font-family:Fraunces;font-weight:800;font-size:clamp(40px,13vw,64px);letter-spacing:.14em;color:var(--gold2);text-shadow:0 0 30px #e8bf6a44}
-#qrwrap{display:grid;place-items:center;margin:12px 0 4px}
-#qrwrap canvas,#qrwrap img,#qrwrap table{background:#fff;padding:10px;border-radius:12px}
-.prog{display:grid;gap:8px}
-.pitem{display:flex;gap:12px;align-items:center;padding:12px;border-radius:13px;background:#0a1c16;border:1px solid var(--line)}
-.pitem .n{flex:none;width:28px;height:28px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--dim)}
-.pitem.now{border-color:var(--gold);background:linear-gradient(180deg,#2a2210,#1a2a1f);box-shadow:0 0 0 1px #e8bf6a55}
-.pitem.now .n{background:var(--gold);color:#2a1d05}
-.pitem.done{opacity:.45}
-.pitem .tt{font-weight:600;font-size:15px}
-.pitem .ds{font-size:12.5px;color:var(--dim)}
-.scoreboard{display:grid;gap:7px}
-.srow{display:grid;grid-template-columns:30px 1fr auto auto;gap:9px;align-items:center;padding:9px 11px;border-radius:12px;background:#0a1c16;border:1px solid var(--line)}
-.srow.lead{border-color:var(--gold);background:linear-gradient(90deg,#2a221055,#0a1c16)}
-.srow .rank{font-weight:800;color:var(--gold);font-size:14px}
-.srow .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.srow .pts{font-variant-numeric:tabular-nums;font-weight:700;min-width:48px;text-align:right}
-.srow .gf{font-size:13px;color:var(--dim);min-width:34px;text-align:right}
-.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
-.pick button{padding:13px 8px;border-radius:12px;background:#0a1c16;border:1px solid var(--line);font-weight:600;font-size:14px}
-.pick button.sel{background:var(--gold);color:#2a1d05;border-color:var(--gold)}
-.giftbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-radius:14px;background:linear-gradient(90deg,#3a1a14,#1a2a1f);border:1px solid #7a3326}
-.giftbar b{font-family:Fraunces;font-size:26px;color:var(--gold2)}
+.menu{display:grid;gap:11px}
+.mbtn{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:14px 16px;border-radius:18px;background:var(--panel);border:2px solid var(--line);text-align:left}
+.mbtn .ic{flex:none;font-size:32px;width:44px;text-align:center}
+.mbtn .tx{flex:1;min-width:0}
+.mbtn .tt{display:block;font-weight:700;font-size:19px}
+.mbtn .ds{display:block;font-size:15px;color:var(--dim);font-weight:500;line-height:1.3}
+#pickgame h2,#picktheme h2{text-align:center;font-size:clamp(24px,7vw,32px);margin-bottom:4px}
+.sub{text-align:center;color:var(--dim);margin:4px 0 18px}
 </style>
-<section id="host-game" class="view">
-  <div class="card codebox">
-    <div class="eyebrow">Spelcode voor alle telefoons</div>
-    <div class="code" id="hostcode">—</div>
-    <p class="muted" style="margin:2px 0 10px">Laat iedereen deze pagina openen en deze code invullen.</p>
-    <div class="field" style="margin-bottom:8px"><input id="sharelink" type="url" placeholder="Plak hier de deel-link voor een QR-code" autocomplete="off"></div>
-    <div id="qrwrap"></div>
-  </div>
+<section id="pickgame" class="view">
+  <h2 id="pickwho">—</h2>
+  <p class="sub">Kies zelf welk spel je doet.</p>
+  <div class="menu" id="gamemenu"></div>
+  <div class="gap"></div>
+  <button class="btn small" id="backtospin">← Opnieuw draaien</button>
+</section>
 
-  <div class="card">
-    <div class="giftbar"><span>🎁 Cadeaus nog onder de boom</span><b id="giftsleft">0</b></div>
-  </div>
-
-  <div class="card">
-    <div class="eyebrow">Programma</div>
-    <div class="prog" id="hostprog"></div>
-  </div>
-
-  <div class="card" id="roundpanel">
-    <div class="eyebrow" id="rp-eyebrow">Nu bezig</div>
-    <h2 id="rp-title" style="font-size:23px">—</h2>
-    <p class="muted" id="rp-desc" style="margin:8px 0 0"></p>
-    <div id="rp-extra"></div>
-    <div id="rp-award" style="margin-top:16px">
-      <label>Wie heeft deze ronde gewonnen?</label>
-      <div class="pick" id="winnerpick"></div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn gold sm" id="award">🏆 Punten + cadeau toekennen</button>
-        <button class="btn ghost sm" id="skipround">Ronde overslaan</button>
-      </div>
-    </div>
-    <div class="row" style="margin-top:14px">
-      <button class="btn ghost sm" id="prevround">← Vorige</button>
-      <button class="btn sm" id="nextround">Volgende ronde →</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="eyebrow">Stand</div>
-    <div class="scoreboard" id="scoreboard"></div>
-    <div class="row" style="margin-top:12px">
-      <button class="btn ghost sm" id="adjust">± Punten aanpassen</button>
-      <button class="btn ghost sm" id="resetgame">Spel wissen</button>
-    </div>
-    <div id="adjustpanel" style="display:none;margin-top:12px;padding:13px;border-radius:13px;background:#0a1c16;border:1px solid var(--line)">
-      <label>Kies een speler</label>
-      <div class="pick" id="adjpick"></div>
-      <div class="row" style="margin-top:10px" id="adjbtns">
-        <button class="btn ghost sm" data-d="-100">−100</button>
-        <button class="btn ghost sm" data-d="-50">−50</button>
-        <button class="btn ghost sm" data-d="-25">−25</button>
-        <button class="btn ghost sm" data-d="25">+25</button>
-        <button class="btn ghost sm" data-d="50">+50</button>
-        <button class="btn ghost sm" data-d="100">+100</button>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <button class="btn ghost sm" data-g="1">🎁 Cadeau +1</button>
-        <button class="btn ghost sm" data-g="-1">🎁 Cadeau −1</button>
-        <button class="btn ghost sm" id="adjclose">Klaar</button>
-      </div>
-    </div>
-  </div>
+<section id="picktheme" class="view">
+  <h2>Kies een thema</h2>
+  <p class="sub" id="themewho">—</p>
+  <div class="menu" id="thememenu"></div>
+  <div class="gap"></div>
+  <button class="btn small" id="backtomenu">← Ander spel kiezen</button>
 </section>
 
 <style>
-.codeinput{display:flex;gap:8px;justify-content:center;margin:6px 0 4px}
-.codeinput input{width:52px;height:64px;text-align:center;font-family:Fraunces;font-weight:800;font-size:28px;padding:0;text-transform:uppercase}
-.seatgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px}
-.seatgrid button{padding:16px 6px;border-radius:13px;background:#0a1c16;border:1px solid var(--line);font-weight:700}
-.seatgrid button.sel{background:var(--gold);color:#2a1d05;border-color:var(--gold)}
-</style>
-<section id="join" class="view">
-  <div class="card">
-    <div class="eyebrow">Meespelen</div>
-    <h2 style="font-size:23px;margin-bottom:4px">Vul de spelcode in</h2>
-    <p class="muted" style="margin:6px 0 14px">De spelleider heeft hem op zijn scherm staan.</p>
-    <div class="codeinput" id="codeinput">
-      <input maxlength="1" autocapitalize="characters" autocomplete="off" aria-label="teken 1">
-      <input maxlength="1" autocapitalize="characters" autocomplete="off" aria-label="teken 2">
-      <input maxlength="1" autocapitalize="characters" autocomplete="off" aria-label="teken 3">
-      <input maxlength="1" autocapitalize="characters" autocomplete="off" aria-label="teken 4">
-      <input maxlength="1" autocapitalize="characters" autocomplete="off" aria-label="teken 5">
-    </div>
-    <p class="muted" id="joinerr" style="text-align:center;color:var(--red);min-height:20px"></p>
-  </div>
-  <div class="card" id="seatcard" style="display:none">
-    <div class="eyebrow">Welke speler ben jij?</div>
-    <p class="muted" style="margin:4px 0 12px">De spelleider heeft iedereen een nummer gegeven.</p>
-    <div class="seatgrid" id="seatgrid"></div>
-    <div class="field" style="margin-top:14px"><label for="myname">Jouw naam</label><input id="myname" placeholder="Bijv. Sanne" autocomplete="off"></div>
-    <button class="btn gold" id="enterplayer">Naar mijn kaart →</button>
-  </div>
-  <button class="btn ghost" data-go="welcome">← Terug</button>
-</section>
-
-<style>
-.rolecard{position:relative;overflow:hidden;background:linear-gradient(160deg,#20160a,#13261e 60%);border:1px solid var(--gold);border-radius:20px;padding:22px 20px}
-.rolecard::after{content:"";position:absolute;inset:-40% -10% auto auto;width:220px;height:220px;background:radial-gradient(circle,#e8bf6a33,transparent 70%)}
-.rolecard .rn{font-family:Fraunces;font-size:clamp(26px,7.5vw,34px);font-weight:800;color:var(--gold2);margin:4px 0 8px}
-.rolecard.grinch{background:linear-gradient(160deg,#0f2a16,#0a1a12 60%);border-color:#4caf6a}
-.rolecard.grinch .rn{color:#8fe3a4}
-.blur{filter:blur(9px);user-select:none}
-.mission{margin-top:14px;padding:13px;border-radius:13px;background:#00000040;border:1px dashed #ffffff26;font-size:14.5px}
-.plist{display:grid;gap:8px}
-.pbtn{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:#0a1c16;border:1px solid var(--line);text-align:left;width:100%}
-.pbtn .ic{flex:none;width:34px;height:34px;border-radius:10px;background:var(--panel2);display:grid;place-items:center;font-size:17px}
-.pbtn .tx{flex:1;min-width:0}
-.pbtn .tt{display:block;font-weight:600;font-size:15px}
-.pbtn .ds{display:block;font-size:12.5px;color:var(--dim)}
-.pbtn .sc{font-variant-numeric:tabular-nums;font-weight:700;color:var(--gold);font-size:14px}
-.pbtn:disabled{opacity:.4}
-.bigvote{display:none;position:fixed;inset:0;z-index:40;background:var(--bg);align-items:center;justify-content:center;flex-direction:column;gap:14px;padding:20px;text-align:center}
-.bigvote.on{display:flex}
-.bigvote .who{font-family:Fraunces;font-weight:800;font-size:clamp(40px,14vw,80px);color:var(--red)}
-</style>
-<section id="player" class="view">
-  <div class="card" style="padding:14px 16px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-      <div><div class="eyebrow" style="margin:0">Speler <span id="p-seat">—</span></div><div style="font-weight:700;font-size:18px" id="p-name">—</div></div>
-      <button class="btn ghost sm" id="leaveplayer">Wissel</button>
-    </div>
-  </div>
-
-  <div class="rolecard" id="rolecard">
-    <div class="eyebrow" style="margin:0">Jouw geheime rol</div>
-    <div class="rn blur" id="p-role">Verborgen</div>
-    <div class="muted" id="p-roledesc" style="position:relative">Tik om te onthullen — zorg dat niemand meekijkt.</div>
-    <div class="mission" id="p-mission" style="display:none"></div>
-    <button class="btn ghost sm" id="revealrole" style="margin-top:14px">👁 Onthullen</button>
-  </div>
-
-  <div class="card">
-    <div class="eyebrow">Het programma</div>
-    <p class="muted" style="margin:0 0 12px">Tik op de ronde die de spelleider aankondigt.</p>
-    <div class="plist" id="playerprog"></div>
-  </div>
-
-  <div class="card">
-    <div class="eyebrow">Jouw totaal</div>
-    <div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:Fraunces;font-size:38px;font-weight:800;color:var(--gold2)" id="p-total">0</span><span class="muted">punten op deze telefoon</span></div>
-    <p class="muted" style="margin:10px 0 0">Roep je score om na elke ronde — de spelleider houdt de officiële stand bij.</p>
-  </div>
-  <button class="btn ghost" data-go="welcome">← Hoofdmenu</button>
-</section>
-
-<div class="bigvote" id="bigvote"><div class="eyebrow">Ik verdenk</div><div class="who" id="votewho">—</div><button class="btn ghost sm" id="closevote">Sluiten</button></div>
-
-<style>
-#game{display:none;position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,#0b1d16,#07130f);flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
-#game.on{display:flex}
-#g-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-#g-title{font-family:Fraunces;font-weight:800;font-size:19px}
-#g-close{padding:8px 12px;border-radius:10px;border:1px solid var(--line);font-size:14px}
-#g-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;min-height:0}
-#g-foot{text-align:center;color:var(--dim);font-size:13.5px;min-height:20px}
-.bigstat{font-family:Fraunces;font-weight:800;font-size:clamp(46px,16vw,86px);line-height:1;color:var(--gold2)}
-.tapzone{width:100%;max-width:420px;aspect-ratio:1/1;max-height:46vh;border-radius:26px;display:grid;place-items:center;font-family:Fraunces;font-weight:800;font-size:28px;border:2px solid var(--line);background:#0a1c16;user-select:none}
-.meter{width:100%;max-width:440px;height:62px;border-radius:16px;background:#0a1c16;border:1px solid var(--line);position:relative;overflow:hidden}
-.meter .target{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#f6dca4,#e8bf6a);opacity:.85}
-.meter .target.inner{background:var(--red);opacity:.9}
-.meter .needle{position:absolute;top:-4px;bottom:-4px;width:5px;background:#fff;border-radius:3px;box-shadow:0 0 14px #fff}
-.baubles{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:360px}
-.bauble{aspect-ratio:1/1;border-radius:50%;border:3px solid #ffffff22;transition:transform .12s,filter .12s;filter:brightness(.55)}
-.bauble.lit{filter:brightness(1.6);transform:scale(1.04)}
-.bauble.b0{background:radial-gradient(circle at 32% 28%,#ff8f7a,#c0392b)}
-.bauble.b1{background:radial-gradient(circle at 32% 28%,#8fe3a4,#2e8b57)}
-.bauble.b2{background:radial-gradient(circle at 32% 28%,#9ed6f3,#2a7fb8)}
-.bauble.b3{background:radial-gradient(circle at 32% 28%,#f8e3a8,#d4a53c)}
-.qwrap{width:100%;max-width:520px;text-align:left}
-.qnum{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
-.qtext{font-family:Fraunces;font-weight:800;font-size:clamp(20px,5.6vw,26px);margin:8px 0 16px}
-.opts{display:grid;gap:9px}
-.opt{padding:14px;border-radius:13px;background:#0a1c16;border:1px solid var(--line);text-align:left;font-weight:600;font-size:15px}
+#play .card{background:linear-gradient(170deg,#1b3a2c,#102419);border:2px solid var(--line);border-radius:22px;padding:24px 20px;text-align:center;min-height:170px;display:grid;place-items:center}
+#play .card .ct{font-family:Fraunces;font-weight:900;font-size:clamp(25px,7vw,36px);line-height:1.15}
+#play .card .cs{color:var(--dim);font-size:16px;margin-top:12px;font-weight:500}
+#timer{font-family:Fraunces;font-weight:900;font-size:clamp(48px,16vw,86px);text-align:center;color:var(--gold2);line-height:1;margin:12px 0}
+#timer.low{color:var(--red)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{min-height:66px;padding:14px 16px;border-radius:15px;background:#0a1c16;border:2px solid var(--line);font-weight:700;font-size:18px;text-align:left}
 .opt.good{background:#1d5a3c;border-color:var(--green)}
 .opt.bad{background:#5a2018;border-color:var(--red)}
-.timerbar{height:7px;border-radius:7px;background:#0a1c16;overflow:hidden;margin-bottom:14px}
-.timerbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--red));width:100%}
-#stackcanvas{width:100%;max-width:420px;height:min(52vh,460px);border-radius:18px;background:linear-gradient(180deg,#0b2a3d,#07130f);border:1px solid var(--line);touch-action:manipulation}
+#qprog{text-align:center;color:var(--dim);font-size:16px;margin-bottom:10px}
+#starbar{position:relative;width:100%;height:88px;border-radius:20px;background:#0a1c16;border:2px solid var(--line);overflow:hidden;margin:12px 0}
+#starbar .zone{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#fae3b0,#edc571);opacity:.9}
+#starbar .zone.mid{background:var(--red)}
+#starel{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:38px;left:0}
+#playhead{text-align:center;font-size:17px;color:var(--dim);margin-bottom:12px}
+#playhead b{color:var(--gold2)}
 </style>
-<div id="game" role="dialog" aria-modal="true" aria-label="Minigame">
-  <div id="g-head"><div id="g-title">—</div><button id="g-close">Stoppen</button></div>
-  <div id="g-body"></div>
-  <div id="g-foot"></div>
+<section id="play" class="view">
+  <div id="playhead">—</div>
+  <div id="playbody"></div>
+  <div class="gap"></div>
+  <div id="playfoot"></div>
+</section>
+
+<style>
+#result{text-align:center;padding-top:14px}
+#result h2{font-size:clamp(28px,8vw,40px);margin:10px 0 6px}
+#giftline2{color:var(--dim);font-size:15px;margin-top:20px;line-height:1.6}
+</style>
+<section id="result" class="view">
+  <div style="font-size:58px">🎁</div>
+  <h2 id="resulttitle">—</h2>
+  <p style="color:var(--dim);margin:8px 0 22px" id="resultsub">—</p>
+  <button class="btn green" id="won">Gelukt — pak een cadeau</button>
+  <div class="gap"></div>
+  <button class="btn small" id="lost">Niet gelukt — volgende beurt</button>
+  <div id="giftline2"></div>
+</section>
+
+<style>
+#win{display:none;position:fixed;inset:0;z-index:30;background:rgba(7,19,15,.97);flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:26px;text-align:center}
+#win.on{display:flex}
+#winname{font-family:Fraunces;font-weight:900;font-size:clamp(42px,14vw,86px);line-height:1.05;color:var(--gold2);word-break:break-word}
+#win .lbl{color:var(--dim);font-size:20px}
+#win .btn{max-width:340px}
+</style>
+<div id="win" role="dialog" aria-modal="true">
+  <div style="font-size:56px">👉</div>
+  <div class="lbl">Aan de beurt:</div>
+  <div id="winname">—</div>
+  <button class="btn gold" id="winclose">Kies een spel</button>
 </div>
 
 </div>
-
 <script>
-/* ============ basis ============ */
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const AL='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function shuffle(arr,rnd){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function encodeCode(seed,n){let s='';let v=seed&0xFFFFF;for(let i=0;i<4;i++){s=AL[v%32]+s;v=Math.floor(v/32)}return s+AL[Math.max(0,Math.min(31,n-2))]}
-function decodeCode(code){if(!/^[A-Z2-9]{5}$/.test(code))return null;for(const c of code)if(AL.indexOf(c)<0)return null;let seed=0;for(let i=0;i<4;i++)seed=seed*32+AL.indexOf(code[i]);const n=AL.indexOf(code[4])+2;return{seed,n}}
-function vibe(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let AC=null;
-function tone(f,d=.12,type='sine',vol=.16){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(AC.destination);const t=AC.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}}
-const sfxGood=()=>{tone(880,.1,'triangle');setTimeout(()=>tone(1320,.16,'triangle'),90)};
-const sfxBad=()=>tone(150,.26,'sawtooth',.12);
-const sfxWin=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.18,'triangle'),i*110))};
-const sfxTick=()=>tone(1500,.03,'square',.07);
-
-/* ============ inhoud ============ */
-const ROLES=[
- {n:'Hoofd-Elf',d:'Jij houdt de werkplaats draaiend. Niemand werkt harder, niemand klaagt meer.'},
- {n:'Pakjesinpakker',d:'Jouw strikken zijn legendarisch. Jouw geduld niet.'},
- {n:'Rendier-trainer',d:'Je ruikt naar hooi en autoriteit.'},
- {n:'Kerstboom-inspecteur',d:'Scheef is een politieke keuze, en jij bent tegen.'},
- {n:'Koekjesproever',d:'Officieel kwaliteitscontrole. Officieus een probleem.'},
- {n:'Slee-monteur',d:'Je hebt één keer de rem vergeten. Niemand weet dat.'},
- {n:'Sneeuwvlok-ontwerper',d:'Geen twee hetzelfde — dat is jouw werk, elk jaar weer.'},
- {n:'Lichtjes-technicus',d:'Jij weet welk lampje het is. Jij zegt het alleen niet.'},
- {n:'Wenslijst-archivaris',d:'Jij weet wat iedereen écht wil. Ook wat ze niet durfden op te schrijven.'},
- {n:'Glühwein-meester',d:'Jouw recept is geheim en iets te sterk.'},
- {n:'Schoorsteen-logistiek',d:'Je hebt een mening over nauwe doorgangen.'},
- {n:'Kerstliederen-dirigent',d:'Je hoort elke valse noot. Vooral die van jezelf niet.'},
- {n:'Stal-coördinator',d:'Os en ezel luisteren naar jou. Verder niemand.'},
- {n:'Pepernoten-smokkelaar',d:'Het is december. Jij hebt nog voorraad uit november.'}
-];
-const GRINCH={n:'De Grinch',d:'Jij hoort hier niet. Jij wilt de cadeaus — en liefst allemaal.'};
-const MISSIONS=[
- 'Zeg drie keer het woord “glühwein” zonder dat iemand het doorheeft.',
- 'Raak tijdens elke ronde minstens één keer je neus aan.',
- 'Krijg iemand zover dat hij of zij opstaat uit de stoel.',
- 'Noem één iemand expres consequent bij de verkeerde naam.',
- 'Gebruik één keer het woord “rendier” in een zin die er niet over gaat.',
- 'Geef drie keer een compliment over iets wat niet bestaat.',
- 'Begin twee zinnen met “in mijn tijd”.',
- 'Zorg dat iemand anders als eerste het woord “cadeau” zegt.',
- 'Klap één keer in je handen zonder reden, alsof het hoort.',
- 'Houd een hele ronde je voeten op de grond en zeg het tegen niemand.',
- 'Laat één keer vallen dat je “vroeger bijna profvoetballer” was.',
- 'Neurie twee keer een kerstlied zo zacht dat iemand ernaar vraagt.',
- 'Zeg één keer heel stellig iets wat aantoonbaar onjuist is.',
- 'Zorg dat iemand jou een koekje of iets te drinken aanbiedt.'
-];
-const QUIZ=[
- {q:'In welk land is de traditie van de versierde kerstboom ontstaan?',o:['Duitsland','Noorwegen','Engeland','Italië'],a:0},
- {q:'Hoeveel rendieren trekken de slee in het gedicht waarin ze voor het eerst allemaal genoemd worden?',o:['Zes','Acht','Negen','Twaalf'],a:1},
- {q:'In welk land is het een moderne kersttraditie om bij KFC te eten?',o:['Zuid-Korea','Brazilië','Japan','Thailand'],a:2},
- {q:'Welk land schenkt Londen elk jaar de kerstboom op Trafalgar Square?',o:['IJsland','Zweden','Finland','Noorwegen'],a:3},
- {q:'Onder welke plant hoor je volgens de traditie te kussen?',o:['Maretak','Hulst','Klimop','Kerstster'],a:0},
- {q:'Hoeveel cadeaus krijg je in totaal in het lied “The Twelve Days of Christmas”?',o:['78','144','364','500'],a:2},
- {q:'In welke taal is het lied “Stille Nacht” oorspronkelijk geschreven?',o:['Engels','Duits','Latijn','Nederlands'],a:1},
- {q:'Welke twee dieren staan traditioneel bij de kerststal?',o:['Schaap en geit','Os en ezel','Paard en koe','Hond en kat'],a:1},
- {q:'Wanneer is Tweede Kerstdag?',o:['24 december','25 december','26 december','31 december'],a:2},
- {q:'Wat betekent het Franse woord “Noël”?',o:['Sneeuw','Kerstmis','Kaars','Geschenk'],a:1},
- {q:'Welke kleur hebben de bessen van hulst?',o:['Rood','Blauw','Wit','Zwart'],a:0},
- {q:'Rudolf het rendier werd bedacht als reclamefiguur. In welk decennium?',o:['Jaren 20','Jaren 30','Jaren 50','Jaren 70'],a:1},
- {q:'Welk Nederlands feest valt op 5 december?',o:['Pakjesavond','Driekoningen','Sint-Maarten','Oudjaar'],a:0},
- {q:'Hoe heet de kerstman doorgaans in Engeland?',o:['Santa Nick','Father Christmas','Lord Winter','Old Noel'],a:1},
- {q:'Welke bloem wordt vaak “kerstster” genoemd?',o:['Amaryllis','Poinsettia','Azalea','Cyclaam'],a:1},
- {q:'Welke drank hoort traditioneel bij een Engelse kerst?',o:['Eggnog','Sangria','Mojito','Ouzo'],a:0}
-];
-const TASKS=[
- 'Beeld uit zonder woorden: een kerstboom optuigen in een te klein huis.',
- 'Zing het refrein van een kerstlied, maar vervang elk woord door “pepernoot”.',
- 'Doe iemand in deze kamer na die een cadeau openmaakt dat hij niet leuk vindt.',
- 'Beschrijf de Kerstman alsof je aangifte doet bij de politie.',
- 'Beeld uit: een rendier dat te veel glühwein op heeft.',
- 'Vertel in 20 seconden een kerstverhaal waarin alle woorden met een K beginnen.',
- 'Doe de stem van een pratend kerstkransje dat opgegeten gaat worden.',
- 'Beeld uit zonder geluid: de schoorsteen zit dicht.',
- 'Verkoop een gebruikte kerstboom alsof het een sportauto is.',
- 'Noem in 15 seconden tien dingen die je in een kerstpakket kunt vinden.',
- 'Beeld uit: cadeaus inpakken met te weinig papier en te veel plakband.',
- 'Zeg “Vrolijk kerstfeest” in vier verschillende emoties achter elkaar.',
- 'Doe alsof je een kerstdiner presenteert op televisie, maar alles is mislukt.',
- 'Beeld uit: je hebt het verkeerde cadeau aan de verkeerde persoon gegeven.'
-];
-const PROGRAM=[
- {id:'rollen',t:'Geheime rollen',d:'Iedereen bekijkt in het geheim zijn rol en missie op de eigen telefoon.',ic:'🎭',pts:0,opt:false,game:null},
- {id:'snowball',t:'Sneeuwbal-stop',d:'Stop de sneeuwbal zo dicht mogelijk bij het midden. Drie worpen.',ic:'❄️',pts:100,opt:true,game:'snowball'},
- {id:'quiz',t:'De Kerstquiz',d:'Acht vragen, snelheid telt. Iedereen speelt tegelijk op de eigen telefoon.',ic:'🧠',pts:120,opt:true,game:'quiz'},
- {id:'memory',t:'Kerstbal-geheugen',d:'Onthoud de reeks oplichtende kerstballen. Hoe verder je komt, hoe meer punten.',ic:'🔴',pts:100,opt:true,game:'memory'},
- {id:'reflex',t:'Rendier-reflex',d:'Tik zodra het groen wordt. Te vroeg is fout. Drie pogingen.',ic:'🦌',pts:100,opt:true,game:'reflex'},
- {id:'stack',t:'Pakjes stapelen',d:'Laat de pakjes precies op elkaar vallen. Mis je, dan wordt de stapel smaller.',ic:'🎁',pts:100,opt:true,game:'stack'},
- {id:'opdracht',t:'Mime & opdrachten',d:'Iedereen krijgt een eigen opdracht op het scherm. De rest raadt; de spelleider kiest de beste.',ic:'🎬',pts:100,opt:true,game:'task'},
- {id:'grinch',t:'De Grinch-jacht',d:'Iedereen kiest in het geheim een verdachte en draait op drie tegelijk de telefoon om.',ic:'😈',pts:150,opt:true,game:'vote'},
- {id:'finale',t:'Finale: cadeauverdeling',d:'De eindstand bepaalt in welke volgorde de rest van de cadeaus gepakt wordt.',ic:'🏆',pts:0,opt:false,game:null}
-];
-
-/* ============ state ============ */
+function tone(f,d=.12,type='sine',vol=.14){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(AC.destination);const t=AC.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const fanfare=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle'),i*120));
+const buzz=()=>tone(160,.3,'sawtooth',.11);
+const vibe=m=>{try{navigator.vibrate&&navigator.vibrate(m)}catch(e){}};
 const LS={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let host=LS.get('kp_host',null);
-let me=LS.get('kp_player',null);
-let view='welcome';
-let pending=null;
 
-function renderResume(){
-  const bits=[];
-  if(host)bits.push('<button class="btn gold" data-go="host-game">🎄 Verder als spelleider ('+esc(host.code)+')</button>');
-  if(me)bits.push('<button class="btn" data-go="player">📱 Verder als '+esc(me.name)+'</button>');
-  const box=$('#resume');
-  box.style.display=bits.length?'block':'none';
-  $('#resumebtns').innerHTML=bits.join('<div style="height:10px"></div>');
-}
-function go(v){if(v==='welcome')renderResume();view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id===v));window.scrollTo({top:0,behavior:'smooth'});snap()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
-$('#homebtn').onclick=()=>go('welcome');
+/* ===================== inhoud ===================== */
+const THEMES=[
+ {id:'kerst',ic:'🎄',t:'Kerst',q:[
+  {q:'In welk land ontstond de traditie van de versierde kerstboom?',o:['Duitsland','Noorwegen','Engeland','Italië'],a:0},
+  {q:'Onder welke plant hoor je volgens de traditie te kussen?',o:['Maretak','Hulst','Klimop','Varen'],a:0},
+  {q:'Hoe heet de kerstman doorgaans in Engeland?',o:['Father Christmas','Santa Nick','Old Noel','Lord Winter'],a:0},
+  {q:'Welke twee dieren staan traditioneel bij de kerststal?',o:['Os en ezel','Schaap en geit','Paard en koe','Hond en kat'],a:0},
+  {q:'Wanneer is Tweede Kerstdag?',o:['26 december','24 december','25 december','31 december'],a:0},
+  {q:'In welk land is het een moderne kersttraditie om bij KFC te eten?',o:['Japan','Brazilië','Thailand','Zuid-Korea'],a:0}]},
+ {id:'dieren',ic:'🦊',t:'Dieren',q:[
+  {q:'Wat is het grootste dier ter wereld?',o:['De blauwe vinvis','De olifant','De giraffe','De witte haai'],a:0},
+  {q:'Hoeveel harten heeft een octopus?',o:['Drie','Eén','Twee','Vier'],a:0},
+  {q:'Wat is het snelste landdier?',o:['Het jachtluipaard','Het paard','De leeuw','De struisvogel'],a:0},
+  {q:'Welk zoogdier legt eieren?',o:['Het vogelbekdier','De otter','De egel','De vleermuis'],a:0},
+  {q:'Hoeveel poten heeft een spin?',o:['Acht','Zes','Tien','Twaalf'],a:0},
+  {q:'Welk dier kan staand slapen?',o:['Het paard','De kat','Het konijn','Het varken'],a:0}]},
+ {id:'nederland',ic:'🧀',t:'Nederland',q:[
+  {q:'Hoeveel provincies heeft Nederland?',o:['Twaalf','Tien','Elf','Dertien'],a:0},
+  {q:'In welke stad staat het Mauritshuis?',o:['Den Haag','Amsterdam','Rotterdam','Utrecht'],a:0},
+  {q:'Welke kleur staat bovenaan in de Nederlandse vlag?',o:['Rood','Blauw','Wit','Oranje'],a:0},
+  {q:'Wat is het hoogste punt van het Europese deel van Nederland?',o:['De Vaalserberg','De Hondsrug','De Veluwezoom','De Utrechtse Heuvelrug'],a:0},
+  {q:'Uit welke stad komt de stroopwafel oorspronkelijk?',o:['Gouda','Delft','Leiden','Alkmaar'],a:0},
+  {q:'Welke rivier stroomt door Rotterdam?',o:['De Maas','De IJssel','De Vecht','De Amstel'],a:0}]},
+ {id:'eten',ic:'🍪',t:'Eten & drinken',q:[
+  {q:'Van welke boon wordt chocolade gemaakt?',o:['De cacaoboon','De sojaboon','De vanilleboon','De koffieboon'],a:0},
+  {q:'Welke specerij is per kilo het duurst?',o:['Saffraan','Kaneel','Peper','Nootmuskaat'],a:0},
+  {q:'Wat is het hoofdingrediënt van guacamole?',o:['Avocado','Courgette','Erwt','Spinazie'],a:0},
+  {q:'Uit welk land komt pizza oorspronkelijk?',o:['Italië','Griekenland','Spanje','Turkije'],a:0},
+  {q:'Uit welk land komt sushi oorspronkelijk?',o:['Japan','China','Korea','Vietnam'],a:0},
+  {q:'Welke drank wordt gemaakt van gemalen geroosterde bonen?',o:['Koffie','Thee','Cider','Limonade'],a:0}]},
+ {id:'muziek',ic:'🎺',t:'Muziek',q:[
+  {q:'Hoeveel snaren heeft een standaard gitaar?',o:['Zes','Vier','Vijf','Zeven'],a:0},
+  {q:'Uit welk land komt de groep ABBA?',o:['Zweden','Noorwegen','Denemarken','Finland'],a:0},
+  {q:'Hoeveel musici spelen er in een strijkkwartet?',o:['Vier','Drie','Vijf','Zes'],a:0},
+  {q:'Welk instrument bespeelde Louis Armstrong vooral?',o:['De trompet','De saxofoon','De piano','De klarinet'],a:0},
+  {q:'Wat betekent “forte” in de muziek?',o:['Luid','Zacht','Snel','Langzaam'],a:0},
+  {q:'Welk instrument heeft zwarte en witte toetsen?',o:['De piano','De harp','De cello','De fluit'],a:0}]},
+ {id:'film',ic:'🎬',t:'Film & TV',q:[
+  {q:'Hoe heet de tovenaarsschool in Harry Potter?',o:['Zweinstein','Klammfels','Beauxbatons','Duffeldorp'],a:0},
+  {q:'Welke kleur heeft Shrek?',o:['Groen','Blauw','Bruin','Paars'],a:0},
+  {q:'Wat voor dier is Simba in De Leeuwenkoning?',o:['Een leeuw','Een tijger','Een luipaard','Een jakhals'],a:0},
+  {q:'Hoe heet de speelgoedcowboy in Toy Story?',o:['Woody','Buzz','Rex','Hamm'],a:0},
+  {q:'In welke stad speelt de film “Amélie” zich af?',o:['Parijs','Rome','Lyon','Brussel'],a:0},
+  {q:'Uit welke filmreeks komt de zin “May the Force be with you”?',o:['Star Wars','Star Trek','Dune','Alien'],a:0}]},
+ {id:'algemeen',ic:'🌍',t:'Algemeen',q:[
+  {q:'Wie schilderde de Nachtwacht?',o:['Rembrandt','Vermeer','Van Gogh','Jan Steen'],a:0},
+  {q:'Welke planeet staat het dichtst bij de zon?',o:['Mercurius','Venus','Mars','De aarde'],a:0},
+  {q:'In welk jaar viel de Berlijnse Muur?',o:['1989','1991','1985','1979'],a:0},
+  {q:'Wie zette als eerste mens voet op de maan?',o:['Neil Armstrong','Buzz Aldrin','Joeri Gagarin','Michael Collins'],a:0},
+  {q:'Hoeveel seconden zitten er in een uur?',o:['3600','1800','600','7200'],a:0},
+  {q:'Hoeveel minuten telt een etmaal?',o:['1440','720','960','2400'],a:0}]}
+];
+const UITBEELDEN=['Een kerstboom optuigen','Cadeaus inpakken met te weinig papier','In slaap vallen op de bank','Een sneeuwpop maken','Schaatsen op natuurijs','De kerstman door de schoorsteen','Oliebollen bakken','Een foute kersttrui showen','Kaarsjes aansteken','Een rendier','Kerstkaarten schrijven','Boodschappen doen op kerstavond','De kalkoen aansnijden','Een cadeau openmaken dat je niet leuk vindt','Sleetje rijden van een heuvel','De hond uitlaten in de sneeuw','Een engel in de sneeuw maken','Veel te veel gegeten hebben','Een kerstkoor dirigeren','Een pakje schudden om te raden wat erin zit'];
+const LIEDJES=['Jingle Bells','Stille Nacht','O Dennenboom','Vader Jacob','Lang zal ze leven','Sinterklaas Kapoentje','Op een grote paddenstoel','Altijd is Kortjakje ziek','Hoofd, schouders, knie en teen','In de maneschijn','Last Christmas','Jingle Bell Rock','Happy Birthday','Twinkel twinkel kleine ster','Er is er één jarig'];
+const WIEVANONS=['Wie zou als eerste verdwalen in een vreemde stad?','Wie eet de meeste oliebollen?','Wie is het vaakst te laat?','Wie haalt de spin uit de badkamer?','Wie kan het best zingen?','Wie zou de beste kerstman zijn?','Wie lacht het hardst om zijn eigen grap?','Wie kan het langst zonder telefoon?','Wie geeft de beste cadeaus?','Wie valt vandaag als eerste in slaap?','Wie praat het meest aan tafel?','Wie is het fanatiekst met spelletjes?','Wie heeft het slechtste richtingsgevoel?','Wie zou een week in de sneeuw overleven?','Wie ruimt altijd als eerste op?','Wie heeft de meeste foute kersttruien?','Wie zou een quiz op tv winnen?','Wie kan het slechtst tegen verliezen?'];
+const TONGBREKERS=['De kat krabt de krullen van de trap.','Liesje leerde Lotje lopen langs de lange Lindelaan.','Als vliegen achter vliegen vliegen, vliegen vliegen vliegensvlug.','Wie weet waar Willem Wever woont?','Zeven Zwitserse zwervers zwommen zeven zomers.','Knappe kappers knippen knap, maar knappe knechten knippen knapper.','De koetsier poetst de postkoets met postkoetspoets.','Moeder sneed zeven scheve sneden brood.','Frans fietst frisjes fluitend voorbij.','Scheve schaatsen schaatsen scheef.','Drie dikke dennen dansen door de duinen.','Krokante koekjes kraken knapperig.'];
+const GAMES=[
+ {id:'quiz',ic:'🧠',t:'Quiz',d:'Vijf vragen. Jij kiest zelf het thema.'},
+ {id:'uitbeelden',ic:'🎭',t:'Uitbeelden',d:'Beeld het uit zonder woorden. De rest raadt, in één minuut.'},
+ {id:'neurie',ic:'🎵',t:'Neurie het lied',d:'Neurie het liedje. Raden ze het, dan is het gelukt.'},
+ {id:'wievanons',ic:'👉',t:'Wie van ons?',d:'Iedereen wijst tegelijk. Grappig, en niemand hoeft iets te kunnen.'},
+ {id:'tongbreker',ic:'🤐',t:'Tongbreker',d:'Zeg het drie keer snel achter elkaar, zonder haperen.'},
+ {id:'ster',ic:'⭐',t:'Stop de ster',d:'Eén tik. Stop de ster zo dicht mogelijk bij het midden.'}
+];
 
-function activeProgram(g){return PROGRAM.filter(r=>!r.opt||(g.rounds||[]).includes(r.id))}
-function rngFor(seed,salt){return mulberry32((seed*7919+salt*104729)>>>0)}
-function assignments(seed,n,grinchOn){
-  const r=rngFor(seed,1);
-  const order=shuffle([...Array(n).keys()],r);
-  const grinchSeat=grinchOn?order[0]:-1;
-  const roles=shuffle(ROLES,rngFor(seed,2));
-  const miss=shuffle(MISSIONS,rngFor(seed,3));
-  const tasks=shuffle(TASKS,rngFor(seed,4));
-  const out=[];
-  for(let i=0;i<n;i++)out.push({seat:i,grinch:i===grinchSeat,role:i===grinchSeat?GRINCH:roles[i%roles.length],mission:miss[i%miss.length],task:tasks[i%tasks.length]});
-  return out;
-}
-function quizSet(seed){return shuffle(QUIZ,rngFor(seed,5)).slice(0,8)}
+/* ===================== state ===================== */
+let names=LS.get('kp3_names',['','','','']);
+let gifts=LS.get('kp3_gifts',{});
+let current=null,view='setup',timers=[];
+const clearTimers=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t);cancelAnimationFrame(t)});timers=[]};
+const filled=()=>names.map(n=>n.trim()).filter(Boolean);
 
-/* ============ setup spelleider ============ */
-let names=['','',''];
+function go(v){clearTimers();view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id===v));scrollTo({top:0});if(v==='spinview'){drawWheel();$('#giftline').innerHTML=giftLine()}snap()}
+
+/* ===================== namen ===================== */
 function renderNames(){
-  $('#namelist').innerHTML=names.map((v,i)=>
-    `<div class="nameitem"><span class="seat">${i+1}</span><input data-i="${i}" value="${esc(v)}" placeholder="Naam speler ${i+1}" autocomplete="off"><button data-del="${i}" aria-label="verwijder">×</button></div>`).join('');
+  $('#names').innerHTML=names.map((v,i)=>
+    `<div class="nameitem"><input data-i="${i}" value="${esc(v)}" placeholder="Naam ${i+1}" autocomplete="off" enterkeyhint="done"><button data-del="${i}" aria-label="Naam ${i+1} weghalen">×</button></div>`).join('');
 }
-$('#namelist').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!==undefined)names[+i]=e.target.value});
-$('#namelist').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined&&names.length>2){names.splice(+d,1);renderNames()}});
-$('#addname').onclick=()=>{if(names.length<16){names.push('');renderNames();$('#namelist').lastElementChild.querySelector('input').focus()}};
+$('#names').addEventListener('input',e=>{const i=e.target.dataset.i;if(i===undefined)return;names[+i]=e.target.value;LS.set('kp3_names',names)});
+$('#names').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;if(names.length<=2)return;names.splice(+d,1);LS.set('kp3_names',names);renderNames();tone(300,.07)});
+$('#addname').onclick=()=>{if(names.length>=16)return;names.push('');LS.set('kp3_names',names);renderNames();$('#names').lastElementChild.querySelector('input').focus()};
+$('#setupdone').onclick=()=>{
+  if(filled().length<2){$('#setuperr').textContent='Vul minstens twee namen in.';buzz();return}
+  $('#setuperr').textContent='';go('spinview');
+};
+$('#editnames').onclick=()=>{renderNames();go('setup')};
 renderNames();
 
-let chosen=new Set(PROGRAM.filter(r=>r.opt).map(r=>r.id));
-function renderToggles(){
-  $('#roundtoggles').innerHTML=PROGRAM.filter(r=>r.opt).map(r=>
-    `<div class="toggle"><div><div class="t">${r.ic} ${esc(r.t)}</div><div class="d">${esc(r.d)}</div></div><button class="sw" data-r="${r.id}" aria-pressed="${chosen.has(r.id)}" aria-label="${esc(r.t)}"></button></div>`).join('');
+/* ===================== rad ===================== */
+let rot=0,spinning=false,lastSeg=-1;
+const WCOL=['#c0392b','#2e8b57','#b8860b','#2a7fb8','#8e4bb0','#c75b1e','#1f8a7a','#a8324a'];
+function drawWheel(){
+  const cv=$('#wheelcv');if(!cv)return;
+  const x=cv.getContext('2d'),S=cv.width,R=S/2-8,cx=S/2,cy=S/2,list=filled();
+  x.clearRect(0,0,S,S);
+  if(!list.length)return;
+  const seg=Math.PI*2/list.length;
+  x.save();x.translate(cx,cy);x.rotate(rot);
+  list.forEach((n,i)=>{
+    x.beginPath();x.moveTo(0,0);x.arc(0,0,R,i*seg,(i+1)*seg);x.closePath();
+    x.fillStyle=WCOL[i%WCOL.length];x.fill();x.lineWidth=4;x.strokeStyle='#07130f';x.stroke();
+    x.save();x.rotate(i*seg+seg/2);
+    x.fillStyle='#fff';x.textAlign='right';x.textBaseline='middle';
+    x.font='700 '+Math.max(24,Math.min(46,380/Math.max(6,n.length)))+'px Inter, sans-serif';
+    x.shadowColor='#0008';x.shadowBlur=6;x.fillText(n.slice(0,14),R-28,0);x.restore();
+  });
+  x.restore();
+  x.beginPath();x.arc(cx,cy,R,0,7);x.lineWidth=11;x.strokeStyle='#edc571';x.stroke();
+  x.beginPath();x.arc(cx,cy,38,0,7);x.fillStyle='#07130f';x.fill();x.lineWidth=7;x.strokeStyle='#edc571';x.stroke();
 }
-$('#roundtoggles').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const id=b.dataset.r;chosen.has(id)?chosen.delete(id):chosen.add(id);renderToggles();tone(600,.05)});
-renderToggles();
-
-$('#startgame').onclick=()=>{
-  const list=names.map(n=>n.trim()).filter(Boolean);
-  if(list.length<2){$('#setuperr').textContent='Vul minstens twee namen in.';sfxBad();return}
-  $('#setuperr').textContent='';
-  const seed=Math.floor(Math.random()*1048576);
-  host={code:encodeCode(seed,list.length),seed,n:list.length,names:list,gifts:Math.max(1,+$('#giftcount').value||list.length),
-        rounds:[...chosen],scores:Object.fromEntries(list.map((_,i)=>[i,0])),taken:Object.fromEntries(list.map((_,i)=>[i,0])),idx:0,link:''};
-  LS.set('kp_host',host);sfxWin();renderHost();go('host-game');
-};
-
-/* ============ spelleider-scherm ============ */
-function renderHost(){
-  if(!host)return;
-  const prog=activeProgram(host);
-  host.idx=Math.max(0,Math.min(host.idx,prog.length-1));
-  $('#hostcode').textContent=host.code;
-  const used=Object.values(host.taken).reduce((a,b)=>a+b,0);
-  $('#giftsleft').textContent=Math.max(0,host.gifts-used);
-  $('#hostprog').innerHTML=prog.map((r,i)=>
-    `<div class="pitem ${i===host.idx?'now':''} ${i<host.idx?'done':''}" data-jump="${i}"><span class="n">${i+1}</span><div><div class="tt">${r.ic} ${esc(r.t)}</div><div class="ds">${esc(r.d)}</div></div></div>`).join('');
-  const cur=prog[host.idx];
-  $('#rp-eyebrow').textContent=`Ronde ${host.idx+1} van ${prog.length}`;
-  $('#rp-title').textContent=cur.ic+' '+cur.t;
-  $('#rp-desc').textContent=cur.d;
-  const extra=$('#rp-extra');extra.innerHTML='';
-  if(cur.id==='rollen')extra.innerHTML='<p class="muted" style="margin-top:10px">Zeg erbij: <b>niemand</b> laat zijn scherm zien. Eén van jullie is de Grinch — of niemand, als je die ronde hebt uitgezet.</p>';
-  if(cur.id==='grinch')extra.innerHTML='<p class="muted" style="margin-top:10px">Tel af vanaf drie. Iedereen draait tegelijk de telefoon om. De meest genoemde naam wordt ontmaskerd — klopt het, dan verdient de groep punten; klopt het niet, dan wint de Grinch.</p>';
-  if(cur.id==='finale'){
-    const order=rank();
-    extra.innerHTML=`<p class="muted" style="margin:10px 0 8px">Nog <b>${Math.max(0,host.gifts-used)}</b> cadeaus te verdelen, in deze volgorde:</p>`+
-      '<div class="scoreboard">'+order.map((p,i)=>`<div class="srow ${i===0?'lead':''}"><span class="rank">${i+1}</span><span class="nm">${esc(host.names[p.i])}</span><span class="pts">${p.s}</span><span class="gf">🎁${host.taken[p.i]||0}</span></div>`).join('')+'</div>';
-  }
-  const showAward=cur.pts>0;
-  $('#rp-award').style.display=showAward?'block':'none';
-  if(showAward)$('#winnerpick').innerHTML=host.names.map((n,i)=>`<button data-w="${i}" class="${pending===i?'sel':''}">${esc(n)}</button>`).join('');
-  renderBoard();
-  if($('#adjustpanel')&&$('#adjustpanel').style.display==='block')renderAdj();
-  LS.set('kp_host',host);snap();
-}
-function rank(){return host.names.map((n,i)=>({i,s:host.scores[i]||0})).sort((a,b)=>b.s-a.s||a.i-b.i)}
-function renderBoard(){
-  $('#scoreboard').innerHTML=rank().map((p,i)=>
-    `<div class="srow ${i===0&&p.s>0?'lead':''}"><span class="rank">${i+1}</span><span class="nm">${esc(host.names[p.i])}</span><span class="pts">${p.s}</span><span class="gf">🎁${host.taken[p.i]||0}</span></div>`).join('');
-}
-$('#hostprog').addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(b){host.idx=+b.dataset.jump;pending=null;renderHost()}});
-$('#winnerpick').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){pending=+b.dataset.w;tone(700,.06);renderHost()}});
-$('#award').onclick=()=>{
-  if(pending===null){$('#rp-eyebrow').textContent='Tik eerst op de winnaar ↑';sfxBad();return}
-  const prog=activeProgram(host),cur=prog[host.idx];
-  host.scores[pending]=(host.scores[pending]||0)+cur.pts;
-  const used=Object.values(host.taken).reduce((a,b)=>a+b,0);
-  if(used<host.gifts)host.taken[pending]=(host.taken[pending]||0)+1;
-  sfxWin();vibe(60);
-  const nm=host.names[pending];pending=null;
-  if(host.idx<prog.length-1)host.idx++;
-  renderHost();
-  $('#rp-eyebrow').textContent=`${nm} pakt een cadeau!`;
-};
-$('#skipround').onclick=()=>{pending=null;const prog=activeProgram(host);if(host.idx<prog.length-1)host.idx++;renderHost()};
-$('#nextround').onclick=()=>{pending=null;const prog=activeProgram(host);if(host.idx<prog.length-1)host.idx++;renderHost();tone(520,.08)};
-$('#prevround').onclick=()=>{pending=null;if(host.idx>0)host.idx--;renderHost()};
-let adjSel=null;
-function renderAdj(){$('#adjpick').innerHTML=host.names.map((n,i)=>`<button data-a="${i}" class="${adjSel===i?'sel':''}">${esc(n)}</button>`).join('')}
-$('#adjust').onclick=()=>{const p=$('#adjustpanel');const on=p.style.display==='none';p.style.display=on?'block':'none';if(on){adjSel=null;renderAdj()}};
-$('#adjclose').onclick=()=>{$('#adjustpanel').style.display='none'};
-$('#adjpick').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;adjSel=+b.dataset.a;renderAdj();tone(700,.06)});
-$('#adjbtns').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;
-  if(adjSel===null){tone(200,.1);return}
-  host.scores[adjSel]=Math.max(0,(host.scores[adjSel]||0)+(+b.dataset.d));tone(640,.06);renderHost();renderAdj();$('#adjustpanel').style.display='block'});
-$('#adjustpanel').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;
-  if(adjSel===null){tone(200,.1);return}
-  host.taken[adjSel]=Math.max(0,(host.taken[adjSel]||0)+(+b.dataset.g));tone(640,.06);renderHost();renderAdj();$('#adjustpanel').style.display='block'});
-let resetArmed=false;
-$('#resetgame').onclick=()=>{const b=$('#resetgame');
-  if(!resetArmed){resetArmed=true;b.textContent='Zeker weten? Tik nogmaals';b.classList.add('red');setTimeout(()=>{resetArmed=false;b.textContent='Spel wissen';b.classList.remove('red')},4000);return}
-  host=null;LS.set('kp_host',null);go('welcome')};
-$('#sharelink').addEventListener('input',e=>{if(host){host.link=e.target.value.trim();LS.set('kp_host',host);makeQR(host.link)}});
-function makeQR(url){
-  const w=$('#qrwrap');w.innerHTML='';
-  if(!url||!/^https:\/\//.test(url))return;
-  if(window.QRCode){try{new QRCode(w,{text:url,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});return}catch(e){}}
-  w.innerHTML='<p class="muted" style="text-align:center">QR-code niet beschikbaar — deel de link gewoon in de groepsapp.</p>';
-}
-
-/* ============ meedoen ============ */
-const ci=$$('#codeinput input');
-ci.forEach((inp,i)=>{
-  inp.addEventListener('input',()=>{inp.value=inp.value.toUpperCase().replace(/[^A-Z2-9]/g,'');if(inp.value&&i<4)ci[i+1].focus();tryCode()});
-  inp.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!inp.value&&i>0)ci[i-1].focus()});
-});
-let joinGame=null;
-function tryCode(){
-  const code=ci.map(x=>x.value).join('');
-  $('#joinerr').textContent='';
-  if(code.length<5){$('#seatcard').style.display='none';return}
-  const g=decodeCode(code);
-  if(!g){$('#joinerr').textContent='Deze code klopt niet.';$('#seatcard').style.display='none';return}
-  joinGame={code,...g};
-  $('#seatgrid').innerHTML=Array.from({length:g.n},(_,i)=>`<button data-s="${i}">${i+1}</button>`).join('');
-  $('#seatcard').style.display='block';sfxGood();
-}
-let seatSel=null;
-$('#seatgrid').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;seatSel=+b.dataset.s;$$('#seatgrid button').forEach(x=>x.classList.toggle('sel',x===b));tone(700,.06)});
-$('#enterplayer').onclick=()=>{
-  if(!joinGame){$('#joinerr').textContent='Vul eerst de code in.';return}
-  if(seatSel===null){$('#joinerr').textContent='Kies eerst je spelersnummer.';sfxBad();return}
-  const nm=$('#myname').value.trim()||('Speler '+(seatSel+1));
-  me={code:joinGame.code,seed:joinGame.seed,n:joinGame.n,seat:seatSel,name:nm,scores:{},revealed:false};
-  LS.set('kp_player',me);renderPlayer();go('player');sfxWin();
-};
-$('#leaveplayer').onclick=()=>{me=null;LS.set('kp_player',null);seatSel=null;go('join')};
-
-/* ============ spelerskaart ============ */
-function assignFor(seed,n,seat){return assignments(seed,n,true)[seat]}
-function renderPlayer(){
-  if(!me)return;
-  me.scores=me.scores||{};
-  $('#p-seat').textContent=me.seat+1;
-  $('#p-name').textContent=me.name;
-  const a=assignFor(me.seed,me.n,me.seat);
-  const rc=$('#rolecard');
-  rc.classList.toggle('grinch',me.revealed&&a.grinch);
-  if(me.revealed){
-    $('#p-role').textContent=a.role.n;$('#p-role').classList.remove('blur');
-    $('#p-roledesc').textContent=a.role.d;
-    $('#p-mission').style.display='block';
-    $('#p-mission').innerHTML='<b style="color:var(--gold)">Geheime missie:</b> '+esc(a.mission)+(a.grinch?'<br><br><b style="color:#8fe3a4">Grinch-regel:</b> word je ontmaskerd, dan zak je naar de laatste plek. Blijf je onopgemerkt, dan schuif je aan het eind naar plek één.':'');
-    $('#revealrole').textContent='🙈 Verbergen';
-  }else{
-    $('#p-role').textContent='Verborgen';$('#p-role').classList.add('blur');
-    $('#p-roledesc').textContent='Tik om te onthullen — zorg dat niemand meekijkt.';
-    $('#p-mission').style.display='none';
-    $('#revealrole').textContent='👁 Onthullen';
-  }
-  const prog=PROGRAM.filter(r=>r.game||r.id==='rollen'||r.id==='finale');
-  $('#playerprog').innerHTML=prog.map(r=>{
-    const sc=me.scores[r.id];
-    const act=!!r.game;
-    return `<button class="pbtn" ${act?'':'disabled'} data-run="${r.id}"><span class="ic">${r.ic}</span><span class="tx"><span class="tt">${esc(r.t)}</span><span class="ds">${esc(act?'Tik om te spelen':'Volg de spelleider')}</span></span>${sc!==undefined?`<span class="sc">${sc}</span>`:''}</button>`;
-  }).join('');
-  $('#p-total').textContent=Object.values(me.scores||{}).reduce((a,b)=>a+b,0);
-  LS.set('kp_player',me);snap();
-}
-$('#revealrole').onclick=()=>{me.revealed=!me.revealed;tone(me.revealed?880:300,.1);renderPlayer()};
-$('#playerprog').addEventListener('click',e=>{const b=e.target.closest('[data-run]');if(!b)return;
-  runGame(b.dataset.run,{seed:me.seed,n:me.n,seat:me.seat,label:me.name,
-    onDone:(id,sc)=>{me.scores[id]=Math.max(me.scores[id]||0,sc);LS.set('kp_player',me);renderPlayer()},
-    tail:'Roep dit om zodat de spelleider weet wie gewonnen heeft.'})});
-
-/* ============ minigames ============ */
-const G=$('#game'),GB=$('#g-body'),GF=$('#g-foot'),GT=$('#g-title');
-let cleanup=null;
-function openGame(title){GT.textContent=title;GB.innerHTML='';GF.textContent='';G.classList.add('on')}
-function closeGame(){if(cleanup){try{cleanup()}catch(e){}cleanup=null}G.classList.remove('on');GB.innerHTML=''}
-$('#g-close').onclick=closeGame;
-let GCTX=null;
-function finish(id,score){
-  if(cleanup){try{cleanup()}catch(e){}cleanup=null}
-  score=Math.max(0,Math.round(score));
-  const c=GCTX||{};
-  GB.innerHTML=`<div class="eyebrow">Score van ${esc(c.label||'jou')}</div><div class="bigstat">${score}</div><p class="muted" style="max-width:32ch">${esc(c.tail||'')}</p><button class="btn gold" id="gdone" style="max-width:280px">Klaar</button>`;
-  GF.textContent='';sfxWin();vibe([40,60,40]);
-  $('#gdone').onclick=()=>{closeGame();c.onDone&&c.onDone(id,score)};
-}
-function runGame(id,ctx){
-  const r=PROGRAM.find(x=>x.id===id);if(!r||!r.game)return;
-  GCTX=ctx||{seed:0,n:2,seat:0,label:'',onDone:null};
+const segIndex=(r,n)=>Math.floor((((-Math.PI/2-r)%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/(Math.PI*2/n));
+$('#spin').onclick=()=>{
+  const list=filled();if(list.length<2||spinning)return;
+  spinning=true;
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
-  openGame(r.ic+' '+r.t+(ctx&&ctx.label?' · '+ctx.label:''));
-  ({snowball:gSnowball,quiz:gQuiz,memory:gMemory,reflex:gReflex,stack:gStack,task:gTask,vote:gVote})[r.game](id);
+  const start=rot,end=start+(5+Math.random()*2)*Math.PI*2+Math.random()*Math.PI*2,dur=4000,t0=performance.now();
+  (function step(now){
+    const p=Math.min(1,(now-t0)/dur);rot=start+(end-start)*(1-Math.pow(1-p,3));
+    const c=segIndex(rot,list.length);if(c!==lastSeg){lastSeg=c;tone(1200,.025,'square',.06)}
+    drawWheel();
+    if(p<1)timers.push(requestAnimationFrame(step));
+    else{spinning=false;current=list[segIndex(rot,list.length)]||list[0];
+      $('#winname').textContent=current;$('#win').classList.add('on');fanfare();vibe([60,70,60])}
+  })(t0);
+};
+$('#winclose').onclick=()=>{$('#win').classList.remove('on');openMenu()};
+
+/* ===================== keuzes ===================== */
+function openMenu(){
+  $('#pickwho').textContent=current+' is aan de beurt';
+  $('#gamemenu').innerHTML=GAMES.map(g=>
+    `<button class="mbtn" data-g="${g.id}"><span class="ic">${g.ic}</span><span class="tx"><span class="tt">${esc(g.t)}</span><span class="ds">${esc(g.d)}</span></span></button>`).join('');
+  go('pickgame');
+}
+$('#backtospin').onclick=()=>go('spinview');
+$('#gamemenu').addEventListener('click',e=>{
+  const b=e.target.closest('[data-g]');if(!b)return;
+  tone(680,.07);
+  if(b.dataset.g==='quiz')openThemes();else startGame(b.dataset.g);
+});
+function openThemes(){
+  $('#themewho').textContent='voor '+current;
+  $('#thememenu').innerHTML=THEMES.map(t=>
+    `<button class="mbtn" data-t="${t.id}"><span class="ic">${t.ic}</span><span class="tx"><span class="tt">${esc(t.t)}</span></span></button>`).join('');
+  go('picktheme');
+}
+$('#backtomenu').onclick=openMenu;
+$('#thememenu').addEventListener('click',e=>{
+  const b=e.target.closest('[data-t]');if(!b)return;
+  tone(680,.07);startQuiz(THEMES.find(t=>t.id===b.dataset.t));
+});
+
+/* ===================== spellen ===================== */
+const BODY=$('#playbody'),FOOT=$('#playfoot');
+const head=h=>{$('#playhead').innerHTML=h};
+function giftLine(){
+  const rows=filled().map(n=>[n,gifts[n]||0]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
+  if(!rows.length)return 'Nog geen cadeaus gepakt.';
+  return 'Gepakt: '+rows.map(r=>esc(r[0])+' '+(r[1]>5?'🎁 ×'+r[1]:'🎁'.repeat(r[1]))).join(' · ');
+}
+function toResult(title,sub){
+  clearTimers();
+  $('#resulttitle').textContent=title;$('#resultsub').textContent=sub;
+  $('#giftline2').innerHTML=giftLine();
+  go('result');
+}
+$('#won').onclick=()=>{gifts[current]=(gifts[current]||0)+1;LS.set('kp3_gifts',gifts);fanfare();vibe([50,60,50]);go('spinview')};
+$('#lost').onclick=()=>{tone(300,.12);go('spinview')};
+
+function startGame(id){
+  if(id==='uitbeelden')return cardGame('🎭 Uitbeelden',UITBEELDEN,'Zonder woorden en zonder geluid. De rest raadt.',60);
+  if(id==='neurie')return cardGame('🎵 Neurie het lied',LIEDJES,'Alleen neuriën — geen woorden zingen.',45);
+  if(id==='tongbreker')return cardGame('🤐 Tongbreker',TONGBREKERS,'Drie keer snel achter elkaar, zonder haperen.',30);
+  if(id==='wievanons')return wieVanOns();
+  if(id==='ster')return starGame();
 }
 
-/* -- sneeuwbal -- */
-function gSnowball(id){
-  let throwN=0,total=0,raf=0,pos=0,dir=1,speed=.016,running=true;
-  const draw=()=>{
-    GB.innerHTML=`<div class="eyebrow">Worp ${throwN+1} van 3</div>
-      <div class="meter" id="m"><div class="target" style="left:40%;width:20%"></div><div class="target inner" style="left:48.5%;width:3%"></div><div class="needle" id="nd" style="left:0%"></div></div>
-      <button class="btn red" id="stop" style="max-width:320px">STOP</button>
-      <div class="muted">Totaal: <b id="tot">${total}</b></div>`;
-    GF.textContent='Rood midden = 100 punten. Goud = tot 60.';
-    $('#stop').onclick=hit;
+function cardGame(title,pool,sub,secs){
+  const text=pick(pool);
+  head(`<b>${esc(current)}</b> · ${title}`);
+  BODY.innerHTML=`<div class="card"><div><div class="ct">${esc(text)}</div><div class="cs">${esc(sub)}</div></div></div><div id="timer">${secs}</div>`;
+  FOOT.innerHTML=`<button class="btn gold" id="go1">Start de klok</button><div class="gap"></div><button class="btn small" id="other">Ander kaartje</button><div class="gap"></div><button class="btn small" id="stop1">Klaar — naar de uitslag</button>`;
+  go('play');
+  let left=secs,running=false;
+  $('#go1').onclick=()=>{
+    if(running)return;running=true;$('#go1').textContent='Loopt…';
+    try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+    const iv=setInterval(()=>{
+      left--;const el=$('#timer');if(!el){clearInterval(iv);return}
+      el.textContent=left;el.classList.toggle('low',left<=10);
+      if(left<=5&&left>0)tone(1000,.05,'square',.09);
+      if(left<=0){clearInterval(iv);buzz();vibe(300);toResult('Tijd om!','Is het geraden? Dan pakt '+current+' een cadeau.')}
+    },1000);
+    timers.push(iv);
   };
-  const tick=()=>{if(!running)return;pos+=dir*speed;if(pos>=1){pos=1;dir=-1}if(pos<=0){pos=0;dir=1};const n=$('#nd');if(n)n.style.left=(pos*100)+'%';raf=requestAnimationFrame(tick)};
-  function hit(){
-    const d=Math.abs(pos-.5);
-    let p=0;
-    if(d<=.015)p=100;else if(d<=.10)p=Math.round(60*(1-(d-.015)/.085));else p=0;
-    total+=p;throwN++;
-    p>=60?sfxGood():sfxBad();vibe(p>0?40:120);
-    speed+=.006;
-    if(throwN>=3){running=false;cancelAnimationFrame(raf);finish(id,total);return}
-    pos=0;dir=1;draw();
-  }
-  draw();tick();
-  cleanup=()=>{running=false;cancelAnimationFrame(raf)};
+  $('#other').onclick=()=>cardGame(title,pool,sub,secs);
+  $('#stop1').onclick=()=>toResult('En?','Is het gelukt? Dan pakt '+current+' een cadeau.');
 }
 
-/* -- quiz -- */
-function gQuiz(id){
-  const qs=quizSet(GCTX.seed);let i=0,score=0,t=null,left=0,locked=false;
+function wieVanOns(){
+  head(`<b>${esc(current)}</b> · 👉 Wie van ons?`);
+  BODY.innerHTML=`<div class="card"><div><div class="ct">${esc(pick(WIEVANONS))}</div><div class="cs">Tel af vanaf drie. Iedereen wijst tegelijk naar iemand.</div></div></div>`;
+  FOOT.innerHTML=`<button class="btn gold" id="other2">Volgende vraag</button><div class="gap"></div><button class="btn small" id="stop2">Klaar — naar de uitslag</button>`;
+  go('play');
+  $('#other2').onclick=wieVanOns;
+  $('#stop2').onclick=()=>toResult('Wie werd het meest aangewezen?','Die persoon mag een cadeau pakken — of '+current+', bepaal het samen.');
+}
+
+function startQuiz(theme){
+  const qs=shuffle(theme.q).slice(0,5);let i=0,good=0,locked=false;
   function render(){
-    const q=qs[i];locked=false;left=15000;
-    GB.innerHTML=`<div class="qwrap"><div class="timerbar"><i id="tb"></i></div><div class="qnum">Vraag ${i+1} / ${qs.length}</div>
-      <div class="qtext">${esc(q.q)}</div><div class="opts">${q.o.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join('')}</div></div>`;
-    GF.textContent=`Score: ${score}`;
-    GB.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
-    clearInterval(t);const t0=Date.now();
-    t=setInterval(()=>{left=15000-(Date.now()-t0);const bar=$('#tb');if(bar)bar.style.width=Math.max(0,left/150)+'%';
-      if(left<=0){clearInterval(t);answer(-1)}else if(left<4000&&left%1000<60)sfxTick();},60);
+    locked=false;
+    const q=qs[i],order=shuffle(q.o.map((t,k)=>({t,k})));
+    head(`<b>${esc(current)}</b> · ${theme.ic} ${esc(theme.t)}`);
+    BODY.innerHTML=`<div id="qprog">Vraag ${i+1} van ${qs.length} · goed: ${good}</div>
+      <div class="card" style="min-height:120px"><div class="ct">${esc(q.q)}</div></div>
+      <div class="opts">${order.map(o=>`<button class="opt" data-k="${o.k}">${esc(o.t)}</button>`).join('')}</div>`;
+    FOOT.innerHTML='';
+    go('play');
+    BODY.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k,q));
   }
-  function answer(k){
-    if(locked)return;locked=true;clearInterval(t);
-    const q=qs[i];
-    GB.querySelectorAll('.opt').forEach(b=>{const kk=+b.dataset.k;if(kk===q.a)b.classList.add('good');else if(kk===k)b.classList.add('bad')});
-    if(k===q.a){const bonus=Math.round(Math.max(0,left)/15000*60);score+=60+bonus;sfxGood();vibe(40)}else{sfxBad();vibe(120)}
-    GF.textContent=`Score: ${score}`;
-    setTimeout(()=>{i++;i<qs.length?render():finish(id,score)},1100);
+  function answer(k,q){
+    if(locked)return;locked=true;
+    BODY.querySelectorAll('.opt').forEach(b=>{const kk=+b.dataset.k;if(kk===q.a)b.classList.add('good');else if(kk===k)b.classList.add('bad')});
+    if(k===q.a){good++;tone(880,.1,'triangle');setTimeout(()=>tone(1320,.16,'triangle'),90);vibe(40)}else{buzz();vibe(120)}
+    timers.push(setTimeout(()=>{i++;i<qs.length?render():done()},1300));
+  }
+  function done(){
+    const ok=good>=3;
+    if(ok)fanfare();
+    toResult(good+' van de '+qs.length+' goed',ok?'Gehaald! '+current+' mag een cadeau pakken.':'Er waren er drie nodig. Jammer — volgende beurt.');
   }
   render();
-  cleanup=()=>clearInterval(t);
 }
 
-/* -- geheugen -- */
-function gMemory(id){
-  let seq=[],level=0,step=0,playing=true,tm=[];
-  const freqs=[330,392,494,587];
-  function board(dis){
-    GB.innerHTML=`<div class="eyebrow">Reeks ${level+1}</div>
-      <div class="baubles" id="bs">${[0,1,2,3].map(k=>`<div class="bauble b${k}" data-b="${k}"></div>`).join('')}</div>
-      <div class="muted" id="hint">${dis}</div>`;
-    GB.querySelectorAll('.bauble').forEach(el=>el.onclick=()=>playing?null:tap(+el.dataset.b));
-  }
-  function flash(k,ms=420){const el=GB.querySelector(`[data-b="${k}"]`);if(!el)return;el.classList.add('lit');tone(freqs[k],.26,'triangle');setTimeout(()=>el.classList.remove('lit'),ms-120)}
-  function next(){
-    seq.push(Math.floor(Math.random()*4));playing=true;step=0;board('Kijken…');
-    tm.forEach(clearTimeout);tm=[];
-    seq.forEach((k,n)=>tm.push(setTimeout(()=>flash(k),500+n*520)));
-    tm.push(setTimeout(()=>{playing=false;const h=$('#hint');if(h)h.textContent='Nu jij — tik de reeks na.'},500+seq.length*520));
-  }
-  function tap(k){
-    flash(k,220);
-    if(seq[step]===k){step++;if(step===seq.length){level++;vibe(30);setTimeout(next,700)}}
-    else{sfxBad();vibe(200);finish(id,level*60)}
-  }
-  next();
-  cleanup=()=>tm.forEach(clearTimeout);
+function starGame(){
+  head(`<b>${esc(current)}</b> · ⭐ Stop de ster`);
+  BODY.innerHTML=`<div id="starbar"><div class="zone" style="left:38%;width:24%"></div><div class="zone mid" style="left:48%;width:4%"></div><div id="starel">⭐</div></div>
+    <div style="text-align:center;color:var(--dim);font-size:17px">Tik op STOP als de ster in het midden staat. Zeventig punten of meer is gehaald.</div>`;
+  FOOT.innerHTML=`<button class="btn red" id="tap" style="min-height:104px;font-size:28px">STOP</button>`;
+  go('play');
+  let pos=0,dir=1,running=true;
+  (function loop(){
+    if(!running)return;
+    pos+=dir*.013;if(pos>=1){pos=1;dir=-1}if(pos<=0){pos=0;dir=1}
+    const el=$('#starel');if(el)el.style.left=(pos*100)+'%';
+    timers.push(requestAnimationFrame(loop));
+  })();
+  $('#tap').onclick=()=>{
+    if(!running)return;running=false;clearTimers();
+    const d=Math.abs(pos-.5);let sc=Math.round(Math.max(0,100-d*250));if(d<=.02)sc=100;
+    if(sc>=70){fanfare();vibe([50,60,50]);toResult(sc+' punten','Goed geraakt! '+current+' mag een cadeau pakken.')}
+    else{buzz();vibe(120);toResult(sc+' punten','Zeventig was nodig. Jammer — volgende beurt.')}
+  };
 }
 
-/* -- reflex -- */
-function gReflex(id){
-  let tries=0,times=[],state='wait',to=null;
-  function arm(){
-    state='wait';
-    GB.innerHTML=`<div class="eyebrow">Poging ${tries+1} van 3</div><div class="tapzone" id="tz" style="background:#5a2018;border-color:#9c2e1d">Wachten…</div><div class="muted">Niet te vroeg!</div>`;
-    GF.textContent=times.length?('Tijden: '+times.map(t=>t+' ms').join(' · ')):'';
-    $('#tz').onclick=press;
-    clearTimeout(to);
-    to=setTimeout(()=>{state='go';const z=$('#tz');if(!z)return;z.style.background='#1d5a3c';z.style.borderColor='#3fa776';z.textContent='NU!';z.dataset.t=Date.now();tone(900,.12,'triangle')},1200+Math.random()*3000);
-  }
-  function press(){
-    const z=$('#tz');
-    if(state==='wait'){clearTimeout(to);sfxBad();vibe(180);z.textContent='Te vroeg!';times.push(900);tries++;setTimeout(()=>tries<3?arm():done(),900);state='dead';return}
-    if(state!=='go')return;
-    const ms=Date.now()-(+z.dataset.t);times.push(Math.min(900,ms));tries++;sfxGood();vibe(30);
-    z.textContent=ms+' ms';state='dead';
-    setTimeout(()=>tries<3?arm():done(),900);
-  }
-  function done(){const avg=times.reduce((a,b)=>a+b,0)/times.length;finish(id,Math.max(0,Math.round((900-avg)/3)))}
-  arm();
-  cleanup=()=>clearTimeout(to);
-}
-
-/* -- stapelen -- */
-function gStack(id){
-  GB.innerHTML='<canvas id="stackcanvas"></canvas><div class="muted">Tik om het pakje te laten vallen.</div>';
-  GF.textContent='Score: 0';
-  const cv=$('#stackcanvas'),ctx=cv.getContext('2d');
-  let W=0,H=0,dpr=Math.min(2,window.devicePixelRatio||1);
-  function size(){const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
-  size();window.addEventListener('resize',size);
-  const COLS=['#d9452f','#3fa776','#e8bf6a','#5aa9d6','#c77dd6'];
-  let bw=W*.52,bh=22,stack=[{x:(W-bw)/2,w:bw}],cur={x:0,w:bw,dir:1,sp:2.4},score=0,alive=true,raf=0,camY=0;
-  function draw(){
-    ctx.clearRect(0,0,W,H);
-    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0b2a3d');g.addColorStop(1,'#07130f');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-    ctx.fillStyle='#ffffff';for(let i=0;i<24;i++){const x=(i*97)%W,y=(i*53+camY*.3)%H;ctx.globalAlpha=.25;ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
-    stack.forEach((b,i)=>{const y=H-40-(i+1)*bh+camY;if(y<-bh||y>H)return;box(b.x,y,b.w,COLS[i%COLS.length])});
-    if(alive){const y=H-40-(stack.length+1)*bh+camY;box(cur.x,y,cur.w,'#f6dca4')}
-    ctx.fillStyle='#163a2b';ctx.fillRect(0,H-40,W,40);
-  }
-  function box(x,y,w,c){
-    ctx.fillStyle=c;ctx.fillRect(x,y,w,bh-3);
-    ctx.fillStyle='#ffffff55';ctx.fillRect(x,y+ (bh-3)/2-2,w,4);
-    ctx.fillRect(x+w/2-2,y,4,bh-3);
-  }
-  function loop(){
-    if(!alive)return;
-    cur.x+=cur.dir*cur.sp;
-    if(cur.x+cur.w>W){cur.x=W-cur.w;cur.dir=-1}
-    if(cur.x<0){cur.x=0;cur.dir=1}
-    const target=Math.max(0,(stack.length+2)*bh-(H-120));
-    camY+=(target-camY)*.12;
-    draw();raf=requestAnimationFrame(loop);
-  }
-  function drop(){
-    if(!alive)return;
-    const top=stack[stack.length-1];
-    const left=Math.max(cur.x,top.x),right=Math.min(cur.x+cur.w,top.x+top.w);
-    const ov=right-left;
-    if(ov<=4){alive=false;cancelAnimationFrame(raf);sfxBad();vibe(220);draw();setTimeout(()=>finish(id,score),500);return}
-    stack.push({x:left,w:ov});score+=Math.round(20+ov/W*60);cur={x:0,w:ov,dir:1,sp:Math.min(7,cur.sp+.28)};
-    GF.textContent='Score: '+score;sfxGood();vibe(25);
-    if(stack.length>=18){alive=false;cancelAnimationFrame(raf);setTimeout(()=>finish(id,score+200),400)}
-  }
-  cv.onclick=drop;
-  loop();
-  cleanup=()=>{alive=false;cancelAnimationFrame(raf);window.removeEventListener('resize',size)};
-}
-
-/* -- opdracht -- */
-function gTask(id){
-  const a=assignFor(GCTX.seed,GCTX.n,GCTX.seat);
-  GB.innerHTML=`<div class="eyebrow">Alleen voor jou</div>
-    <div class="qwrap"><div class="qtext" style="text-align:center">${esc(a.task)}</div></div>
-    <p class="muted" style="max-width:34ch">Laat dit aan niemand zien. Voer het uit; de anderen raden. De spelleider kiest de beste uitvoering.</p>
-    <button class="btn gold" id="tdone" style="max-width:300px">Gedaan</button>`;
-  GF.textContent='';
-  $('#tdone').onclick=()=>{closeGame();GCTX.onDone&&GCTX.onDone(id,0)};
-}
-
-/* -- stemming -- */
-function gVote(id){
-  GB.innerHTML=`<div class="eyebrow">Wie is de Grinch?</div>
-    <div class="pick" id="vpick" style="width:100%;max-width:440px">${Array.from({length:GCTX.n},(_,i)=>`<button data-v="${i}">${esc((GCTX.names&&GCTX.names[i])||('Speler '+(i+1)))}</button>`).join('')}</div>
-    <p class="muted" style="max-width:32ch">Kies in het geheim. Bij “drie” draai je je telefoon om zodat iedereen je keuze ziet.</p>`;
-  GF.textContent='';
-  GB.querySelector('#vpick').addEventListener('click',e=>{
-    const b=e.target.closest('[data-v]');if(!b)return;
-    GB.querySelectorAll('#vpick button').forEach(x=>x.classList.toggle('sel',x===b));
-    tone(620,.07);
-    const v=+b.dataset.v, nm=(GCTX.names&&GCTX.names[v])||('Speler '+(v+1));
-    if(GCTX.onVote){setTimeout(()=>{closeGame();GCTX.onVote(v)},350);return}
-    $('#votewho').textContent=nm;
-    setTimeout(()=>{closeGame();$('#bigvote').classList.add('on')},350);
-  });
-}
-$('#closevote').onclick=()=>{$('#bigvote').classList.remove('on');renderPlayer()};
-
-/* ============ sneeuw ============ */
+/* ===================== sneeuw ===================== */
 (function(){
-  const c=$('#snow'),x=c.getContext('2d');let w,h,f=[],raf;
+  const c=$('#snow'),x=c.getContext('2d');let w,h,f=[];
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function rs(){w=c.width=innerWidth;h=c.height=innerHeight;f=Array.from({length:Math.min(90,Math.round(w/14))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2+.6,s:Math.random()*.5+.18,d:Math.random()*Math.PI*2}))}
-  function t(){x.clearRect(0,0,w,h);x.fillStyle='#ffffff';f.forEach(p=>{p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.35;if(p.y>h){p.y=-6;p.x=Math.random()*w}x.globalAlpha=.42;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});x.globalAlpha=1;raf=requestAnimationFrame(t)}
-  rs();addEventListener('resize',rs);if(!reduce)t();else{x.globalAlpha=.3;f.forEach(p=>{x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()})}
+  function rs(){w=c.width=innerWidth;h=c.height=innerHeight;f=Array.from({length:Math.min(70,Math.round(w/18))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.7,s:Math.random()*.5+.2,d:Math.random()*6.3}))}
+  function t(){x.clearRect(0,0,w,h);x.fillStyle='#fff';x.globalAlpha=.38;f.forEach(p=>{p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.35;if(p.y>h){p.y=-6;p.x=Math.random()*w}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});x.globalAlpha=1;requestAnimationFrame(t)}
+  rs();addEventListener('resize',()=>{rs();drawWheel()});
+  if(!reduce)t();else{x.globalAlpha=.3;x.fillStyle='#fff';f.forEach(p=>{x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()})}
 })();
 
-/* ============ bewaren bij nieuwe versie ============ */
-function snap(){try{window.claude?.hot?.snapshot(()=>({view,host,me,names,chosen:[...chosen]}))}catch(e){}}
+/* ===================== bewaren ===================== */
+function snap(){try{window.claude?.hot?.snapshot(()=>({view:(view==='play'||view==='result'?'spinview':view),names,gifts,current}))}catch(e){}}
 function boot(d){
-  if(d&&d.names)names=d.names,renderNames();
-  if(d&&d.chosen)chosen=new Set(d.chosen),renderToggles();
-  if(d&&d.host)host=d.host;
-  if(d&&d.me)me=d.me;
-  if(host)renderHost();
-  if(me)renderPlayer();
-  if(host&&host.link){$('#sharelink').value=host.link;setTimeout(()=>makeQR(host.link),400)}
-  const v=(d&&d.view)||(me?'player':(host?'host-game':'welcome'));
-  go($('#'+v)?v:'welcome');
-  snap();
+  if(d&&Array.isArray(d.names)&&d.names.length){names=d.names;LS.set('kp3_names',names)}
+  if(d&&d.gifts){gifts=d.gifts;LS.set('kp3_gifts',gifts)}
+  if(d&&d.current)current=d.current;
+  renderNames();drawWheel();
+  go(d&&d.view&&$('#'+d.view)?d.view:(filled().length>=2?'spinview':'setup'));
 }
 try{window.claude?.hot?.ready?window.claude.hot.ready(boot):boot({})}catch(e){boot({})}
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" onload="(function(){const h=document.querySelector('#sharelink');if(h&&h.value)makeQR(h.value)})()" onerror=""></script>
 </body>
 </html>
