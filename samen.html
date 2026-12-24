@@ -135,6 +135,8 @@ body.tv #pointer{font-size:46px;top:-16px}
 .tvpod .nm{font-weight:800;font-size:clamp(18px,2.1vw,30px);margin:4px 0 8px}
 .tvpod .blk{border-radius:18px 18px 0 0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b1d05;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800}
 .tvpod .blk span{font-size:clamp(26px,3vw,46px)}.tvpod .blk b{font-size:clamp(16px,1.8vw,24px)}
+#tvexit{position:fixed;right:10px;bottom:10px;z-index:25;padding:7px 12px;border-radius:999px;background:#ffffff10;border:1px solid var(--line);color:#7f9b8c;font-size:12px;display:none}
+body.tv #tvexit{display:block}
 #bigname{font-family:Fraunces;font-weight:900;font-size:clamp(38px,12vw,74px);line-height:1.02;color:var(--gold2);word-break:break-word}
 #biglbl{color:var(--dim);font-size:19px}
 </style>
@@ -145,6 +147,7 @@ body.tv #pointer{font-size:46px;top:-16px}
 <path d="M0,6 Q100,38 200,13 T400,8" fill="none" stroke="#1d4733" stroke-width="3"/><g id="bulbs"></g></svg></div>
 <div id="app"><div id="stage"></div></div>
 <div id="net">Verbinden…</div>
+<button id="tvexit" data-a="untv">geen tv meer</button>
 <div id="big"><canvas id="confetti"></canvas><div id="bigav"></div><div id="biglbl"></div><div id="bigname"></div><div id="bigbtns"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
@@ -835,6 +838,15 @@ function setupWheel(){
     })();
   }else{if(sp)rot=sp.to;drawWheel();spinRAF=requestAnimationFrame(function g(){if(S.screen==='wheel'){drawWheel();spinRAF=requestAnimationFrame(g)}})}
 }
+function dropMe(){
+  // een tv is nooit een speler: haal dit toestel uit de lijst, ook als het eerder meedeed
+  let tries=0;
+  const t=setInterval(()=>{
+    tries++;
+    if(S.players.some(p=>p.id===me.id))bump(()=>{S.players=S.players.filter(p=>p.id!==me.id)});
+    if(tries>6)clearInterval(t);
+  },700);
+}
 const isHostish=()=>S.players.length&&S.players[0].id===me.id;
 
 /* ================= klok ================= */
@@ -930,10 +942,11 @@ document.addEventListener('click',e=>{
     case 'again': bump(()=>{S.gifts={};S.turnDone=[];S.roundNo=1;S.screen='wheel';S.current=null});break;
     case 'more': bump(()=>{S.giftTotal+=5;S.screen='wheel';S.current=null});break;
     case 'join': doJoin();break;
+    case 'untv': isTV=false;LS.set('ks_tv',false);document.body.classList.remove('tv');lastScreen='';render();break;
     case 'tvjoin': {
       const v=($('#code').value||'').toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,4);
       if(v.length!==4){alertish('Vul eerst de kamercode in.');break}
-      isTV=true;LS.set('ks_tv',true);connect(v);render();break}
+      isTV=true;LS.set('ks_tv',true);connect(v);render();dropMe();break}
     case 'makeroom': {$('#code').value=newCode();break}
   }
 });
@@ -982,7 +995,7 @@ function doJoin(){
 
 /* ================= start ================= */
 sound=LS.get('ks_sound',true);
-if(room&&isTV){connect(room);render()}
+if(room&&isTV){connect(room);render();dropMe()}
 else if(room){connect(room);render();setTimeout(()=>{if(!myPlayer()&&S.screen==='lobby')bump(()=>{S.players.push({id:me.id,name:me.name||'Speler',av:me.av})})},1500)}
 else{$('#stage').innerHTML=joinHTML()}
 </script>
