@@ -72,11 +72,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 #wheelcv{display:block;width:min(82vw,380px);height:min(82vw,380px);touch-action:manipulation}
 #pointer{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:32px;filter:drop-shadow(0 2px 6px #000a)}
 #spinview h2{text-align:center;font-size:clamp(26px,7.5vw,34px);margin-bottom:10px}
+#turnline{text-align:center;color:var(--dim);font-size:15px;margin:0 0 14px;line-height:1.5}
 #giftline{text-align:center;color:var(--dim);font-size:15px;margin-top:16px;line-height:1.6}
 </style>
 <section id="spinview" class="view">
   <h2>Wie is er aan de beurt?</h2>
   <div id="wheelwrap"><span id="pointer">🔻</span><canvas id="wheelcv" width="760" height="760" aria-label="Draairad met namen"></canvas></div>
+  <div id="turnline"></div>
   <button class="btn gold" id="spin">Draaien!</button>
   <div class="gap"></div>
   <button class="btn small" id="editnames">Namen aanpassen</button>
@@ -122,10 +124,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .opt.good{background:#1d5a3c;border-color:var(--green)}
 .opt.bad{background:#5a2018;border-color:var(--red)}
 #qprog{text-align:center;color:var(--dim);font-size:16px;margin-bottom:10px}
-#starbar{position:relative;width:100%;height:88px;border-radius:20px;background:#0a1c16;border:2px solid var(--line);overflow:hidden;margin:12px 0}
-#starbar .zone{position:absolute;top:0;bottom:0;background:linear-gradient(180deg,#fae3b0,#edc571);opacity:.9}
-#starbar .zone.mid{background:var(--red)}
-#starel{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:38px;left:0}
 #playhead{text-align:center;font-size:17px;color:var(--dim);margin-bottom:12px}
 #playhead b{color:var(--gold2)}
 </style>
@@ -184,47 +182,145 @@ const LS={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}
 /* ===================== inhoud ===================== */
 const THEMES=[
  {id:'kerst',ic:'🎄',t:'Kerst',q:[
-  {q:'In welk land ontstond de traditie van de versierde kerstboom?',o:['Duitsland','Noorwegen','Engeland','Italië'],a:0},
-  {q:'Onder welke plant hoor je volgens de traditie te kussen?',o:['Maretak','Hulst','Klimop','Varen'],a:0},
-  {q:'Hoe heet de kerstman doorgaans in Engeland?',o:['Father Christmas','Santa Nick','Old Noel','Lord Winter'],a:0},
-  {q:'Welke twee dieren staan traditioneel bij de kerststal?',o:['Os en ezel','Schaap en geit','Paard en koe','Hond en kat'],a:0},
-  {q:'Wanneer is Tweede Kerstdag?',o:['26 december','24 december','25 december','31 december'],a:0},
-  {q:'In welk land is het een moderne kersttraditie om bij KFC te eten?',o:['Japan','Brazilië','Thailand','Zuid-Korea'],a:0}]},
+  {q:'In welk land ontstond de traditie van de versierde kerstboom?',o:['Duitsland'],a:0},
+  {q:'Onder welke plant hoor je volgens de traditie te kussen?',o:['Maretak'],a:0},
+  {q:'Hoe heet de kerstman doorgaans in Engeland?',o:['Father Christmas'],a:0},
+  {q:'Welke twee dieren staan traditioneel bij de kerststal?',o:['Os en ezel'],a:0},
+  {q:'Wanneer is Tweede Kerstdag?',o:['26 december'],a:0},
+  {q:'In welk land is het een moderne kersttraditie om bij KFC te eten?',o:['Japan'],a:0},
+  {q:'Welk land geeft Londen elk jaar de kerstboom voor Trafalgar Square?',o:['Noorwegen'],a:0},
+  {q:'Welke kleur hebben de bessen van hulst?',o:['Rood'],a:0},
+  {q:'Wat betekent het Franse woord “Noël”?',o:['Kerstmis'],a:0},
+  {q:'Welke plant wordt in de volksmond “kerstster” genoemd?',o:['De poinsettia'],a:0},
+  {q:'Welke plaats wordt in het kerstverhaal genoemd als geboorteplaats?',o:['Betlehem'],a:0},
+  {q:'Op welke datum valt Driekoningen?',o:['6 januari'],a:0},
+  {q:'Hoe heet het Nederlandse kerstbrood met amandelspijs erin?',o:['Kerststol'],a:0},
+  {q:'Hoe heet het rendier met de rode neus?',o:['Rudolf'],a:0},
+  {q:'Welke kleur hoort samen met rood het meest bij kerst?',o:['Groen'],a:0},
+  {q:'Welke drank hoort traditioneel bij een Engelse kerst?',o:['Eggnog'],a:0},
+  {q:'Hoeveel kaarsen staan er op een adventskrans?',o:['Vier'],a:0},
+  {q:'In welke maand vieren veel orthodoxe kerken Kerstmis?',o:['Januari'],a:0}]},
+
  {id:'dieren',ic:'🦊',t:'Dieren',q:[
-  {q:'Wat is het grootste dier ter wereld?',o:['De blauwe vinvis','De olifant','De giraffe','De witte haai'],a:0},
-  {q:'Hoeveel harten heeft een octopus?',o:['Drie','Eén','Twee','Vier'],a:0},
-  {q:'Wat is het snelste landdier?',o:['Het jachtluipaard','Het paard','De leeuw','De struisvogel'],a:0},
-  {q:'Welk zoogdier legt eieren?',o:['Het vogelbekdier','De otter','De egel','De vleermuis'],a:0},
-  {q:'Hoeveel poten heeft een spin?',o:['Acht','Zes','Tien','Twaalf'],a:0},
-  {q:'Welk dier kan staand slapen?',o:['Het paard','De kat','Het konijn','Het varken'],a:0}]},
+  {q:'Wat is het grootste dier ter wereld?',o:['De blauwe vinvis'],a:0},
+  {q:'Hoeveel harten heeft een octopus?',o:['Drie'],a:0},
+  {q:'Wat is het snelste landdier?',o:['Het jachtluipaard'],a:0},
+  {q:'Welk zoogdier legt eieren?',o:['Het vogelbekdier'],a:0},
+  {q:'Hoeveel poten heeft een spin?',o:['Acht'],a:0},
+  {q:'Welk dier kan staand slapen?',o:['Het paard'],a:0},
+  {q:'Wat is het grootste landdier?',o:['De Afrikaanse olifant'],a:0},
+  {q:'Hoeveel poten heeft een insect?',o:['Zes'],a:0},
+  {q:'Welk dier wordt “het schip van de woestijn” genoemd?',o:['De kameel'],a:0},
+  {q:'Welke vogel kan achteruit vliegen?',o:['De kolibrie'],a:0},
+  {q:'Welk dier heeft de langste nek?',o:['De giraffe'],a:0},
+  {q:'Welk dier vervelt en laat zijn hele huid achter?',o:['De slang'],a:0},
+  {q:'Wat eet een reuzenpanda vooral?',o:['Bamboe'],a:0},
+  {q:'Wat is het grootste roofdier op het land?',o:['De ijsbeer'],a:0},
+  {q:'Hoe heet een jonge kat?',o:['Een kitten'],a:0},
+  {q:'Welk dier maakt honing?',o:['De bij'],a:0},
+  {q:'Welk zeedier heeft een harde schaal en loopt zijwaarts?',o:['De krab'],a:0},
+  {q:'Welk dier staat bekend om zijn stekels?',o:['De egel'],a:0}]},
+
  {id:'nederland',ic:'🧀',t:'Nederland',q:[
-  {q:'Hoeveel provincies heeft Nederland?',o:['Twaalf','Tien','Elf','Dertien'],a:0},
-  {q:'In welke stad staat het Mauritshuis?',o:['Den Haag','Amsterdam','Rotterdam','Utrecht'],a:0},
-  {q:'Welke kleur staat bovenaan in de Nederlandse vlag?',o:['Rood','Blauw','Wit','Oranje'],a:0},
-  {q:'Wat is het hoogste punt van het Europese deel van Nederland?',o:['De Vaalserberg','De Hondsrug','De Veluwezoom','De Utrechtse Heuvelrug'],a:0},
-  {q:'Uit welke stad komt de stroopwafel oorspronkelijk?',o:['Gouda','Delft','Leiden','Alkmaar'],a:0},
-  {q:'Welke rivier stroomt door Rotterdam?',o:['De Maas','De IJssel','De Vecht','De Amstel'],a:0}]},
+  {q:'Hoeveel provincies heeft Nederland?',o:['Twaalf'],a:0},
+  {q:'In welke stad staat het Mauritshuis?',o:['Den Haag'],a:0},
+  {q:'Welke kleur staat bovenaan in de Nederlandse vlag?',o:['Rood'],a:0},
+  {q:'Wat is het hoogste punt van het Europese deel van Nederland?',o:['De Vaalserberg'],a:0},
+  {q:'Uit welke stad komt de stroopwafel oorspronkelijk?',o:['Gouda'],a:0},
+  {q:'Welke rivier stroomt door Rotterdam?',o:['De Maas'],a:0},
+  {q:'Wat is de hoofdstad van Nederland?',o:['Amsterdam'],a:0},
+  {q:'Welke stad is de regeringszetel van Nederland?',o:['Den Haag'],a:0},
+  {q:'Welke provincie heeft Leeuwarden als hoofdstad?',o:['Friesland'],a:0},
+  {q:'Hoe heet het grootste meer van Nederland?',o:['Het IJsselmeer'],a:0},
+  {q:'Welke bloem hoort het meest bij Nederland?',o:['De tulp'],a:0},
+  {q:'Hoe heten de dammen en keringen die Zeeland tegen de zee beschermen?',o:['De Deltawerken'],a:0},
+  {q:'In welke stad staat de Euromast?',o:['Rotterdam'],a:0},
+  {q:'Hoe heet het Nederlandse volkslied?',o:['Het Wilhelmus'],a:0},
+  {q:'In welke stad is de bekendste kaasmarkt van Nederland?',o:['Alkmaar'],a:0},
+  {q:'Welk Waddeneiland ligt het westelijkst?',o:['Texel'],a:0},
+  {q:'Hoe heet de zee ten noorden van Nederland?',o:['De Noordzee'],a:0},
+  {q:'Welke provincie ligt het verst naar het zuiden?',o:['Limburg'],a:0}]},
+
  {id:'eten',ic:'🍪',t:'Eten & drinken',q:[
-  {q:'Van welke boon wordt chocolade gemaakt?',o:['De cacaoboon','De sojaboon','De vanilleboon','De koffieboon'],a:0},
-  {q:'Welke specerij is per kilo het duurst?',o:['Saffraan','Kaneel','Peper','Nootmuskaat'],a:0},
-  {q:'Wat is het hoofdingrediënt van guacamole?',o:['Avocado','Courgette','Erwt','Spinazie'],a:0},
-  {q:'Uit welk land komt pizza oorspronkelijk?',o:['Italië','Griekenland','Spanje','Turkije'],a:0},
-  {q:'Uit welk land komt sushi oorspronkelijk?',o:['Japan','China','Korea','Vietnam'],a:0},
-  {q:'Welke drank wordt gemaakt van gemalen geroosterde bonen?',o:['Koffie','Thee','Cider','Limonade'],a:0}]},
+  {q:'Van welke boon wordt chocolade gemaakt?',o:['De cacaoboon'],a:0},
+  {q:'Welke specerij is per kilo het duurst?',o:['Saffraan'],a:0},
+  {q:'Wat is het hoofdingrediënt van guacamole?',o:['Avocado'],a:0},
+  {q:'Uit welk land komt pizza oorspronkelijk?',o:['Italië'],a:0},
+  {q:'Uit welk land komt sushi oorspronkelijk?',o:['Japan'],a:0},
+  {q:'Van welke peulvrucht wordt hummus gemaakt?',o:['De kikkererwt'],a:0},
+  {q:'Welke groente is de basis van zuurkool?',o:['Witte kool'],a:0},
+  {q:'Van welke vrucht wordt wijn gemaakt?',o:['Druiven'],a:0},
+  {q:'Uit welk land komt paella?',o:['Spanje'],a:0},
+  {q:'Welk kruid is het hoofdingrediënt van pesto?',o:['Basilicum'],a:0},
+  {q:'Welke noot zit er in marsepein?',o:['De amandel'],a:0},
+  {q:'Met welk land wordt de croissant het meest geassocieerd?',o:['Frankrijk'],a:0},
+  {q:'Welke specerij komt van de bast van een boom?',o:['Kaneel'],a:0},
+  {q:'Welke smaakmaker wordt gewonnen uit zeewater?',o:['Zout'],a:0},
+  {q:'Welke groente doet je huilen bij het snijden?',o:['De ui'],a:0},
+  {q:'Waarvan wordt kaas gemaakt?',o:['Melk'],a:0},
+  {q:'Welke vrucht heeft een harde groene schil en rood vruchtvlees?',o:['De watermeloen'],a:0},
+  {q:'Hoe heet het Japanse gerecht van rauwe vis zonder rijst?',o:['Sashimi'],a:0}]},
+
  {id:'muziek',ic:'🎺',t:'Muziek',q:[
-  {q:'Hoeveel snaren heeft een standaard gitaar?',o:['Zes','Vier','Vijf','Zeven'],a:0},
-  {q:'Uit welk land komt de groep ABBA?',o:['Zweden','Noorwegen','Denemarken','Finland'],a:0},
-  {q:'Hoeveel musici spelen er in een strijkkwartet?',o:['Vier','Drie','Vijf','Zes'],a:0},
-  {q:'Welk instrument bespeelde Louis Armstrong vooral?',o:['De trompet','De saxofoon','De piano','De klarinet'],a:0},
-  {q:'Wat betekent “forte” in de muziek?',o:['Luid','Zacht','Snel','Langzaam'],a:0},
-  {q:'Welk instrument heeft zwarte en witte toetsen?',o:['De piano','De harp','De cello','De fluit'],a:0}]},
+  {q:'Hoeveel snaren heeft een standaard gitaar?',o:['Zes'],a:0},
+  {q:'Uit welk land komt de groep ABBA?',o:['Zweden'],a:0},
+  {q:'Hoeveel musici spelen er in een strijkkwartet?',o:['Vier'],a:0},
+  {q:'Welk instrument bespeelde Louis Armstrong vooral?',o:['De trompet'],a:0},
+  {q:'Wat betekent “forte” in de muziek?',o:['Luid'],a:0},
+  {q:'Welk instrument heeft zwarte en witte toetsen?',o:['De piano'],a:0},
+  {q:'Hoeveel snaren heeft een viool?',o:['Vier'],a:0},
+  {q:'Uit welk land komt de flamenco?',o:['Spanje'],a:0},
+  {q:'Welk strijkinstrument is het grootst?',o:['De contrabas'],a:0},
+  {q:'Wat betekent “piano” als muziekterm?',o:['Zacht'],a:0},
+  {q:'Uit welke stad kwamen The Beatles?',o:['Liverpool'],a:0},
+  {q:'Welke componist schreef “Für Elise”?',o:['Beethoven'],a:0},
+  {q:'Hoeveel lijnen heeft een notenbalk?',o:['Vijf'],a:0},
+  {q:'Welk instrument bespeel je met een strijkstok?',o:['De viool'],a:0},
+  {q:'Welk instrument bedient een drummer met zijn voet?',o:['De bassdrum'],a:0},
+  {q:'Welk blaasinstrument is gemaakt van koper en heeft een schuif?',o:['De trombone'],a:0},
+  {q:'Hoe heet een lied dat door één persoon alleen wordt gezongen?',o:['Een solo'],a:0},
+  {q:'Welk instrument heeft pedalen en wordt met beide handen getokkeld?',o:['De harp'],a:0}]},
+
  {id:'film',ic:'🎬',t:'Film & TV',q:[
-  {q:'Hoe heet de tovenaarsschool in Harry Potter?',o:['Zweinstein','Klammfels','Beauxbatons','Duffeldorp'],a:0},
-  {q:'Welke kleur heeft Shrek?',o:['Groen','Blauw','Bruin','Paars'],a:0},
-  {q:'Wat voor dier is Simba in De Leeuwenkoning?',o:['Een leeuw','Een tijger','Een luipaard','Een jakhals'],a:0},
-  {q:'Hoe heet de speelgoedcowboy in Toy Story?',o:['Woody','Buzz','Rex','Hamm'],a:0},
-  {q:'In welke stad speelt de film “Amélie” zich af?',o:['Parijs','Rome','Lyon','Brussel'],a:0},
-  {q:'Uit welke filmreeks komt de zin “May the Force be with you”?',o:['Star Wars','Star Trek','Dune','Alien'],a:0}]},
+  {q:'Hoe heet de tovenaarsschool in Harry Potter?',o:['Zweinstein'],a:0},
+  {q:'Welke kleur heeft Shrek?',o:['Groen'],a:0},
+  {q:'Wat voor dier is Simba in De Leeuwenkoning?',o:['Een leeuw'],a:0},
+  {q:'Hoe heet de speelgoedcowboy in Toy Story?',o:['Woody'],a:0},
+  {q:'In welke stad speelt de film “Amélie” zich af?',o:['Parijs'],a:0},
+  {q:'Uit welke filmreeks komt de zin “May the Force be with you”?',o:['Star Wars'],a:0},
+  {q:'Welke kleur heeft de vis Nemo?',o:['Oranje'],a:0},
+  {q:'Hoe heet de sneeuwpop in Frozen?',o:['Olaf'],a:0},
+  {q:'Welke speelgoedruimtevaarder zegt “To infinity and beyond”?',o:['Buzz Lightyear'],a:0},
+  {q:'Hoe heet de olifant met de grote oren uit de Disney-klassieker?',o:['Dumbo'],a:0},
+  {q:'Welke kleur heeft de raceauto Lightning McQueen?',o:['Rood'],a:0},
+  {q:'Hoe heet de beer uit Jungle Book?',o:['Baloe'],a:0},
+  {q:'In welke stad speelt de serie Friends zich af?',o:['New York'],a:0},
+  {q:'Wat voor dier is Scooby-Doo?',o:['Een hond'],a:0},
+  {q:'Wat voor dier is Dory?',o:['Een vis'],a:0},
+  {q:'Hoe heet de groene Jedi-meester met puntoren?',o:['Yoda'],a:0},
+  {q:'Welk dier is Bambi?',o:['Een hert'],a:0},
+  {q:'Hoe heet de hond van Mickey Mouse?',o:['Pluto'],a:0}]},
+
+ {id:'algemeen',ic:'🌍',t:'Algemeen',q:[
+  {q:'Wie schilderde de Nachtwacht?',o:['Rembrandt'],a:0},
+  {q:'Welke planeet staat het dichtst bij de zon?',o:['Mercurius'],a:0},
+  {q:'In welk jaar viel de Berlijnse Muur?',o:['1989'],a:0},
+  {q:'Wie zette als eerste mens voet op de maan?',o:['Neil Armstrong'],a:0},
+  {q:'Hoeveel seconden zitten er in een uur?',o:['3600'],a:0},
+  {q:'Hoeveel minuten telt een etmaal?',o:['1440'],a:0},
+  {q:'Hoeveel continenten zijn er volgens de gangbare indeling?',o:['Zeven'],a:0},
+  {q:'Wat is de grootste oceaan?',o:['De Grote Oceaan'],a:0},
+  {q:'Wat is de hoogste berg ter wereld?',o:['De Mount Everest'],a:0},
+  {q:'Welk land is qua oppervlakte het grootst?',o:['Rusland'],a:0},
+  {q:'Welke kleur krijg je als je blauw en geel mengt?',o:['Groen'],a:0},
+  {q:'Hoeveel graden heeft een rechte hoek?',o:['90'],a:0},
+  {q:'Welk element heeft het symbool O?',o:['Zuurstof'],a:0},
+  {q:'Hoeveel letters telt het Nederlandse alfabet?',o:['26'],a:0},
+  {q:'In welk werelddeel ligt Egypte grotendeels?',o:['Afrika'],a:0},
+  {q:'Welke zee ligt tussen Europa en Afrika?',o:['De Middellandse Zee'],a:0},
+  {q:'Hoe heet de ster waar de aarde omheen draait?',o:['De zon'],a:0},
+  {q:'Welk orgaan pompt het bloed rond?',o:['Het hart'],a:0}]},
+
  {id:'schatten',ic:'🔢',t:'Wie zit het dichtste bij?',est:true,q:[
   {q:'Hoeveel botten heeft een volwassen mens?',ans:'206'},
   {q:'Hoeveel toetsen heeft een standaard piano?',ans:'88'},
@@ -239,36 +335,122 @@ const THEMES=[
   {q:'Hoe diep is het diepste punt van de oceaan ongeveer?',ans:'Bijna 11 kilometer'},
   {q:'Hoeveel planeten telt ons zonnestelsel?',ans:'8'},
   {q:'Hoeveel graden zijn de hoeken van een driehoek samen?',ans:'180 graden'},
-  {q:'Hoe hard rent de snelste mens ter wereld ongeveer, in kilometer per uur?',ans:'Ongeveer 45 km/u'}]},
- {id:'algemeen',ic:'🌍',t:'Algemeen',q:[
-  {q:'Wie schilderde de Nachtwacht?',o:['Rembrandt','Vermeer','Van Gogh','Jan Steen'],a:0},
-  {q:'Welke planeet staat het dichtst bij de zon?',o:['Mercurius','Venus','Mars','De aarde'],a:0},
-  {q:'In welk jaar viel de Berlijnse Muur?',o:['1989','1991','1985','1979'],a:0},
-  {q:'Wie zette als eerste mens voet op de maan?',o:['Neil Armstrong','Buzz Aldrin','Joeri Gagarin','Michael Collins'],a:0},
-  {q:'Hoeveel seconden zitten er in een uur?',o:['3600','1800','600','7200'],a:0},
-  {q:'Hoeveel minuten telt een etmaal?',o:['1440','720','960','2400'],a:0}]}
+  {q:'Hoe hard rent de snelste mens ter wereld ongeveer, in kilometer per uur?',ans:'Ongeveer 45 km/u'},
+  {q:'Hoeveel dagen heeft een schrikkeljaar?',ans:'366'},
+  {q:'Hoeveel landen liggen er in Afrika?',ans:'54'},
+  {q:'Hoeveel minuten duurt een voetbalwedstrijd zonder blessuretijd?',ans:'90'},
+  {q:'Hoeveel spelers heeft één voetbalelftal op het veld?',ans:'11'},
+  {q:'Hoeveel vakjes heeft een schaakbord?',ans:'64'},
+  {q:'Hoeveel ogen heeft een dobbelsteen in totaal?',ans:'21'},
+  {q:'Hoeveel weken zitten er in een jaar?',ans:'52'},
+  {q:'Hoeveel tanden en kiezen heeft een volwassen mens meestal?',ans:'32'},
+  {q:'Hoe hoog is de Mount Everest ongeveer?',ans:'Ongeveer 8.849 meter'},
+  {q:'Hoeveel kilometer is het hemelsbreed van Amsterdam naar Parijs?',ans:'Ongeveer 430 kilometer'},
+  {q:'Hoeveel liter bloed heeft een volwassen mens ongeveer?',ans:'Ongeveer 5 liter'},
+  {q:'Bij hoeveel graden Celsius kookt water op zeeniveau?',ans:'100 graden'},
+  {q:'Hoeveel chromosomen heeft een mens?',ans:'46'},
+  {q:'Hoeveel sterren staan er op de vlag van de Verenigde Staten?',ans:'50'},
+  {q:'Hoeveel ringen heeft het olympisch symbool?',ans:'5'},
+  {q:'Hoeveel jaar doet Saturnus over één rondje om de zon?',ans:'Ongeveer 29 jaar'},
+  {q:'Hoeveel hartslagen per minuut heeft een volwassene in rust ongeveer?',ans:'Ongeveer 70'},
+  {q:'Hoeveel kilometer lang is de Chinese Muur ongeveer, alle takken meegeteld?',ans:'Ongeveer 21.000 kilometer'}]}
 ];
-const UITBEELDEN=['Een kerstboom optuigen','Cadeaus inpakken met te weinig papier','In slaap vallen op de bank','Een sneeuwpop maken','Schaatsen op natuurijs','De kerstman door de schoorsteen','Oliebollen bakken','Een foute kersttrui showen','Kaarsjes aansteken','Een rendier','Kerstkaarten schrijven','Boodschappen doen op kerstavond','De kalkoen aansnijden','Een cadeau openmaken dat je niet leuk vindt','Sleetje rijden van een heuvel','De hond uitlaten in de sneeuw','Een engel in de sneeuw maken','Veel te veel gegeten hebben','Een kerstkoor dirigeren','Een pakje schudden om te raden wat erin zit'];
-const LIEDJES=['Jingle Bells','Stille Nacht','O Dennenboom','Vader Jacob','Lang zal ze leven','Sinterklaas Kapoentje','Op een grote paddenstoel','Altijd is Kortjakje ziek','Hoofd, schouders, knie en teen','In de maneschijn','Last Christmas','Jingle Bell Rock','Happy Birthday','Twinkel twinkel kleine ster','Er is er één jarig'];
-const WIEVANONS=['Wie zou als eerste verdwalen in een vreemde stad?','Wie eet de meeste oliebollen?','Wie is het vaakst te laat?','Wie haalt de spin uit de badkamer?','Wie kan het best zingen?','Wie zou de beste kerstman zijn?','Wie lacht het hardst om zijn eigen grap?','Wie kan het langst zonder telefoon?','Wie geeft de beste cadeaus?','Wie valt vandaag als eerste in slaap?','Wie praat het meest aan tafel?','Wie is het fanatiekst met spelletjes?','Wie heeft het slechtste richtingsgevoel?','Wie zou een week in de sneeuw overleven?','Wie ruimt altijd als eerste op?','Wie heeft de meeste foute kersttruien?','Wie zou een quiz op tv winnen?','Wie kan het slechtst tegen verliezen?'];
-const TONGBREKERS=['De kat krabt de krullen van de trap.','Liesje leerde Lotje lopen langs de lange Lindelaan.','Als vliegen achter vliegen vliegen, vliegen vliegen vliegensvlug.','Wie weet waar Willem Wever woont?','Zeven Zwitserse zwervers zwommen zeven zomers.','Knappe kappers knippen knap, maar knappe knechten knippen knapper.','De koetsier poetst de postkoets met postkoetspoets.','Moeder sneed zeven scheve sneden brood.','Frans fietst frisjes fluitend voorbij.','Scheve schaatsen schaatsen scheef.','Drie dikke dennen dansen door de duinen.','Krokante koekjes kraken knapperig.'];
+
+const STELLINGEN=[
+ {s:'Een octopus heeft drie harten.',a:true},
+ {s:'Honing kan in principe nooit bederven.',a:true},
+ {s:'De Chinese Muur is met het blote oog vanaf de maan te zien.',a:false},
+ {s:'Goudvissen hebben een geheugen van drie seconden.',a:false},
+ {s:'Vleermuizen zijn blind.',a:false},
+ {s:'In Nederland zijn er meer fietsen dan inwoners.',a:true},
+ {s:'Een tomaat is botanisch gezien een vrucht.',a:true},
+ {s:'Pinguïns leven in het wild op de Noordpool.',a:false},
+ {s:'Chocolade is giftig voor honden.',a:true},
+ {s:'Haar en nagels groeien door nadat iemand is overleden.',a:false},
+ {s:'Op Venus duurt één dag langer dan één jaar.',a:true},
+ {s:'De Eiffeltoren is in de zomer iets hoger dan in de winter.',a:true},
+ {s:'Een struisvogel kan harder rennen dan een mens.',a:true},
+ {s:'Bananen groeien aan bomen.',a:false},
+ {s:'Bliksem slaat nooit twee keer op dezelfde plek in.',a:false},
+ {s:'Een kameleon verandert van kleur om te communiceren en zijn temperatuur te regelen.',a:true},
+ {s:'Een baby heeft meer botten dan een volwassene.',a:true},
+ {s:'Water kookt sneller hoog in de bergen dan op zeeniveau.',a:true},
+ {s:'De zon is een ster.',a:true},
+ {s:'Een jaar op Mars duurt langer dan een jaar op aarde.',a:true},
+ {s:'Spinnen zijn insecten.',a:false},
+ {s:'IJsberen en pinguïns komen elkaar in het wild tegen.',a:false},
+ {s:'Bliksem is heter dan het oppervlak van de zon.',a:true},
+ {s:'Een struisvogel steekt bij gevaar zijn kop in het zand.',a:false},
+ {s:'Olifanten kunnen springen.',a:false},
+ {s:'Een honingbij sterft nadat ze gestoken heeft.',a:true},
+ {s:'Vaticaanstad is het kleinste land ter wereld.',a:true},
+ {s:'Goud is zwaarder dan zilver.',a:true},
+ {s:'Een kameel slaat water op in zijn bult.',a:false},
+ {s:'Mensen gebruiken maar tien procent van hun hersenen.',a:false},
+ {s:'De maan maakt zelf geen licht.',a:true},
+ {s:'Een octopus heeft blauw bloed.',a:true},
+ {s:'Glas is eigenlijk een vloeistof die langzaam naar beneden zakt.',a:false},
+ {s:'Diamant bestaat uit koolstof.',a:true},
+ {s:'Een gemiddelde wolk weegt meer dan duizend kilo.',a:true},
+ {s:'In de ruimte kun je geluid horen.',a:false},
+ {s:'Een vlinder kan proeven met zijn poten.',a:true},
+ {s:'Je kunt niet niezen met je ogen open.',a:false},
+ {s:'De Stille Oceaan is de grootste oceaan.',a:true},
+ {s:'Een slak heeft tanden.',a:true},
+ {s:'Nederland heeft meer inwoners dan België.',a:true},
+ {s:'Het Nederlandse volkslied is het oudste volkslied ter wereld.',a:true},
+ {s:'Een dag op aarde duurt precies 24 uur.',a:false},
+ {s:'Sinterklaas en de Kerstman komen uit hetzelfde verhaal.',a:true},
+ {s:'Rendieren bestaan echt.',a:true},
+ {s:'Sneeuwvlokken zijn altijd zeskantig van vorm.',a:true}
+];
+
+const UITBEELDEN=['Een kerstboom optuigen','Cadeaus inpakken met te weinig papier','In slaap vallen op de bank','Een sneeuwpop maken','Schaatsen op natuurijs','De kerstman door de schoorsteen','Oliebollen bakken','Een foute kersttrui showen','Kaarsjes aansteken','Een rendier','Kerstkaarten schrijven','Boodschappen doen op kerstavond','De kalkoen aansnijden','Een cadeau openmaken dat je niet leuk vindt','Sleetje rijden van een heuvel','De hond uitlaten in de sneeuw','Een engel in de sneeuw maken','Veel te veel gegeten hebben','Een kerstkoor dirigeren','Een pakje schudden om te raden wat erin zit','Een kaars uitblazen','Je handen warmen aan een kop chocolademelk','Door de sneeuw ploegen met laarzen aan','Een kerstbal die van de boom valt','Een selfie maken met de hele familie','Vuurwerk afsteken','Een cadeaubon zoeken die je kwijt bent','Een dansje doen op kerstmuziek','Wachten tot de oven klaar is','Je kerstpak passen dat te klein is','Een spelletje spelen en verliezen','De tafel dekken voor tien mensen','Een sneeuwballengevecht','Iemand verrassen met een cadeau','De afwas doen na het kerstdiner','Een kaart voorlezen met een brilletje op','Een pakje openen dat niet voor jou is','Een boom de kamer in dragen','Zoeken naar het begin van de plakband','Lichtjes in de war halen','Slapen in een te vol huis','Je buik vasthouden na het toetje','Iets te heets proeven','Een cadeau verstoppen','Door een raam naar de sneeuw kijken','De kat die in de kerstboom klimt','Je telefoon kwijt zijn','Een groepsfoto met een timer','Iemand wakker maken op kerstochtend','Een pakje dat veel te zwaar is','Een kerstverhaal voorlezen aan kinderen','Je vinger branden aan een kaars','Een dansje van vreugde om een cadeau','Op je tenen sluipen door het huis','Een stuk kerststol eten dat te droog is'];
+
+const LIEDJES=['Jingle Bells','Stille Nacht','O Dennenboom','Vader Jacob','Lang zal ze leven','Sinterklaas Kapoentje','Op een grote paddenstoel','Altijd is Kortjakje ziek','Hoofd, schouders, knie en teen','In de maneschijn','Last Christmas','Jingle Bell Rock','Happy Birthday','Twinkel twinkel kleine ster','Er is er één jarig','Zie ginds komt de stoomboot','Berend Botje','Schipper mag ik overvaren','Twee emmertjes water halen','In Holland staat een huis','Klein klein kleutertje','Poesje mauw','Hoedje van papier','Daar wordt aan de deur geklopt','Een, twee, drie, vier, hoedje van papier','Wij komen tezamen','Nu zijt wellekome','De herdertjes lagen bij nachte','Midden in de winternacht','Er is een kindeke geboren','Komt allen tezamen','Ding dong merrily on high','We Wish You a Merry Christmas','Rudolph the Red-Nosed Reindeer','Let It Snow','Winter Wonderland','Deck the Halls','Silent Night','O Holy Night','Feliz Navidad','White Christmas','Driving Home for Christmas'];
+
+const WIEVANONS=['Wie zou als eerste verdwalen in een vreemde stad?','Wie eet de meeste oliebollen?','Wie is het vaakst te laat?','Wie haalt de spin uit de badkamer?','Wie kan het best zingen?','Wie zou de beste kerstman zijn?','Wie lacht het hardst om zijn eigen grap?','Wie kan het langst zonder telefoon?','Wie geeft de beste cadeaus?','Wie valt vandaag als eerste in slaap?','Wie praat het meest aan tafel?','Wie is het fanatiekst met spelletjes?','Wie heeft het slechtste richtingsgevoel?','Wie zou een week in de sneeuw overleven?','Wie ruimt altijd als eerste op?','Wie heeft de meeste foute kersttruien?','Wie zou een quiz op tv winnen?','Wie kan het slechtst tegen verliezen?','Wie zou het eerst huilen bij een film?','Wie neemt de grootste portie?','Wie belt het vaakst zomaar even?','Wie zou een bank kunnen beroven zonder gepakt te worden?','Wie weet altijd de weg terug?','Wie durft als eerste in koud water?','Wie zou het langst stil kunnen blijven?','Wie vergeet het vaakst iemands verjaardag?','Wie zou het best een geheim kunnen bewaren?','Wie maakt de mooiste foto’s?','Wie zou een marathon kunnen lopen?','Wie is het handigst met techniek?','Wie zou de leukste leraar zijn?','Wie kookt het lekkerst?','Wie zou het eerst opgeven bij kamperen?','Wie heeft de meeste verhalen?','Wie neuriet onbewust het vaakst?','Wie staat het liefst op de foto?','Wie zou president kunnen worden?','Wie zegt het vaakst sorry?','Wie wint elke discussie?','Wie zou een hele dag in bed kunnen blijven?','Wie is het eerst klaar met inpakken voor vakantie?','Wie kan het best iemand nadoen?','Wie zou het langst zonder koffie kunnen?','Wie heeft de rommeligste tas?','Wie onthoudt alle namen?'];
+
+const TONGBREKERS=['De kat krabt de krullen van de trap.','Liesje leerde Lotje lopen langs de lange Lindelaan.','Als vliegen achter vliegen vliegen, vliegen vliegen vliegensvlug.','Wie weet waar Willem Wever woont?','Zeven Zwitserse zwervers zwommen zeven zomers.','Knappe kappers knippen knap, maar knappe knechten knippen knapper.','De koetsier poetst de postkoets met postkoetspoets.','Moeder sneed zeven scheve sneden brood.','Frans fietst frisjes fluitend voorbij.','Scheve schaatsen schaatsen scheef.','Drie dikke dennen dansen door de duinen.','Krokante koekjes kraken knapperig.','De kerstman kneedt kerstkransjes in de keuken.','Twaalf twinkelende twijgjes tussen twee takken.','Slimme Sinterklaas sliep sneeuwend.','Brave brede beren bakken bruine broodjes.','Vier vrolijke vrouwen vouwen vijftien vlaggen.','Grote grijze geiten grazen graag groen gras.','Pieter pakt prachtige paarse pakjes.','Honderd hongerige herten huppelen heuvelafwaarts.','Rode rendieren rennen razendsnel rond.','Sneeuwschuivers schuiven schuin schuifelend sneeuw.','Mooie mamma’s maken meestal marsepeinen mannetjes.','Acht aardige apen aten achttien appels.','Lange latten liggen langs de lage loods.'];
+
 const GAMES=[
  {id:'quiz',ic:'🧠',t:'Quiz',d:'Eén vraag. Wie het weet drukt op de bel en roept het. Jij kiest het thema.'},
+ {id:'stelling',ic:'✅',t:'Waar of niet waar?',d:'Eén stelling. Iedereen roept waar of niet waar, dan het antwoord.'},
  {id:'uitbeelden',ic:'🎭',t:'Uitbeelden',d:'Beeld het uit zonder woorden. De rest raadt, in één minuut.'},
  {id:'neurie',ic:'🎵',t:'Neurie het lied',d:'Neurie het liedje. Raden ze het, dan is het gelukt.'},
  {id:'wievanons',ic:'👉',t:'Wie van ons?',d:'Iedereen wijst tegelijk. Grappig, en niemand hoeft iets te kunnen.'},
- {id:'tongbreker',ic:'🤐',t:'Tongbreker',d:'Zeg het drie keer snel achter elkaar, zonder haperen.'},
- {id:'ster',ic:'⭐',t:'Stop de ster',d:'Eén tik. Stop de ster zo dicht mogelijk bij het midden.'}
+ {id:'tongbreker',ic:'🤐',t:'Tongbreker',d:'Zeg het drie keer snel achter elkaar, zonder haperen.'}
 ];
 
 /* ===================== state ===================== */
 let names=LS.get('kp3_names',['','','','']);
+let turnDone=LS.get('kp3_done',[]);
+let roundNo=LS.get('kp3_round',1);
+let wheelList=[];
 let gifts=LS.get('kp3_gifts',{});
 let current=null,view='setup',timers=[];
 const clearTimers=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t);cancelAnimationFrame(t)});timers=[]};
 const filled=()=>names.map(n=>n.trim()).filter(Boolean);
 
-function go(v){clearTimers();view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id===v));scrollTo({top:0});if(v==='spinview'){drawWheel();$('#giftline').innerHTML=giftLine()}snap()}
+function remaining(){
+  const all=filled();
+  turnDone=turnDone.filter(n=>all.includes(n));
+  let r=all.filter(n=>!turnDone.includes(n));
+  if(!r.length&&all.length){turnDone=[];roundNo++;LS.set('kp3_done',turnDone);LS.set('kp3_round',roundNo);r=all}
+  return r;
+}
+function refreshWheel(){
+  wheelList=remaining();
+  drawWheel();
+  const left=wheelList.length;
+  $('#turnline').innerHTML='Ronde '+roundNo+' · nog aan de beurt: <b style="color:var(--gold2)">'+wheelList.map(esc).join(', ')+'</b>';
+  $('#spin').textContent=left===1?('Alleen '+wheelList[0]+' nog — draaien!'):'Draaien!';
+}
+function endTurn(){
+  if(current&&!turnDone.includes(current)){turnDone.push(current);LS.set('kp3_done',turnDone)}
+  go('spinview');
+}
+function go(v){clearTimers();view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id===v));scrollTo({top:0});if(v==='spinview'){refreshWheel();$('#giftline').innerHTML=giftLine()}snap()}
 
 /* ===================== namen ===================== */
 function renderNames(){
@@ -290,7 +472,7 @@ let rot=0,spinning=false,lastSeg=-1;
 const WCOL=['#c0392b','#2e8b57','#b8860b','#2a7fb8','#8e4bb0','#c75b1e','#1f8a7a','#a8324a'];
 function drawWheel(){
   const cv=$('#wheelcv');if(!cv)return;
-  const x=cv.getContext('2d'),S=cv.width,R=S/2-8,cx=S/2,cy=S/2,list=filled();
+  const x=cv.getContext('2d'),S=cv.width,R=S/2-8,cx=S/2,cy=S/2,list=wheelList.length?wheelList:filled();
   x.clearRect(0,0,S,S);
   if(!list.length)return;
   const seg=Math.PI*2/list.length;
@@ -309,7 +491,7 @@ function drawWheel(){
 }
 const segIndex=(r,n)=>Math.floor((((-Math.PI/2-r)%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/(Math.PI*2/n));
 $('#spin').onclick=()=>{
-  const list=filled();if(list.length<2||spinning)return;
+  const list=wheelList.length?wheelList:filled();if(!list.length||spinning)return;
   spinning=true;
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
   const start=rot,end=start+(5+Math.random()*2)*Math.PI*2+Math.random()*Math.PI*2,dur=4000,t0=performance.now();
@@ -364,16 +546,16 @@ function toResult(title,sub){
   $('#giftline2').innerHTML=giftLine();
   go('result');
 }
-$('#won').onclick=()=>{gifts[current]=(gifts[current]||0)+1;LS.set('kp3_gifts',gifts);fanfare();vibe([50,60,50]);go('spinview')};
-$('#lost').onclick=()=>{tone(300,.12);go('spinview')};
+$('#won').onclick=()=>{gifts[current]=(gifts[current]||0)+1;LS.set('kp3_gifts',gifts);fanfare();vibe([50,60,50]);endTurn()};
+$('#lost').onclick=()=>{tone(300,.12);endTurn()};
 $('#someone').onclick=()=>{tone(680,.07);namePicker($('#someoneslot'),'Wie pakt het cadeau?',awardTo)};
 
 function startGame(id){
   if(id==='uitbeelden')return cardGame('🎭 Uitbeelden',UITBEELDEN,'Zonder woorden en zonder geluid. De rest raadt.',60);
   if(id==='neurie')return cardGame('🎵 Neurie het lied',LIEDJES,'Alleen neuriën — geen woorden zingen.',45);
   if(id==='tongbreker')return cardGame('🤐 Tongbreker',TONGBREKERS,'Drie keer snel achter elkaar, zonder haperen.',30);
+  if(id==='stelling')return startStelling();
   if(id==='wievanons')return wieVanOns();
-  if(id==='ster')return starGame();
 }
 
 function cardGame(title,pool,sub,secs){
@@ -414,7 +596,33 @@ function namePicker(el,label,onPick){
     const b=e.target.closest('[data-n]');if(!b)return;onPick(b.dataset.n);
   });
 }
-function awardTo(name){gifts[name]=(gifts[name]||0)+1;LS.set('kp3_gifts',gifts);fanfare();vibe([50,60,50]);go('spinview')}
+function awardTo(name){gifts[name]=(gifts[name]||0)+1;LS.set('kp3_gifts',gifts);fanfare();vibe([50,60,50]);endTurn()}
+
+function startStelling(){
+  function render(){
+    const it=pick(STELLINGEN);
+    head(`<b>${esc(current)}</b> · ✅ Waar of niet waar?`);
+    BODY.innerHTML=`<div class="card"><div><div class="ct">${esc(it.s)}</div>
+      <div class="cs">Tel af vanaf drie. Iedereen roept tegelijk: waar of niet waar?</div></div></div>
+      <div id="answerslot"></div>`;
+    FOOT.innerHTML=`<button class="btn gold" id="reveal">Toon het antwoord</button><div class="gap"></div>
+      <button class="btn small" id="nextq">Andere stelling</button><div class="gap"></div>
+      <button class="btn small" id="quitq">Stoppen — ander spel</button>`;
+    go('play');
+    $('#nextq').onclick=render;
+    $('#quitq').onclick=openMenu;
+    $('#reveal').onclick=()=>{
+      $('#answerslot').innerHTML=`<div class="answerbox" style="${it.a?'':'border-color:var(--red)'}"><div class="al" style="${it.a?'':'color:var(--red)'}">Het antwoord</div><div class="av" style="${it.a?'':'color:#ff9d8a'}">${it.a?'WAAR':'NIET WAAR'}</div></div>`;
+      tone(it.a?760:300,.18,'triangle');
+      FOOT.innerHTML='<div id="who"></div><div class="gap"></div><button class="btn small" id="nobody">Niemand goed — andere stelling</button><div class="gap"></div><button class="btn small" id="quitq2">Stoppen — ander spel</button>';
+      namePicker($('#who'),'Wie had het goed? Die pakt een cadeau.',awardTo);
+      $('#nobody').onclick=render;
+      $('#quitq2').onclick=openMenu;
+      scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+    };
+  }
+  render();
+}
 
 function startQuiz(theme){
   function render(){
@@ -451,27 +659,6 @@ function startQuiz(theme){
   render();
 }
 
-function starGame(){
-  head(`<b>${esc(current)}</b> · ⭐ Stop de ster`);
-  BODY.innerHTML=`<div id="starbar"><div class="zone" style="left:38%;width:24%"></div><div class="zone mid" style="left:48%;width:4%"></div><div id="starel">⭐</div></div>
-    <div style="text-align:center;color:var(--dim);font-size:17px">Tik op STOP als de ster in het midden staat. Zeventig punten of meer is gehaald.</div>`;
-  FOOT.innerHTML=`<button class="btn red" id="tap" style="min-height:104px;font-size:28px">STOP</button>`;
-  go('play');
-  let pos=0,dir=1,running=true;
-  (function loop(){
-    if(!running)return;
-    pos+=dir*.013;if(pos>=1){pos=1;dir=-1}if(pos<=0){pos=0;dir=1}
-    const el=$('#starel');if(el)el.style.left=(pos*100)+'%';
-    timers.push(requestAnimationFrame(loop));
-  })();
-  $('#tap').onclick=()=>{
-    if(!running)return;running=false;clearTimers();
-    const d=Math.abs(pos-.5);let sc=Math.round(Math.max(0,100-d*250));if(d<=.02)sc=100;
-    if(sc>=70){fanfare();vibe([50,60,50]);toResult(sc+' punten','Goed geraakt! '+current+' mag een cadeau pakken.')}
-    else{buzz();vibe(120);toResult(sc+' punten','Zeventig was nodig. Jammer — volgende beurt.')}
-  };
-}
-
 /* ===================== delen ===================== */
 const SITE='https://jiskflikweert.github.io/kerstprotocol/';
 const SHARETEXT='Kerstspel! \u{1F384} Wie mag er pakken? Open deze link op je telefoon en speel mee: ';
@@ -498,12 +685,14 @@ const SHARETEXT='Kerstspel! \u{1F384} Wie mag er pakken? Open deze link op je te
 })();
 
 /* ===================== bewaren ===================== */
-function snap(){try{window.claude?.hot?.snapshot(()=>({view:(view==='play'||view==='result'?'spinview':view),names,gifts,current}))}catch(e){}}
+function snap(){try{window.claude?.hot?.snapshot(()=>({view:(view==='play'||view==='result'?'spinview':view),names,gifts,current,turnDone,roundNo}))}catch(e){}}
 function boot(d){
   if(d&&Array.isArray(d.names)&&d.names.length){names=d.names;LS.set('kp3_names',names)}
   if(d&&d.gifts){gifts=d.gifts;LS.set('kp3_gifts',gifts)}
   if(d&&d.current)current=d.current;
-  renderNames();drawWheel();
+  if(d&&Array.isArray(d.turnDone))turnDone=d.turnDone;
+  if(d&&d.roundNo)roundNo=d.roundNo;
+  renderNames();
   go(d&&d.view&&$('#'+d.view)?d.view:(filled().length>=2?'spinview':'setup'));
 }
 try{window.claude?.hot?.ready?window.claude.hot.ready(boot):boot({})}catch(e){boot({})}
