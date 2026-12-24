@@ -860,7 +860,13 @@ function openMenu(){
 }
 $('#backtospin').onclick=()=>go('spinview');
 $('#gamemenu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;tone(680,.07);
-  if(b.dataset.g==='quiz')openThemes();else startGame(b.dataset.g)});
+  let g=b.dataset.g;
+  if(g==='__random'){
+    g=pick(GAMES).id;
+    if(g==='quiz')return startQuiz(pick(THEMES));
+    return startGame(g);
+  }
+  if(g==='quiz')openThemes();else startGame(g);});
 function openThemes(){
   $('#themewho').textContent='voor '+current;
   $('#thememenu').innerHTML=THEMES.map(t=>
