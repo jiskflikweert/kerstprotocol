@@ -656,7 +656,8 @@ function playHTML(){
                :`<div class="qcard"><div><div class="ct">🤫 Alleen ${esc(S.current)} ziet het kaartje</div><div class="cs">Zo begint het.</div></div></div>`;
       foot=mine?`<button class="btn gold" data-a="startclock">Start de klok</button><div class="gap"></div><button class="btn ghost small" data-a="other">Ander kaartje</button>`:'';
     }else{
-      body=`<div class="qcard"><div><div class="ct">🤫 ${esc(S.current)} ${g==='neurie'?'neuriet':'beeldt uit'}</div><div class="cs">${esc(S.secret)}</div></div></div>${timer}`;
+      const woord=mine?esc(S.card):('🤫 '+esc(S.current)+' '+(g==='neurie'?'neuriet':'beeldt uit'));
+      body=`<div class="qcard"><div><div class="ct">${woord}</div><div class="cs">${mine?'Alleen jij ziet dit. '+esc(S.secret):esc(S.secret)}</div></div></div>${timer}`;
       foot=`<button class="btn gold" data-a="toresult">Geraden — naar de uitslag</button>`;
     }
   } else if(g==='tongbreker'){
