@@ -218,12 +218,9 @@ p.sub{text-align:center;color:var(--dim);margin:8px 0 20px;font-size:17px}
   <div style="font-size:54px">🎁</div>
   <h2 id="resulttitle">—</h2>
   <p style="color:var(--dim);margin:8px 0 22px" id="resultsub">—</p>
-  <button class="btn green" id="won">Gelukt — pak een cadeau</button>
+  <div id="winnerslot"></div>
   <div class="gap"></div>
-  <button class="btn ghost small" id="lost">Niet gelukt — volgende beurt</button>
-  <div class="gap"></div>
-  <button class="btn ghost small" id="someone">Iemand anders had het goed</button>
-  <div id="someoneslot" style="margin-top:14px"></div>
+  <button class="btn ghost small" id="lost">Niemand gewonnen — volgende beurt</button>
   <div id="giftline2"></div>
 </section>
 
@@ -231,15 +228,16 @@ p.sub{text-align:center;color:var(--dim);margin:8px 0 20px;font-size:17px}
 <style>
 #win{display:none;position:fixed;inset:0;z-index:40;background:rgba(5,15,12,.97);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px;text-align:center}
 #win.on{display:flex}
+#confetti{position:absolute;inset:0;pointer-events:none}
 #win svg.big{width:190px;height:228px;filter:drop-shadow(0 16px 20px #000a);animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 #winname{font-family:Fraunces;font-weight:900;font-size:clamp(40px,13vw,80px);line-height:1.02;color:var(--gold2);word-break:break-word}
 #win .lbl{color:var(--dim);font-size:19px}
 #win .btn{max-width:340px}
 </style>
-<div id="win" role="dialog" aria-modal="true">
+<div id="win" role="dialog" aria-modal="true"><canvas id="confetti" aria-hidden="true"></canvas>
   <div id="winav"></div>
-  <div class="lbl">Aan de beurt:</div>
+  <div class="lbl" id="winlbl">Aan de beurt:</div>
   <div id="winname">—</div>
   <button class="btn gold" id="winclose" style="margin-top:8px">Kies een spel</button>
 </div>
@@ -673,7 +671,15 @@ $('#optarea').addEventListener('click',e=>{
 $('#ename').addEventListener('input',e=>{players[editIdx].name=e.target.value;save()});
 $('#randomize').onclick=()=>{players[editIdx].av=randAv();save();drawEditor();tone(900,.09,'triangle');vibe(30)};
 $('#edone').onclick=()=>{save();renderPlayers();go('setup')};
-$('#delp').onclick=()=>{if(players.length>2){players.splice(editIdx,1);save();renderPlayers();go('setup')}else{buzz()}};
+let delArmed=false;
+$('#delp').onclick=()=>{
+  if(players.length<=2){buzz();return}
+  const b=$('#delp');
+  if(!delArmed){delArmed=true;b.textContent='Zeker weten? Tik nogmaals';b.classList.add('red');
+    setTimeout(()=>{delArmed=false;b.textContent='Deze speler weghalen';b.classList.remove('red')},4000);return}
+  delArmed=false;b.textContent='Deze speler weghalen';b.classList.remove('red');
+  players.splice(editIdx,1);save();renderPlayers();go('setup');
+};
 
 /* ===================== rad ===================== */
 let rot=0,spinning=false,lastSeg=-1;
@@ -726,20 +732,17 @@ $('#spin').onclick=()=>{
     if(p<1)timers.push(requestAnimationFrame(step));
     else{
       spinning=false;current=list[segIndex(rot,list.length)]||list[0];
-      const pl=byName(current);
-      $('#winav').innerHTML=`<svg viewBox="0 0 100 120" class="big">${avatarSVG(pl.av,true)}</svg>`;
-      $('#winname').textContent=current;
-      $('#win').classList.add('on');fanfare();vibe([60,70,60]);
+      fanfare();vibe([60,70,60]);
+      showBig('Aan de beurt — jij kiest het spel',current,'Kies een spel',openMenu);
     }
   })(t0);
 };
-$('#winclose').onclick=()=>{$('#win').classList.remove('on');openMenu()};
 
 /* ===================== keuzes ===================== */
 function openMenu(){
   const p=byName(current);
   $('#pickhead').innerHTML=avInline(p)+`<h2 class="t" style="font-size:clamp(23px,6.4vw,30px)">${esc(current)}</h2>`;
-  $('#pickrole').textContent='Kies zelf welk spel je doet.';
+  $('#pickrole').innerHTML='Jij kiest wat we doen.<br><span style="font-size:15px">Winnen doet degene die de ronde wint — dat hoef jij niet te zijn.</span>';
   $('#gamemenu').innerHTML=GAMES.map(g=>
     `<button class="mbtn" data-g="${g.id}"><span class="ic">${g.ic}</span><span class="tx"><span class="tt">${esc(g.t)}</span><span class="ds">${esc(g.d)}</span></span></button>`).join('');
   go('pickgame');
@@ -792,39 +795,85 @@ function namePicker(el,label,onPick){
   }
   render();
 }
-function awardTo(name){gifts[name]=(gifts[name]||0)+1;save();fanfare();vibe([50,60,50]);endTurn()}
-function toResult(title,sub){clearTimers();$('#resulttitle').textContent=title;$('#resultsub').textContent=sub;$('#someoneslot').innerHTML='';$('#giftline2').innerHTML=tally();go('result')}
-$('#won').onclick=()=>{gifts[current]=(gifts[current]||0)+1;save();fanfare();vibe([50,60,50]);endTurn()};
+function burst(){
+  const c=$('#confetti');if(!c)return;
+  const x=c.getContext('2d'),W=c.width=c.offsetWidth,H=c.height=c.offsetHeight;
+  const cols=['#edc571','#d9452f','#3fa776','#5aa9d6','#fae3b0','#e06ba0'];
+  const ps=Array.from({length:90},()=>({x:W/2+(Math.random()-.5)*W*.5,y:H*.42,vx:(Math.random()-.5)*9,vy:-6-Math.random()*9,
+    r:4+Math.random()*5,c:pick(cols),a:Math.random()*6.3,s:(Math.random()-.5)*.3}));
+  let t=0;
+  (function f(){
+    t++;x.clearRect(0,0,W,H);
+    ps.forEach(p=>{p.vy+=.28;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;
+      x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);x.restore()});
+    if(t<150)timers.push(requestAnimationFrame(f));else x.clearRect(0,0,W,H);
+  })();
+}
+function showBig(lbl,name,btnText,cb,party){
+  const p=byName(name);
+  $('#winav').innerHTML=`<svg viewBox="0 0 100 120" class="big">${avatarSVG(p.av,true)}</svg>`;
+  $('#winlbl').textContent=lbl;$('#winname').textContent=name;$('#winclose').textContent=btnText;
+  $('#winclose').onclick=()=>{$('#win').classList.remove('on');cb()};
+  $('#win').classList.add('on');
+  if(party)setTimeout(burst,60);
+}
+function awardTo(name){
+  gifts[name]=(gifts[name]||0)+1;save();fanfare();vibe([60,70,60]);
+  showBig('Wint de ronde en pakt een cadeau 🎁',name,'Verder',endTurn,true);
+}
+function toResult(title,sub){
+  clearTimers();$('#resulttitle').textContent=title;$('#resultsub').textContent=sub;
+  $('#giftline2').innerHTML=tally();
+  namePicker($('#winnerslot'),'Tik aan wie deze ronde heeft gewonnen.',awardTo);
+  go('result');
+}
 $('#lost').onclick=()=>{tone(300,.12);endTurn()};
-$('#someone').onclick=()=>{tone(680,.07);namePicker($('#someoneslot'),'Tik aan wie het cadeau verdient.',awardTo)};
 
 function startGame(id){
   if(id==='stelling')return startStelling();
-  if(id==='uitbeelden')return cardGame('🎭 Uitbeelden',UITBEELDEN,'Zonder woorden en zonder geluid. De rest raadt.',60);
-  if(id==='neurie')return cardGame('🎵 Neurie het lied',LIEDJES,'Alleen neuriën — geen woorden zingen.',45);
+  if(id==='uitbeelden')return cardGame('🎭 Uitbeelden',UITBEELDEN,'Zonder woorden en zonder geluid. De rest raadt.',60,'beeldt uit');
+  if(id==='neurie')return cardGame('🎵 Neurie het lied',LIEDJES,'Alleen neuriën — geen woorden zingen.',45,'neuriet');
   if(id==='tongbreker')return cardGame('🤐 Tongbreker',TONGBREKERS,'Drie keer snel achter elkaar, zonder haperen.',30);
   if(id==='wievanons')return wieVanOns();
 }
-function cardGame(title,pool,sub,secs){
-  const text=pick(pool);
-  head(`<b>${esc(current)}</b> · ${title}`);
-  BODY.innerHTML=`<div class="qcard"><div><div class="ct">${esc(text)}</div><div class="cs">${esc(sub)}</div></div></div><div id="timer">${secs}</div>`;
-  FOOT.innerHTML=`<button class="btn gold" id="go1">Start de klok</button><div class="gap"></div><button class="btn ghost small" id="other">Ander kaartje</button><div class="gap"></div><button class="btn ghost small" id="stop1">Klaar — naar de uitslag</button>`;
-  go('play');
-  let left=secs,running=false;
-  $('#go1').onclick=()=>{
-    if(running)return;running=true;$('#go1').textContent='Loopt…';
+function cardGame(title,pool,sub,secs,secret){
+  let text=pick(pool);
+  const hd=()=>head(`<b>${esc(current)}</b> · ${title}`);
+  const quit=`<div class="gap"></div><button class="btn ghost small" id="quitc">Stoppen — ander spel</button>`;
+  function cover(){
+    hd();
+    BODY.innerHTML=`<div class="qcard"><div><div class="ct">🤫 Alleen ${esc(current)} kijkt</div><div class="cs">Houd het scherm even voor je. De rest kijkt weg.</div></div></div>`;
+    FOOT.innerHTML=`<button class="btn gold" id="peek">👀 Toon mijn kaartje</button>${quit}`;
+    go('play');$('#peek').onclick=card;$('#quitc').onclick=openMenu;
+  }
+  function card(){
+    hd();
+    BODY.innerHTML=`<div class="qcard"><div><div class="ct">${esc(text)}</div><div class="cs">${esc(sub)}</div></div></div>`;
+    FOOT.innerHTML=`<button class="btn gold" id="go1">${secret?'Verbergen &amp; klok starten':'Start de klok'}</button>
+      <div class="gap"></div><button class="btn ghost small" id="other">Ander kaartje</button>${quit}`;
+    go('play');
+    $('#go1').onclick=run;
+    $('#other').onclick=()=>{text=pick(pool);secret?card():card()};
+    $('#quitc').onclick=openMenu;
+  }
+  function run(){
+    hd();
+    BODY.innerHTML=`<div class="qcard"><div><div class="ct">${secret?'🤫 '+esc(current)+' '+esc(secret):esc(text)}</div><div class="cs">${esc(sub)}</div></div></div><div id="timer">${secs}</div>`;
+    FOOT.innerHTML=`<button class="btn gold" id="stop1">Geraden — naar de uitslag</button>${quit}`;
+    go('play');
+    $('#quitc').onclick=openMenu;
+    $('#stop1').onclick=()=>toResult('En?','Wie heeft deze ronde gewonnen?');
+    let left=secs;
     try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
     const iv=setInterval(()=>{
       left--;const el=$('#timer');if(!el){clearInterval(iv);return}
       el.textContent=left;el.classList.toggle('low',left<=10);
       if(left<=5&&left>0)tone(1000,.05,'square',.09);
-      if(left<=0){clearInterval(iv);buzz();vibe(300);toResult('Tijd om!','Is het geraden? Dan pakt '+current+' een cadeau.')}
+      if(left<=0){clearInterval(iv);buzz();vibe(300);toResult('Tijd om!','Wie heeft het geraden?')}
     },1000);
     timers.push(iv);
-  };
-  $('#other').onclick=()=>cardGame(title,pool,sub,secs);
-  $('#stop1').onclick=()=>toResult('En?','Is het gelukt? Dan pakt '+current+' een cadeau.');
+  }
+  secret?cover():card();
 }
 function wieVanOns(){
   head(`<b>${esc(current)}</b> · 👉 Wie van ons?`);
@@ -832,7 +881,7 @@ function wieVanOns(){
   FOOT.innerHTML=`<button class="btn gold" id="other2">Volgende vraag</button><div class="gap"></div><button class="btn ghost small" id="stop2">Klaar — naar de uitslag</button>`;
   go('play');
   $('#other2').onclick=wieVanOns;
-  $('#stop2').onclick=()=>toResult('Wie werd het meest aangewezen?','Die persoon mag een cadeau pakken — of '+current+', bepaal het samen.');
+  $('#stop2').onclick=()=>toResult('Wie werd het meest aangewezen?','Die persoon wint deze ronde.');
 }
 function startStelling(){
   function render(){
