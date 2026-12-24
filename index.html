@@ -4,57 +4,87 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wie mag er pakken?</title>
-<meta name="claude:search" content="Een eenvoudig kerst-partyspel dat bepaalt wie een cadeau onder de boom mag pakken. Een draairad wijst aan wie aan de beurt is; die persoon kiest zelf een spel: quiz met een thema naar keuze, uitbeelden, een lied neurien, wie-van-ons, tongbrekers of stop de ster. Grote knoppen, weinig tekst, geschikt voor kinderen en ouderen. Donker kerstthema met goud en rood.">
+<meta name="claude:search" content="Een kerst-partyspel dat bepaalt wie een cadeau onder de boom mag pakken. Iedere speler maakt eerst een eigen poppetje met bouw, kapsel, bril, kerstmuts en trui, en kiest een rol zoals Kerstman, Elf of Grinch. Daarna wijst een draairad om de beurt iemand aan, die zelf een spel kiest: quiz met thema, waar of niet waar, uitbeelden, een lied neurien, wie-van-ons of een tongbreker. Donker kerstthema met goud, lichtjes en sneeuw.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#07130f;--bg2:#0e2219;--panel:#143024;--line:#2b5c46;--ink:#f6f3ea;--dim:#a8c2b4;--gold:#edc571;--gold2:#fae3b0;--red:#d9452f;--green:#3fa776}
+:root{
+ --bg:#050f0c;--bg2:#0d2219;--panel:#133024;--panel2:#1a3e2f;--line:#2e6349;--line2:#3f7e5e;
+ --ink:#f7f4ec;--dim:#a6c1b2;--gold:#edc571;--gold2:#fae3b0;--red:#d9452f;--green:#3fa776;
+ --r:20px;--sh:0 16px 34px -18px #000d, 0 2px 0 #ffffff0d inset;
+}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{overflow-x:hidden;background:radial-gradient(130% 80% at 50% 0%,var(--bg2),var(--bg) 70%);color:var(--ink);font:600 18px/1.45 Inter,system-ui,sans-serif;min-height:100dvh;-webkit-text-size-adjust:100%}
+body{overflow-x:hidden;color:var(--ink);font:600 18px/1.45 Inter,system-ui,sans-serif;min-height:100dvh;-webkit-text-size-adjust:100%;
+ background:
+  radial-gradient(90% 55% at 50% -8%, #1d4a36 0%, transparent 60%),
+  radial-gradient(70% 40% at 100% 10%, #3a2a5522 0%, transparent 70%),
+  linear-gradient(180deg,#0d2219 0%, var(--bg) 60%);
+ background-attachment:fixed}
 h1,h2{font-family:Fraunces,Georgia,serif;font-weight:900;line-height:1.05;margin:0}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #snow{position:fixed;inset:0;z-index:0;pointer-events:none}
-#app{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px calc(30px + env(safe-area-inset-bottom))}
-.view{display:none}.view.on{display:block}
+#app{position:relative;z-index:2;max-width:640px;margin:0 auto;padding:0 18px calc(34px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:72px;padding:16px;border-radius:18px;background:var(--panel);border:2px solid var(--line);font-weight:700;font-size:20px;text-align:center}
-.btn:active{transform:scale(.985)}
+
+/* lichtslinger */
+#garland{position:relative;z-index:1;height:46px;margin:0 0 4px;overflow:hidden}
+#garland svg{display:block;width:100%;height:46px}
+.bulb{animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:68px;padding:15px;border-radius:var(--r);
+ background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);font-weight:700;font-size:19px;text-align:center;box-shadow:var(--sh);transition:transform .12s}
+.btn:active{transform:scale(.98)}
 .btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b1d05;border-color:#c09a4a}
-.btn.red{background:linear-gradient(180deg,#e45a42,var(--red));color:#fff;border-color:#a33123}
-.btn.green{background:linear-gradient(180deg,#4cc08c,var(--green));color:#06241a;border-color:#2b7e59}
-.btn.small{min-height:56px;font-size:17px;padding:14px}
+.btn.red{background:linear-gradient(180deg,#e9634b,var(--red));color:#fff;border-color:#a33123}
+.btn.green{background:linear-gradient(180deg,#54cf98,var(--green));color:#06241a;border-color:#2b7e59}
 .btn.wa{background:linear-gradient(180deg,#3ee07a,#25d366);color:#06281a;border-color:#1aa34a;text-decoration:none}
-.share{margin-top:26px;padding-top:20px;border-top:1px dashed #ffffff1f}
-.share .lbl{text-align:center;color:var(--dim);font-size:15px;margin:0 0 12px}
-.picknames{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px}
-.pn{min-height:62px;padding:10px;border-radius:14px;background:#0a1c16;border:2px solid var(--line);font-weight:700;font-size:17px}
-.answerbox{margin-top:14px;padding:20px 18px;border-radius:18px;background:linear-gradient(170deg,#3a2e12,#1d2b1f);border:2px solid var(--gold);text-align:center}
-.answerbox .al{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
-.answerbox .av{font-family:Fraunces;font-weight:900;font-size:clamp(28px,8vw,42px);margin-top:8px;color:var(--gold2)}
-.sharelink{display:block;text-align:center;color:var(--gold);font-size:14px;margin-top:12px;word-break:break-all;text-decoration:none}
+.btn.small{min-height:54px;font-size:16px;padding:12px;border-radius:15px}
+.btn.ghost{background:#ffffff08;border-color:var(--line);box-shadow:none}
 .gap{height:12px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+h2.t{text-align:center;font-size:clamp(26px,7.6vw,36px);
+ background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+p.sub{text-align:center;color:var(--dim);margin:8px 0 20px;font-size:17px}
 </style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
+<div id="garland"><svg viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0,6 Q100,40 200,14 T400,8" fill="none" stroke="#1d4733" stroke-width="3"/>
+<g id="bulbs"></g></svg></div>
 <div id="app">
 
+<!-- ============ SPELERS ============ -->
 <style>
-#setup h1{font-size:clamp(32px,9vw,44px);text-align:center;margin-bottom:6px;background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
-#setup p.lead{color:var(--dim);text-align:center;margin:0 0 22px}
-.nameitem{display:flex;gap:10px;align-items:center;margin-bottom:10px}
-.nameitem input{flex:1;min-width:0;min-height:58px;padding:12px 16px;border-radius:14px;background:#0a1c16;border:2px solid var(--line);color:var(--ink);font:600 19px Inter,sans-serif}
-.nameitem input:focus{outline:3px solid var(--gold);outline-offset:1px}
-.nameitem button{flex:none;width:58px;height:58px;border-radius:14px;border:2px solid var(--line);color:var(--dim);font-size:26px;line-height:1}
+#setup .intro{text-align:center;margin-bottom:18px}
+#setup .tree{font-size:46px;line-height:1}
+.plist{display:grid;gap:12px}
+.pcard{display:flex;align-items:center;gap:13px;padding:12px 13px;border-radius:18px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);box-shadow:var(--sh)}
+.pcard .av{flex:none;width:62px;height:74px}
+.pcard .mid{flex:1;min-width:0}
+.pcard input{width:100%;min-height:48px;padding:8px 12px;border-radius:12px;background:#07190f;border:2px solid var(--line);color:var(--ink);font:700 18px Inter,sans-serif}
+.pcard input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.pcard .rolerow{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13.5px;color:var(--gold);font-weight:700}
+.pcard .acts{flex:none;display:grid;gap:6px}
+.pcard .acts button{width:48px;height:40px;border-radius:11px;border:2px solid var(--line);background:#ffffff08;font-size:18px;line-height:1}
+.share{margin-top:28px;padding-top:20px;border-top:1px dashed #ffffff22}
+.share .lbl{text-align:center;color:var(--dim);font-size:15px;margin:0 0 12px}
+.sharelink{display:block;text-align:center;color:var(--gold);font-size:13.5px;margin-top:12px;word-break:break-all;text-decoration:none}
 </style>
 <section id="setup" class="view on">
-  <div style="font-size:48px;text-align:center">🎄</div>
-  <h1>Wie doen er mee?</h1>
-  <p class="lead">Typ de namen. Dit hoeft maar één keer.<br><span style="font-size:16px">Eén telefoon is genoeg — leg hem op tafel.</span></p>
-  <div id="names"></div>
-  <button class="btn small" id="addname">+ Naam erbij</button>
+  <div class="intro">
+    <div class="tree">🎄</div>
+    <h2 class="t">Wie doen er mee?</h2>
+    <p class="sub">Maak voor iedereen een poppetje.<br>Eén telefoon is genoeg — leg hem op tafel.</p>
+  </div>
+  <div class="plist" id="plist"></div>
+  <div class="gap"></div>
+  <button class="btn ghost small" id="addp">+ Speler erbij</button>
   <div class="gap"></div>
   <button class="btn gold" id="setupdone">Klaar — beginnen</button>
   <p id="setuperr" style="text-align:center;color:var(--red);min-height:24px;font-size:16px"></p>
@@ -62,70 +92,118 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     <p class="lbl">Het spel doorsturen naar familie of vrienden?</p>
     <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">💬&nbsp; Delen via WhatsApp</a>
     <div class="gap"></div>
-    <button class="btn small" id="copylink">Link kopiëren</button>
+    <button class="btn ghost small" id="copylink">Link kopiëren</button>
     <a class="sharelink" id="plainlink" href="#" target="_blank" rel="noopener">—</a>
   </div>
 </section>
 
+<!-- ============ POPPETJE MAKEN ============ -->
 <style>
-#wheelwrap{display:grid;place-items:center;margin:2px 0 14px;position:relative}
-#wheelcv{display:block;width:min(82vw,380px);height:min(82vw,380px);touch-action:manipulation}
-#pointer{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:32px;filter:drop-shadow(0 2px 6px #000a)}
-#spinview h2{text-align:center;font-size:clamp(26px,7.5vw,34px);margin-bottom:10px}
+#editor .stage{position:sticky;top:0;z-index:5;padding:10px 0 14px;background:linear-gradient(180deg,#0d2219f2 70%,#0d221900);backdrop-filter:blur(6px)}
+#editor .bigav{display:block;margin:0 auto;width:150px;height:180px;filter:drop-shadow(0 14px 18px #0008)}
+#ename{width:100%;min-height:54px;padding:10px 14px;border-radius:14px;background:#07190f;border:2px solid var(--line);color:var(--ink);font:800 20px Inter,sans-serif;text-align:center}
+#ename:focus{outline:3px solid var(--gold);outline-offset:1px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:10px 15px;border-radius:999px;background:#ffffff0d;border:2px solid var(--line);font-size:15px;font-weight:700;white-space:nowrap}
+.tab.on{background:var(--gold);color:#2b1d05;border-color:var(--gold)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:9px}
+.opt{aspect-ratio:1/1;border-radius:15px;background:#07190f;border:2px solid var(--line);display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--dim);padding:5px;text-align:center;line-height:1.2}
+.opt.on{border-color:var(--gold);background:#2a2210;color:var(--gold2);box-shadow:0 0 0 2px #edc57155}
+.opt .sw{width:34px;height:34px;border-radius:50%;border:2px solid #0006}
+.opt .em{font-size:26px}
+.rolelist{display:grid;gap:10px}
+.rolecard{display:flex;gap:12px;align-items:flex-start;padding:13px;border-radius:16px;background:#07190f;border:2px solid var(--line);text-align:left;width:100%}
+.rolecard.on{border-color:var(--gold);background:#2a2210}
+.rolecard .ri{flex:none;font-size:30px;width:40px;text-align:center}
+.rolecard .rn{display:block;font-weight:800;font-size:17px}
+.rolecard .rp{display:block;font-size:14px;color:var(--dim);font-weight:500;line-height:1.35;margin-top:2px}
+.rolecard.on .rn{color:var(--gold2)}
+</style>
+<section id="editor" class="view">
+  <div class="stage">
+    <svg class="bigav" id="bigav" viewBox="0 0 100 120"></svg>
+    <input id="ename" placeholder="Jouw naam" autocomplete="off" enterkeyhint="done">
+  </div>
+  <div class="row" style="display:flex;gap:10px;margin-bottom:12px">
+    <button class="btn ghost small" id="randomize" style="flex:1">🎲 Verras me</button>
+    <button class="btn gold small" id="edone" style="flex:1">Klaar</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="optarea"></div>
+  <div class="gap"></div>
+  <button class="btn ghost small" id="delp">Deze speler weghalen</button>
+</section>
+
+<!-- ============ RAD ============ -->
+<style>
+#wheelwrap{display:grid;place-items:center;margin:2px 0 12px;position:relative}
+#wheelcv{display:block;width:min(84vw,390px);height:min(84vw,390px);touch-action:manipulation;filter:drop-shadow(0 18px 26px #0009)}
+#pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:34px;filter:drop-shadow(0 3px 5px #000b)}
 #turnline{text-align:center;color:var(--dim);font-size:15px;margin:0 0 14px;line-height:1.5}
-#giftline{text-align:center;color:var(--dim);font-size:15px;margin-top:16px;line-height:1.6}
+#giftline{margin-top:18px}
+.tally{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.tally .ti{display:flex;align-items:center;gap:6px;padding:6px 11px 6px 6px;border-radius:999px;background:#ffffff0d;border:1px solid var(--line);font-size:14px}
+.tally .ti svg{width:26px;height:31px}
 </style>
 <section id="spinview" class="view">
-  <h2>Wie is er aan de beurt?</h2>
-  <div id="wheelwrap"><span id="pointer">🔻</span><canvas id="wheelcv" width="760" height="760" aria-label="Draairad met namen"></canvas></div>
+  <h2 class="t" style="margin-top:6px">Wie is er aan de beurt?</h2>
+  <p class="sub" style="margin:8px 0 12px" id="roundsub">—</p>
+  <div id="wheelwrap"><span id="pointer">🔻</span><canvas id="wheelcv" width="760" height="760" aria-label="Draairad met de spelers"></canvas></div>
   <div id="turnline"></div>
   <button class="btn gold" id="spin">Draaien!</button>
   <div class="gap"></div>
-  <button class="btn small" id="editnames">Namen aanpassen</button>
+  <button class="btn ghost small" id="editnames">Spelers aanpassen</button>
   <div class="gap"></div>
   <a class="btn small wa" id="wa2" href="#" target="_blank" rel="noopener">💬&nbsp; Spel delen via WhatsApp</a>
   <div id="giftline"></div>
 </section>
 
+<!-- ============ SPELKEUZE ============ -->
 <style>
 .menu{display:grid;gap:11px}
-.mbtn{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:14px 16px;border-radius:18px;background:var(--panel);border:2px solid var(--line);text-align:left}
-.mbtn .ic{flex:none;font-size:32px;width:44px;text-align:center}
+.mbtn{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:14px 16px;border-radius:18px;
+ background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);text-align:left;box-shadow:var(--sh)}
+.mbtn .ic{flex:none;font-size:30px;width:42px;text-align:center}
 .mbtn .tx{flex:1;min-width:0}
-.mbtn .tt{display:block;font-weight:700;font-size:19px}
-.mbtn .ds{display:block;font-size:15px;color:var(--dim);font-weight:500;line-height:1.3}
-#pickgame h2,#picktheme h2{text-align:center;font-size:clamp(24px,7vw,32px);margin-bottom:4px}
-.sub{text-align:center;color:var(--dim);margin:4px 0 18px}
+.mbtn .tt{display:block;font-weight:800;font-size:18px}
+.mbtn .ds{display:block;font-size:14.5px;color:var(--dim);font-weight:500;line-height:1.3}
+.whohead{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:4px}
+.whohead svg{width:56px;height:67px}
 </style>
 <section id="pickgame" class="view">
-  <h2 id="pickwho">—</h2>
-  <p class="sub">Kies zelf welk spel je doet.</p>
+  <div class="whohead" id="pickhead"></div>
+  <p class="sub" id="pickrole">—</p>
   <div class="menu" id="gamemenu"></div>
   <div class="gap"></div>
-  <button class="btn small" id="backtospin">← Opnieuw draaien</button>
+  <button class="btn ghost small" id="backtospin">← Opnieuw draaien</button>
 </section>
 
 <section id="picktheme" class="view">
-  <h2>Kies een thema</h2>
+  <h2 class="t" style="margin-top:6px">Kies een thema</h2>
   <p class="sub" id="themewho">—</p>
   <div class="menu" id="thememenu"></div>
   <div class="gap"></div>
-  <button class="btn small" id="backtomenu">← Ander spel kiezen</button>
+  <button class="btn ghost small" id="backtomenu">← Ander spel kiezen</button>
 </section>
 
+<!-- ============ SPELEN ============ -->
 <style>
-#play .card{background:linear-gradient(170deg,#1b3a2c,#102419);border:2px solid var(--line);border-radius:22px;padding:24px 20px;text-align:center;min-height:170px;display:grid;place-items:center}
-#play .card .ct{font-family:Fraunces;font-weight:900;font-size:clamp(25px,7vw,36px);line-height:1.15}
-#play .card .cs{color:var(--dim);font-size:16px;margin-top:12px;font-weight:500}
+#playhead{display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;color:var(--dim);margin:6px 0 14px}
+#playhead svg{width:38px;height:46px}
+#playhead b{color:var(--gold2)}
+#play .qcard{background:linear-gradient(170deg,#234936,#122a1e);border:2px solid var(--line2);border-radius:22px;padding:26px 20px;text-align:center;min-height:168px;display:grid;place-items:center;box-shadow:var(--sh)}
+#play .qcard .ct{font-family:Fraunces;font-weight:900;font-size:clamp(25px,7vw,36px);line-height:1.15}
+#play .qcard .cs{color:var(--dim);font-size:16px;margin-top:12px;font-weight:500}
 #timer{font-family:Fraunces;font-weight:900;font-size:clamp(48px,16vw,86px);text-align:center;color:var(--gold2);line-height:1;margin:12px 0}
 #timer.low{color:var(--red)}
-.opts{display:grid;gap:10px;margin-top:14px}
-.opt{min-height:66px;padding:14px 16px;border-radius:15px;background:#0a1c16;border:2px solid var(--line);font-weight:700;font-size:18px;text-align:left}
-.opt.good{background:#1d5a3c;border-color:var(--green)}
-.opt.bad{background:#5a2018;border-color:var(--red)}
-#qprog{text-align:center;color:var(--dim);font-size:16px;margin-bottom:10px}
-#playhead{text-align:center;font-size:17px;color:var(--dim);margin-bottom:12px}
-#playhead b{color:var(--gold2)}
+.answerbox{margin-top:14px;padding:20px 18px;border-radius:18px;background:linear-gradient(170deg,#43350f,#1d2b1f);border:2px solid var(--gold);text-align:center;box-shadow:var(--sh)}
+.answerbox .al{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.answerbox .av2{font-family:Fraunces;font-weight:900;font-size:clamp(28px,8vw,42px);margin-top:8px;color:var(--gold2)}
+.picknames{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}
+.pn{display:flex;align-items:center;gap:9px;min-height:62px;padding:8px 10px;border-radius:15px;background:#07190f;border:2px solid var(--line);font-weight:700;font-size:16px;text-align:left}
+.pn svg{flex:none;width:32px;height:38px}
+.pn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <section id="play" class="view">
   <div id="playhead">—</div>
@@ -134,36 +212,42 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div id="playfoot"></div>
 </section>
 
+<!-- ============ UITSLAG ============ -->
 <style>
-#result{text-align:center;padding-top:14px}
-#result h2{font-size:clamp(28px,8vw,40px);margin:10px 0 6px}
-#giftline2{color:var(--dim);font-size:15px;margin-top:20px;line-height:1.6}
+#result{text-align:center;padding-top:10px}
+#result h2{font-size:clamp(26px,7.6vw,38px);margin:10px 0 6px}
+#giftline2{margin-top:22px}
 </style>
 <section id="result" class="view">
-  <div style="font-size:58px">🎁</div>
+  <div style="font-size:54px">🎁</div>
   <h2 id="resulttitle">—</h2>
   <p style="color:var(--dim);margin:8px 0 22px" id="resultsub">—</p>
   <button class="btn green" id="won">Gelukt — pak een cadeau</button>
   <div class="gap"></div>
-  <button class="btn small" id="lost">Niet gelukt — volgende beurt</button>
+  <button class="btn ghost small" id="lost">Niet gelukt — volgende beurt</button>
   <div class="gap"></div>
-  <button class="btn small" id="someone">Iemand anders had het goed</button>
+  <button class="btn ghost small" id="someone">Iemand anders had het goed</button>
   <div id="someoneslot" style="margin-top:14px"></div>
   <div id="giftline2"></div>
 </section>
 
+<!-- ============ AAN DE BEURT ============ -->
 <style>
-#win{display:none;position:fixed;inset:0;z-index:30;background:rgba(7,19,15,.97);flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:26px;text-align:center}
+#win{display:none;position:fixed;inset:0;z-index:40;background:rgba(5,15,12,.97);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px;text-align:center}
 #win.on{display:flex}
-#winname{font-family:Fraunces;font-weight:900;font-size:clamp(42px,14vw,86px);line-height:1.05;color:var(--gold2);word-break:break-word}
-#win .lbl{color:var(--dim);font-size:20px}
+#win svg.big{width:190px;height:228px;filter:drop-shadow(0 16px 20px #000a);animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+#winname{font-family:Fraunces;font-weight:900;font-size:clamp(40px,13vw,80px);line-height:1.02;color:var(--gold2);word-break:break-word}
+#winrole{color:var(--gold);font-size:17px;font-weight:700}
+#win .lbl{color:var(--dim);font-size:19px}
 #win .btn{max-width:340px}
 </style>
 <div id="win" role="dialog" aria-modal="true">
-  <div style="font-size:56px">👉</div>
+  <div id="winav"></div>
   <div class="lbl">Aan de beurt:</div>
   <div id="winname">—</div>
-  <button class="btn gold" id="winclose">Kies een spel</button>
+  <div id="winrole"></div>
+  <button class="btn gold" id="winclose" style="margin-top:8px">Kies een spel</button>
 </div>
 
 </div>
@@ -179,7 +263,6 @@ const buzz=()=>tone(160,.3,'sawtooth',.11);
 const vibe=m=>{try{navigator.vibrate&&navigator.vibrate(m)}catch(e){}};
 const LS={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-/* ===================== inhoud ===================== */
 const THEMES=[
  {id:'kerst',ic:'🎄',t:'Kerst',q:[
   {q:'In welk land ontstond de traditie van de versierde kerstboom?',o:['Duitsland'],a:0},
@@ -422,57 +505,218 @@ const GAMES=[
  {id:'tongbreker',ic:'🤐',t:'Tongbreker',d:'Zeg het drie keer snel achter elkaar, zonder haperen.'}
 ];
 
+
+
+/* ===================== poppetjes ===================== */
+const SKINS=['#f7d7bb','#efc69c','#dda773','#c0834f','#95603a','#6b4228'];
+const HAIRC=['#1f1510','#5b3620','#a9682e','#e0b14a','#efe7da','#9a9a9a','#b5485c','#4d6fb5'];
+const SWEAT=['#c0392b','#2e8b57','#2a7fb8','#8e4bb0','#d9a441','#1f8a7a','#c75b1e','#39405e'];
+const SCARF=['none','#c0392b','#2e8b57','#d9a441','#2a7fb8','#f2f2f2'];
+const HAIRS=['kaal','kort','krullen','lang','bob','staart','knot','afro'];
+const HAIRLBL={kaal:'Kaal',kort:'Kort',krullen:'Krullen',lang:'Lang',bob:'Bob',staart:'Staart',knot:'Knot',afro:'Afro'};
+const HATS=['geen','kerstmuts','wintermuts','gewei','halo','hoed','krans'];
+const HATLBL={geen:'Geen',kerstmuts:'Kerstmuts',wintermuts:'Wintermuts',gewei:'Gewei',halo:'Engel',hoed:'Hoge hoed',krans:'Krans'};
+const GLAS=['geen','zonnebril','rond','lees','ski'];
+const GLASLBL={geen:'Geen',zonnebril:'Zonnebril',rond:'Ronde bril',lees:'Leesbril',ski:'Skibril'};
+const FACE=['geen','snor','baard','kerstbaard'];
+const FACELBL={geen:'Glad',snor:'Snor',baard:'Baard',kerstbaard:'Kerstbaard'};
+const BUILD=['slank','gewoon','stevig'];
+const BUILDLBL={slank:'Slank',gewoon:'Gewoon',stevig:'Stevig'};
+const PAT=['effen','strepen','sterren','zigzag'];
+const PATLBL={effen:'Effen',strepen:'Strepen',sterren:'Sterren',zigzag:'Zigzag'};
+const ROLES=[
+ {id:'kerstman',ic:'🎅',n:'De Kerstman',p:'Bij twijfel of gelijkspel beslis jij wie het cadeau krijgt.'},
+ {id:'elf',ic:'🧝',n:'De Elf',p:'Eén keer per avond mag je jouw beurt doorgeven aan iemand anders.'},
+ {id:'rendier',ic:'🦌',n:'Het Rendier',p:'Eén keer per avond mag je een extra beurt opeisen.'},
+ {id:'grinch',ic:'😈',n:'De Grinch',p:'Eén keer per avond mag je een ongeopend cadeau van iemand afpakken.'},
+ {id:'engel',ic:'👼',n:'De Engel',p:'Eén keer per avond mag je jouw cadeau aan iemand anders geven.'},
+ {id:'sneeuwpop',ic:'⛄',n:'De Sneeuwpop',p:'Eén keer per avond mag je een kaartje weigeren en een nieuwe pakken.'},
+ {id:'koekje',ic:'🍪',n:'Het Koekjesmonster',p:'Eén keer per avond mag je om een hint vragen.'},
+ {id:'ster',ic:'⭐',n:'De Ster',p:'Jij mag bepalen wie er na jou aan de beurt is.'}
+];
+const roleById=id=>ROLES.find(r=>r.id===id)||ROLES[0];
+
+let UID=0;
+function avatarSVG(a,inner){
+  const id='c'+(UID++);
+  const skin=SKINS[a.skin%SKINS.length], hair=HAIRC[a.haircol%HAIRC.length], sw=SWEAT[a.sweater%SWEAT.length], sc=SCARF[a.scarf%SCARF.length];
+  const bw={slank:52,gewoon:64,stevig:78}[a.build]||64, bx=50-bw/2, bx2=50+bw/2;
+  const dark=c=>c;
+  let s='';
+  if(a.hair==='afro')s+=`<circle cx="50" cy="42" r="33" fill="${hair}"/>`;
+  s+=`<rect x="42" y="62" width="16" height="26" rx="7" fill="${skin}"/>`;
+  s+=`<path d="M${bx},120 L${bx},96 Q${bx},82 ${bx+16},82 L${bx2-16},82 Q${bx2},82 ${bx2},96 L${bx2},120 Z" fill="${sw}"/>`;
+  s+=`<clipPath id="${id}"><path d="M${bx},120 L${bx},96 Q${bx},82 ${bx+16},82 L${bx2-16},82 Q${bx2},82 ${bx2},96 L${bx2},120 Z"/></clipPath>`;
+  s+=`<g clip-path="url(#${id})" opacity=".55">`;
+  if(a.pattern==='strepen')for(let y=86;y<122;y+=9)s+=`<rect x="0" y="${y}" width="100" height="4" fill="#ffffff"/>`;
+  if(a.pattern==='sterren')for(let i=0;i<8;i++){const x=bx+9+(i%4)*(bw-18)/3,y=94+Math.floor(i/4)*15;s+=`<path d="M${x},${y-4} L${x+1.4},${y-1} L${x+4.6},${y-.6} L${x+2.2},${y+1.6} L${x+2.9},${y+4.8} L${x},${y+3.2} L${x-2.9},${y+4.8} L${x-2.2},${y+1.6} L${x-4.6},${y-.6} L${x-1.4},${y-1} Z" fill="#fff"/>`}
+  if(a.pattern==='zigzag')for(let y=92;y<122;y+=11){let d=`M0,${y}`;for(let x=0;x<=100;x+=10)d+=` L${x+5},${y-5} L${x+10},${y}`;s+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="3"/>`}
+  s+=`</g>`;
+  if(sc!=='none'){s+=`<rect x="52" y="80" width="11" height="26" rx="5.5" fill="${sc}" opacity=".92"/><rect x="34" y="72" width="32" height="14" rx="7" fill="${sc}"/>`}
+  s+=`<circle cx="24" cy="52" r="5.5" fill="${skin}"/><circle cx="76" cy="52" r="5.5" fill="${skin}"/>`;
+  s+=`<ellipse cx="50" cy="48" rx="25" ry="27" fill="${skin}"/>`;
+  s+=`<ellipse cx="33" cy="58" rx="5" ry="3" fill="#e0756c" opacity=".3"/><ellipse cx="67" cy="58" rx="5" ry="3" fill="#e0756c" opacity=".3"/>`;
+  s+=`<ellipse cx="41" cy="47" rx="5.4" ry="6.4" fill="#fff"/><ellipse cx="59" cy="47" rx="5.4" ry="6.4" fill="#fff"/>`;
+  s+=`<circle cx="41.5" cy="48.4" r="2.9" fill="#20160f"/><circle cx="59.5" cy="48.4" r="2.9" fill="#20160f"/>`;
+  s+=`<circle cx="42.6" cy="47" r="1" fill="#fff"/><circle cx="60.6" cy="47" r="1" fill="#fff"/>`;
+  s+=`<path d="M35,38 Q41,35 47,38" stroke="${hair}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  s+=`<path d="M53,38 Q59,35 65,38" stroke="${hair}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  s+=`<path d="M48.5,52 Q50,56 52.5,54.5" stroke="#00000055" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  s+=`<path d="M42,62 Q50,69 58,62" stroke="#7a3b32" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+  if(a.face==='snor')s+=`<path d="M38,61 Q50,55 62,61 Q50,65 38,61 Z" fill="${hair}"/>`;
+  if(a.face==='baard')s+=`<path d="M25,50 Q25,78 50,78 Q75,78 75,50 Q71,70 50,70 Q29,70 25,50 Z" fill="${hair}"/><path d="M38,60 Q50,54 62,60 Q50,64 38,60 Z" fill="${hair}"/>`;
+  if(a.face==='kerstbaard')s+=`<path d="M23,48 Q22,86 50,86 Q78,86 77,48 Q72,72 50,72 Q28,72 23,48 Z" fill="#f4f1ea"/><path d="M36,60 Q50,53 64,60 Q50,66 36,60 Z" fill="#f4f1ea"/>`;
+  if(a.hair==='kort')s+=`<path d="M24,48 C24,21 76,21 76,48 C76,35 67,29 50,29 C33,29 24,35 24,48 Z" fill="${hair}"/>`;
+  if(a.hair==='krullen'){s+=`<path d="M24,46 C24,21 76,21 76,46 C76,34 67,29 50,29 C33,29 24,34 24,46 Z" fill="${hair}"/>`;[[28,34],[37,25],[50,22],[63,25],[72,34]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="9" fill="${hair}"/>`)}
+  if(a.hair==='lang')s+=`<path d="M22,46 C22,20 78,20 78,46 L78,92 Q73,96 70,92 L70,44 C70,34 62,30 50,30 C38,30 30,34 30,44 L30,92 Q27,96 22,92 Z" fill="${hair}"/>`;
+  if(a.hair==='bob')s+=`<path d="M23,46 C23,20 77,20 77,46 L77,70 Q72,74 69,70 L69,42 C62,36 38,36 31,42 L31,70 Q28,74 23,70 Z" fill="${hair}"/><path d="M24,42 C30,32 70,32 76,42 C70,34 30,34 24,42 Z" fill="${hair}"/>`;
+  if(a.hair==='staart'){s+=`<path d="M24,46 C24,21 76,21 76,46 C76,34 67,29 50,29 C33,29 24,34 24,46 Z" fill="${hair}"/><ellipse cx="82" cy="54" rx="9" ry="15" fill="${hair}"/><rect x="72" y="42" width="8" height="6" rx="3" fill="#00000044"/>`}
+  if(a.hair==='knot'){s+=`<path d="M24,46 C24,21 76,21 76,46 C76,34 67,29 50,29 C33,29 24,34 24,46 Z" fill="${hair}"/><circle cx="50" cy="16" r="11" fill="${hair}"/>`}
+  if(a.glasses==='zonnebril')s+=`<path d="M30,43 h17 a4,4 0 0 1 4,4 v5 a5,5 0 0 1 -5,5 h-11 a5,5 0 0 1 -5,-5 v-5 a4,4 0 0 1 0,-4 Z" fill="#17171c"/><path d="M53,43 h17 a4,4 0 0 1 0,4 v5 a5,5 0 0 1 -5,5 h-11 a5,5 0 0 1 -5,-5 v-5 a4,4 0 0 1 4,-4 Z" fill="#17171c"/><rect x="47" y="45" width="6" height="3" fill="#17171c"/>`;
+  if(a.glasses==='rond')s+=`<circle cx="41" cy="48" r="9.5" fill="#ffffff14" stroke="#2a2a2a" stroke-width="2.4"/><circle cx="59" cy="48" r="9.5" fill="#ffffff14" stroke="#2a2a2a" stroke-width="2.4"/><path d="M50.5,48 h-1" stroke="#2a2a2a" stroke-width="2.4"/><path d="M31,46 L24,44 M69,46 L76,44" stroke="#2a2a2a" stroke-width="2.4"/>`;
+  if(a.glasses==='lees')s+=`<rect x="31" y="47" width="18" height="10" rx="3" fill="#ffffff18" stroke="#3a3a3a" stroke-width="2.2"/><rect x="51" y="47" width="18" height="10" rx="3" fill="#ffffff18" stroke="#3a3a3a" stroke-width="2.2"/><path d="M49,51 h2" stroke="#3a3a3a" stroke-width="2.2"/>`;
+  if(a.glasses==='ski')s+=`<rect x="21" y="38" width="58" height="19" rx="9" fill="#2a6cb0" opacity=".9"/><rect x="21" y="38" width="58" height="19" rx="9" fill="none" stroke="#1b4572" stroke-width="2.4"/><path d="M21,44 Q12,46 14,54" stroke="#1b4572" stroke-width="3" fill="none"/>`;
+  if(a.hat==='kerstmuts')s+=`<path d="M22,32 Q24,2 62,8 L74,30 Z" fill="#cf3b2a"/><rect x="17" y="27" width="66" height="13" rx="6.5" fill="#f6f3ec"/><circle cx="66" cy="7" r="8" fill="#f6f3ec"/>`;
+  if(a.hat==='wintermuts')s+=`<path d="M21,34 Q21,8 50,8 Q79,8 79,34 Z" fill="#2a7fb8"/><rect x="17" y="29" width="66" height="13" rx="6.5" fill="#e9eef2"/><circle cx="50" cy="5" r="8" fill="#e9eef2"/>`;
+  if(a.hat==='gewei')s+=`<path d="M34,26 C30,14 26,12 22,6 M34,20 C28,18 26,16 20,16 M66,26 C70,14 74,12 78,6 M66,20 C72,18 74,16 80,16" stroke="#8a5a33" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  if(a.hat==='halo')s+=`<ellipse cx="50" cy="11" rx="19" ry="6" fill="none" stroke="#f3d479" stroke-width="4.5"/>`;
+  if(a.hat==='hoed')s+=`<rect x="31" y="0" width="38" height="28" rx="3" fill="#232330"/><rect x="31" y="20" width="38" height="7" fill="#c0392b"/><rect x="16" y="26" width="68" height="8" rx="4" fill="#232330"/>`;
+  if(a.hat==='krans'){s+=`<circle cx="50" cy="17" r="17" fill="none" stroke="#2f7a46" stroke-width="8"/>`;[[33,17],[50,0],[67,17],[41,5],[59,5]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="3" fill="#cf3b2a"/>`)}
+  return inner?s:`<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+}
+const randAv=()=>({skin:Math.floor(Math.random()*SKINS.length),build:pick(BUILD),hair:pick(HAIRS),haircol:Math.floor(Math.random()*HAIRC.length),
+ face:Math.random()<.25?pick(FACE):'geen',glasses:Math.random()<.45?pick(GLAS):'geen',hat:Math.random()<.75?pick(HATS.slice(1)):'geen',
+ sweater:Math.floor(Math.random()*SWEAT.length),pattern:pick(PAT),scarf:Math.floor(Math.random()*SCARF.length)});
+
 /* ===================== state ===================== */
-let names=LS.get('kp3_names',['','','','']);
-let turnDone=LS.get('kp3_done',[]);
-let roundNo=LS.get('kp3_round',1);
-let wheelList=[];
-let gifts=LS.get('kp3_gifts',{});
-let current=null,view='setup',timers=[];
+let players=LS.get('kp4_players',null);
+if(!players){
+  const old=LS.get('kp3_names',null);
+  players=(old&&old.filter(n=>n&&n.trim()).length?old.filter(n=>n&&n.trim()):['','','',''])
+    .map(n=>({name:(n||'').trim(),role:pick(ROLES).id,av:randAv()}));
+  while(players.length<3)players.push({name:'',role:pick(ROLES).id,av:randAv()});
+}
+let gifts=LS.get('kp4_gifts',{});
+let turnDone=LS.get('kp4_done',[]);
+let roundNo=LS.get('kp4_round',1);
+let current=null,view='setup',timers=[],wheelList=[],editIdx=0,editTab='rol';
+const save=()=>{LS.set('kp4_players',players);LS.set('kp4_gifts',gifts);LS.set('kp4_done',turnDone);LS.set('kp4_round',roundNo)};
 const clearTimers=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t);cancelAnimationFrame(t)});timers=[]};
-const filled=()=>names.map(n=>n.trim()).filter(Boolean);
+const filled=()=>players.filter(p=>p.name.trim()).map(p=>p.name.trim());
+const byName=n=>players.find(p=>p.name.trim()===n)||players[0];
+const avInline=(p,cls)=>`<svg viewBox="0 0 100 120" class="${cls||''}" aria-hidden="true">${avatarSVG(p.av,true)}</svg>`;
 
 function remaining(){
   const all=filled();
   turnDone=turnDone.filter(n=>all.includes(n));
   let r=all.filter(n=>!turnDone.includes(n));
-  if(!r.length&&all.length){turnDone=[];roundNo++;LS.set('kp3_done',turnDone);LS.set('kp3_round',roundNo);r=all}
+  if(!r.length&&all.length){turnDone=[];roundNo++;save();r=all}
   return r;
 }
 function refreshWheel(){
-  wheelList=remaining();
-  drawWheel();
-  const left=wheelList.length;
-  $('#turnline').innerHTML='Ronde '+roundNo+' · nog aan de beurt: <b style="color:var(--gold2)">'+wheelList.map(esc).join(', ')+'</b>';
-  $('#spin').textContent=left===1?('Alleen '+wheelList[0]+' nog — draaien!'):'Draaien!';
+  wheelList=remaining();drawWheel();
+  $('#roundsub').textContent='Ronde '+roundNo;
+  $('#turnline').innerHTML='Nog aan de beurt: <b style="color:var(--gold2)">'+wheelList.map(esc).join(', ')+'</b>';
+  $('#spin').textContent=wheelList.length===1?('Alleen '+wheelList[0]+' nog — draaien!'):'Draaien!';
+  $('#giftline').innerHTML=tally();
 }
-function endTurn(){
-  if(current&&!turnDone.includes(current)){turnDone.push(current);LS.set('kp3_done',turnDone)}
-  go('spinview');
+function endTurn(){if(current&&!turnDone.includes(current))turnDone.push(current);save();go('spinview')}
+function go(v){clearTimers();view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id===v));scrollTo({top:0});if(v==='spinview')refreshWheel();snap()}
+function tally(){
+  const rows=players.filter(p=>p.name.trim()&&gifts[p.name.trim()]).sort((a,b)=>gifts[b.name.trim()]-gifts[a.name.trim()]);
+  if(!rows.length)return '<p style="text-align:center;color:var(--dim);font-size:15px">Nog geen cadeaus gepakt.</p>';
+  return '<div class="tally">'+rows.map(p=>`<span class="ti">${avInline(p)}<b>${esc(p.name)}</b> 🎁${gifts[p.name.trim()]}</span>`).join('')+'</div>';
 }
-function go(v){clearTimers();view=v;$$('.view').forEach(s=>s.classList.toggle('on',s.id===v));scrollTo({top:0});if(v==='spinview'){refreshWheel();$('#giftline').innerHTML=giftLine()}snap()}
 
-/* ===================== namen ===================== */
-function renderNames(){
-  $('#names').innerHTML=names.map((v,i)=>
-    `<div class="nameitem"><input data-i="${i}" value="${esc(v)}" placeholder="Naam ${i+1}" autocomplete="off" enterkeyhint="done"><button data-del="${i}" aria-label="Naam ${i+1} weghalen">×</button></div>`).join('');
+/* ===================== spelerslijst ===================== */
+function renderPlayers(){
+  $('#plist').innerHTML=players.map((p,i)=>{
+    const r=roleById(p.role);
+    return `<div class="pcard"><div class="av">${avInline(p)}</div>
+      <div class="mid"><input data-i="${i}" value="${esc(p.name)}" placeholder="Naam speler ${i+1}" autocomplete="off" enterkeyhint="done">
+        <div class="rolerow">${r.ic} ${esc(r.n)}</div></div>
+      <div class="acts"><button data-edit="${i}" aria-label="Poppetje aanpassen">✏️</button><button data-del="${i}" aria-label="Weghalen">×</button></div></div>`;
+  }).join('');
 }
-$('#names').addEventListener('input',e=>{const i=e.target.dataset.i;if(i===undefined)return;names[+i]=e.target.value;LS.set('kp3_names',names)});
-$('#names').addEventListener('click',e=>{const d=e.target.dataset.del;if(d===undefined)return;if(names.length<=2)return;names.splice(+d,1);LS.set('kp3_names',names);renderNames();tone(300,.07)});
-$('#addname').onclick=()=>{if(names.length>=16)return;names.push('');LS.set('kp3_names',names);renderNames();$('#names').lastElementChild.querySelector('input').focus()};
+$('#plist').addEventListener('input',e=>{const i=e.target.dataset.i;if(i===undefined)return;players[+i].name=e.target.value;save()});
+$('#plist').addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]'), dl=e.target.closest('[data-del]');
+  if(ed){openEditor(+ed.dataset.edit);return}
+  if(dl&&players.length>2){players.splice(+dl.dataset.del,1);save();renderPlayers();tone(300,.07)}
+});
+$('#addp').onclick=()=>{if(players.length>=12)return;players.push({name:'',role:pick(ROLES).id,av:randAv()});save();renderPlayers();openEditor(players.length-1)};
 $('#setupdone').onclick=()=>{
   if(filled().length<2){$('#setuperr').textContent='Vul minstens twee namen in.';buzz();return}
   $('#setuperr').textContent='';go('spinview');
 };
-$('#editnames').onclick=()=>{renderNames();go('setup')};
-renderNames();
+$('#editnames').onclick=()=>{renderPlayers();go('setup')};
+
+/* ===================== poppetje-editor ===================== */
+const TABS=[['rol','Rol'],['lijf','Lijf'],['haar','Haar'],['gezicht','Gezicht'],['hoofd','Hoofd'],['kleren','Kleren']];
+function openEditor(i){editIdx=i;editTab='rol';drawEditor();go('editor')}
+function drawEditor(){
+  const p=players[editIdx];
+  $('#bigav').innerHTML=avatarSVG(p.av,true);
+  if($('#ename').value!==p.name)$('#ename').value=p.name;
+  $('#tabs').innerHTML=TABS.map(([id,l])=>`<button class="tab ${editTab===id?'on':''}" data-tab="${id}">${l}</button>`).join('');
+  const A=p.av;
+  const sw=(c)=>`<span class="sw" style="background:${c}"></span>`;
+  let h='';
+  if(editTab==='rol'){
+    h='<div class="rolelist">'+ROLES.map(r=>`<button class="rolecard ${p.role===r.id?'on':''}" data-role="${r.id}"><span class="ri">${r.ic}</span><span><span class="rn">${esc(r.n)}</span><span class="rp">${esc(r.p)}</span></span></button>`).join('')+'</div>';
+  }
+  if(editTab==='lijf'){
+    h='<div class="opts">'+BUILD.map(b=>`<button class="opt ${A.build===b?'on':''}" data-set="build" data-v="${b}"><span>${BUILDLBL[b]}</span></button>`).join('')+'</div>'
+     +'<p class="sub" style="margin:16px 0 8px">Huidskleur</p><div class="opts">'+SKINS.map((c,k)=>`<button class="opt ${A.skin===k?'on':''}" data-set="skin" data-v="${k}">${sw(c)}</button>`).join('')+'</div>';
+  }
+  if(editTab==='haar'){
+    h='<div class="opts">'+HAIRS.map(x=>`<button class="opt ${A.hair===x?'on':''}" data-set="hair" data-v="${x}"><span>${HAIRLBL[x]}</span></button>`).join('')+'</div>'
+     +'<p class="sub" style="margin:16px 0 8px">Haarkleur</p><div class="opts">'+HAIRC.map((c,k)=>`<button class="opt ${A.haircol===k?'on':''}" data-set="haircol" data-v="${k}">${sw(c)}</button>`).join('')+'</div>';
+  }
+  if(editTab==='gezicht'){
+    h='<div class="opts">'+FACE.map(x=>`<button class="opt ${A.face===x?'on':''}" data-set="face" data-v="${x}"><span>${FACELBL[x]}</span></button>`).join('')+'</div>'
+     +'<p class="sub" style="margin:16px 0 8px">Bril</p><div class="opts">'+GLAS.map(x=>`<button class="opt ${A.glasses===x?'on':''}" data-set="glasses" data-v="${x}"><span>${GLASLBL[x]}</span></button>`).join('')+'</div>';
+  }
+  if(editTab==='hoofd'){
+    h='<div class="opts">'+HATS.map(x=>`<button class="opt ${A.hat===x?'on':''}" data-set="hat" data-v="${x}"><span>${HATLBL[x]}</span></button>`).join('')+'</div>';
+  }
+  if(editTab==='kleren'){
+    h='<div class="opts">'+SWEAT.map((c,k)=>`<button class="opt ${A.sweater===k?'on':''}" data-set="sweater" data-v="${k}">${sw(c)}</button>`).join('')+'</div>'
+     +'<p class="sub" style="margin:16px 0 8px">Patroon</p><div class="opts">'+PAT.map(x=>`<button class="opt ${A.pattern===x?'on':''}" data-set="pattern" data-v="${x}"><span>${PATLBL[x]}</span></button>`).join('')+'</div>'
+     +'<p class="sub" style="margin:16px 0 8px">Sjaal</p><div class="opts">'+SCARF.map((c,k)=>`<button class="opt ${A.scarf===k?'on':''}" data-set="scarf" data-v="${k}">${c==='none'?'<span>Geen</span>':sw(c)}</button>`).join('')+'</div>';
+  }
+  $('#optarea').innerHTML=h;
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;editTab=b.dataset.tab;tone(640,.05);drawEditor()});
+$('#optarea').addEventListener('click',e=>{
+  const r=e.target.closest('[data-role]'), o=e.target.closest('[data-set]');
+  if(r){players[editIdx].role=r.dataset.role;tone(760,.07)}
+  else if(o){const k=o.dataset.set,v=o.dataset.v;players[editIdx].av[k]=/^\d+$/.test(v)?+v:v;tone(700,.05)}
+  else return;
+  save();drawEditor();
+});
+$('#ename').addEventListener('input',e=>{players[editIdx].name=e.target.value;save()});
+$('#randomize').onclick=()=>{players[editIdx].av=randAv();players[editIdx].role=pick(ROLES).id;save();drawEditor();tone(900,.09,'triangle');vibe(30)};
+$('#edone').onclick=()=>{save();renderPlayers();go('setup')};
+$('#delp').onclick=()=>{if(players.length>2){players.splice(editIdx,1);save();renderPlayers();go('setup')}else{buzz()}};
 
 /* ===================== rad ===================== */
 let rot=0,spinning=false,lastSeg=-1;
-const WCOL=['#c0392b','#2e8b57','#b8860b','#2a7fb8','#8e4bb0','#c75b1e','#1f8a7a','#a8324a'];
+const WCOL=['#c0392b','#2e8b57','#b8860b','#2a7fb8','#8e4bb0','#c75b1e','#1f8a7a','#a8324a','#4a6fa5','#7a9c3c','#b5485c','#2f8f8f'];
+const imgCache={};
+function avImg(p){
+  const key=p.name+'|'+JSON.stringify(p.av);
+  if(imgCache[key])return imgCache[key].ok?imgCache[key].img:null;
+  const img=new Image();
+  imgCache[key]={img,ok:false};
+  img.onload=()=>{imgCache[key].ok=true;if(view==='spinview'&&!spinning)drawWheel()};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatarSVG(p.av));
+  return null;
+}
 function drawWheel(){
   const cv=$('#wheelcv');if(!cv)return;
-  const x=cv.getContext('2d'),S=cv.width,R=S/2-8,cx=S/2,cy=S/2,list=wheelList.length?wheelList:filled();
+  const x=cv.getContext('2d'),S=cv.width,R=S/2-10,cx=S/2,cy=S/2;
+  const list=wheelList.length?wheelList:filled();
   x.clearRect(0,0,S,S);
   if(!list.length)return;
   const seg=Math.PI*2/list.length;
@@ -482,12 +726,17 @@ function drawWheel(){
     x.fillStyle=WCOL[i%WCOL.length];x.fill();x.lineWidth=4;x.strokeStyle='#07130f';x.stroke();
     x.save();x.rotate(i*seg+seg/2);
     x.fillStyle='#fff';x.textAlign='right';x.textBaseline='middle';
-    x.font='700 '+Math.max(24,Math.min(46,380/Math.max(6,n.length)))+'px Inter, sans-serif';
-    x.shadowColor='#0008';x.shadowBlur=6;x.fillText(n.slice(0,14),R-28,0);x.restore();
+    x.font='800 '+Math.max(22,Math.min(40,320/Math.max(6,n.length)))+'px Inter, sans-serif';
+    x.shadowColor='#0009';x.shadowBlur=7;x.fillText(n.slice(0,13),R-22,0);x.restore();
   });
   x.restore();
-  x.beginPath();x.arc(cx,cy,R,0,7);x.lineWidth=11;x.strokeStyle='#edc571';x.stroke();
-  x.beginPath();x.arc(cx,cy,38,0,7);x.fillStyle='#07130f';x.fill();x.lineWidth=7;x.strokeStyle='#edc571';x.stroke();
+  if(seg>0.45)list.forEach((n,i)=>{
+    const img=avImg(byName(n));if(!img)return;
+    const ang=rot+i*seg+seg/2, h=Math.min(140,R*.46), w=h*100/120;
+    x.drawImage(img, cx+Math.cos(ang)*R*0.44-w/2, cy+Math.sin(ang)*R*0.44-h/2, w, h);
+  });
+  x.beginPath();x.arc(cx,cy,R,0,7);x.lineWidth=12;x.strokeStyle='#edc571';x.stroke();
+  x.beginPath();x.arc(cx,cy,40,0,7);x.fillStyle='#07130f';x.fill();x.lineWidth=7;x.strokeStyle='#edc571';x.stroke();
 }
 const segIndex=(r,n)=>Math.floor((((-Math.PI/2-r)%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/(Math.PI*2/n));
 $('#spin').onclick=()=>{
@@ -497,28 +746,33 @@ $('#spin').onclick=()=>{
   const start=rot,end=start+(5+Math.random()*2)*Math.PI*2+Math.random()*Math.PI*2,dur=4000,t0=performance.now();
   (function step(now){
     const p=Math.min(1,(now-t0)/dur);rot=start+(end-start)*(1-Math.pow(1-p,3));
-    const c=segIndex(rot,list.length);if(c!==lastSeg){lastSeg=c;tone(1200,.025,'square',.06)}
+    const c=segIndex(rot,list.length);if(c!==lastSeg){lastSeg=c;tone(1250,.025,'square',.06)}
     drawWheel();
     if(p<1)timers.push(requestAnimationFrame(step));
-    else{spinning=false;current=list[segIndex(rot,list.length)]||list[0];
-      $('#winname').textContent=current;$('#win').classList.add('on');fanfare();vibe([60,70,60])}
+    else{
+      spinning=false;current=list[segIndex(rot,list.length)]||list[0];
+      const pl=byName(current),r=roleById(pl.role);
+      $('#winav').innerHTML=`<svg viewBox="0 0 100 120" class="big">${avatarSVG(pl.av,true)}</svg>`;
+      $('#winname').textContent=current;
+      $('#winrole').textContent=r.ic+' '+r.n;
+      $('#win').classList.add('on');fanfare();vibe([60,70,60]);
+    }
   })(t0);
 };
 $('#winclose').onclick=()=>{$('#win').classList.remove('on');openMenu()};
 
 /* ===================== keuzes ===================== */
 function openMenu(){
-  $('#pickwho').textContent=current+' is aan de beurt';
+  const p=byName(current),r=roleById(p.role);
+  $('#pickhead').innerHTML=avInline(p)+`<h2 class="t" style="font-size:clamp(23px,6.4vw,30px)">${esc(current)}</h2>`;
+  $('#pickrole').innerHTML=`<b style="color:var(--gold)">${r.ic} ${esc(r.n)}</b> — ${esc(r.p)}`;
   $('#gamemenu').innerHTML=GAMES.map(g=>
     `<button class="mbtn" data-g="${g.id}"><span class="ic">${g.ic}</span><span class="tx"><span class="tt">${esc(g.t)}</span><span class="ds">${esc(g.d)}</span></span></button>`).join('');
   go('pickgame');
 }
 $('#backtospin').onclick=()=>go('spinview');
-$('#gamemenu').addEventListener('click',e=>{
-  const b=e.target.closest('[data-g]');if(!b)return;
-  tone(680,.07);
-  if(b.dataset.g==='quiz')openThemes();else startGame(b.dataset.g);
-});
+$('#gamemenu').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;tone(680,.07);
+  if(b.dataset.g==='quiz')openThemes();else startGame(b.dataset.g)});
 function openThemes(){
   $('#themewho').textContent='voor '+current;
   $('#thememenu').innerHTML=THEMES.map(t=>
@@ -526,43 +780,34 @@ function openThemes(){
   go('picktheme');
 }
 $('#backtomenu').onclick=openMenu;
-$('#thememenu').addEventListener('click',e=>{
-  const b=e.target.closest('[data-t]');if(!b)return;
-  tone(680,.07);startQuiz(THEMES.find(t=>t.id===b.dataset.t));
-});
+$('#thememenu').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;tone(680,.07);startQuiz(THEMES.find(t=>t.id===b.dataset.t))});
 
 /* ===================== spellen ===================== */
 const BODY=$('#playbody'),FOOT=$('#playfoot');
-const head=h=>{$('#playhead').innerHTML=h};
-function giftLine(){
-  const rows=filled().map(n=>[n,gifts[n]||0]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
-  if(!rows.length)return 'Nog geen cadeaus gepakt.';
-  return 'Gepakt: '+rows.map(r=>esc(r[0])+' '+(r[1]>5?'🎁 ×'+r[1]:'🎁'.repeat(r[1]))).join(' · ');
+function head(txt){const p=byName(current);$('#playhead').innerHTML=avInline(p)+'<span>'+txt+'</span>'}
+function namePicker(el,label,onPick){
+  el.innerHTML=`<div style="text-align:center;color:var(--dim);font-size:16px;margin-bottom:12px">${esc(label)}</div>
+    <div class="picknames">${players.filter(p=>p.name.trim()).map(p=>`<button class="pn" data-n="${esc(p.name.trim())}">${avInline(p)}<span>${esc(p.name.trim())}</span></button>`).join('')}</div>`;
+  el.querySelector('.picknames').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)onPick(b.dataset.n)});
 }
-function toResult(title,sub){
-  clearTimers();
-  $('#resulttitle').textContent=title;$('#resultsub').textContent=sub;
-  $('#someoneslot').innerHTML='';
-  $('#giftline2').innerHTML=giftLine();
-  go('result');
-}
-$('#won').onclick=()=>{gifts[current]=(gifts[current]||0)+1;LS.set('kp3_gifts',gifts);fanfare();vibe([50,60,50]);endTurn()};
+function awardTo(name){gifts[name]=(gifts[name]||0)+1;save();fanfare();vibe([50,60,50]);endTurn()}
+function toResult(title,sub){clearTimers();$('#resulttitle').textContent=title;$('#resultsub').textContent=sub;$('#someoneslot').innerHTML='';$('#giftline2').innerHTML=tally();go('result')}
+$('#won').onclick=()=>{gifts[current]=(gifts[current]||0)+1;save();fanfare();vibe([50,60,50]);endTurn()};
 $('#lost').onclick=()=>{tone(300,.12);endTurn()};
 $('#someone').onclick=()=>{tone(680,.07);namePicker($('#someoneslot'),'Wie pakt het cadeau?',awardTo)};
 
 function startGame(id){
+  if(id==='stelling')return startStelling();
   if(id==='uitbeelden')return cardGame('🎭 Uitbeelden',UITBEELDEN,'Zonder woorden en zonder geluid. De rest raadt.',60);
   if(id==='neurie')return cardGame('🎵 Neurie het lied',LIEDJES,'Alleen neuriën — geen woorden zingen.',45);
   if(id==='tongbreker')return cardGame('🤐 Tongbreker',TONGBREKERS,'Drie keer snel achter elkaar, zonder haperen.',30);
-  if(id==='stelling')return startStelling();
   if(id==='wievanons')return wieVanOns();
 }
-
 function cardGame(title,pool,sub,secs){
   const text=pick(pool);
   head(`<b>${esc(current)}</b> · ${title}`);
-  BODY.innerHTML=`<div class="card"><div><div class="ct">${esc(text)}</div><div class="cs">${esc(sub)}</div></div></div><div id="timer">${secs}</div>`;
-  FOOT.innerHTML=`<button class="btn gold" id="go1">Start de klok</button><div class="gap"></div><button class="btn small" id="other">Ander kaartje</button><div class="gap"></div><button class="btn small" id="stop1">Klaar — naar de uitslag</button>`;
+  BODY.innerHTML=`<div class="qcard"><div><div class="ct">${esc(text)}</div><div class="cs">${esc(sub)}</div></div></div><div id="timer">${secs}</div>`;
+  FOOT.innerHTML=`<button class="btn gold" id="go1">Start de klok</button><div class="gap"></div><button class="btn ghost small" id="other">Ander kaartje</button><div class="gap"></div><button class="btn ghost small" id="stop1">Klaar — naar de uitslag</button>`;
   go('play');
   let left=secs,running=false;
   $('#go1').onclick=()=>{
@@ -579,80 +824,52 @@ function cardGame(title,pool,sub,secs){
   $('#other').onclick=()=>cardGame(title,pool,sub,secs);
   $('#stop1').onclick=()=>toResult('En?','Is het gelukt? Dan pakt '+current+' een cadeau.');
 }
-
 function wieVanOns(){
   head(`<b>${esc(current)}</b> · 👉 Wie van ons?`);
-  BODY.innerHTML=`<div class="card"><div><div class="ct">${esc(pick(WIEVANONS))}</div><div class="cs">Tel af vanaf drie. Iedereen wijst tegelijk naar iemand.</div></div></div>`;
-  FOOT.innerHTML=`<button class="btn gold" id="other2">Volgende vraag</button><div class="gap"></div><button class="btn small" id="stop2">Klaar — naar de uitslag</button>`;
+  BODY.innerHTML=`<div class="qcard"><div><div class="ct">${esc(pick(WIEVANONS))}</div><div class="cs">Tel af vanaf drie. Iedereen wijst tegelijk naar iemand.</div></div></div>`;
+  FOOT.innerHTML=`<button class="btn gold" id="other2">Volgende vraag</button><div class="gap"></div><button class="btn ghost small" id="stop2">Klaar — naar de uitslag</button>`;
   go('play');
   $('#other2').onclick=wieVanOns;
   $('#stop2').onclick=()=>toResult('Wie werd het meest aangewezen?','Die persoon mag een cadeau pakken — of '+current+', bepaal het samen.');
 }
-
-function namePicker(el,label,onPick){
-  el.innerHTML=`<div style="text-align:center;color:var(--dim);font-size:17px;margin-bottom:12px">${esc(label)}</div>
-    <div class="picknames">${filled().map(n=>`<button class="pn" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
-  el.querySelector('.picknames').addEventListener('click',e=>{
-    const b=e.target.closest('[data-n]');if(!b)return;onPick(b.dataset.n);
-  });
-}
-function awardTo(name){gifts[name]=(gifts[name]||0)+1;LS.set('kp3_gifts',gifts);fanfare();vibe([50,60,50]);endTurn()}
-
 function startStelling(){
   function render(){
     const it=pick(STELLINGEN);
     head(`<b>${esc(current)}</b> · ✅ Waar of niet waar?`);
-    BODY.innerHTML=`<div class="card"><div><div class="ct">${esc(it.s)}</div>
-      <div class="cs">Tel af vanaf drie. Iedereen roept tegelijk: waar of niet waar?</div></div></div>
-      <div id="answerslot"></div>`;
-    FOOT.innerHTML=`<button class="btn gold" id="reveal">Toon het antwoord</button><div class="gap"></div>
-      <button class="btn small" id="nextq">Andere stelling</button><div class="gap"></div>
-      <button class="btn small" id="quitq">Stoppen — ander spel</button>`;
+    BODY.innerHTML=`<div class="qcard"><div><div class="ct">${esc(it.s)}</div><div class="cs">Tel af vanaf drie. Iedereen roept tegelijk: waar of niet waar?</div></div></div><div id="answerslot"></div>`;
+    FOOT.innerHTML=`<button class="btn gold" id="reveal">Toon het antwoord</button><div class="gap"></div><button class="btn ghost small" id="nextq">Andere stelling</button><div class="gap"></div><button class="btn ghost small" id="quitq">Stoppen — ander spel</button>`;
     go('play');
-    $('#nextq').onclick=render;
-    $('#quitq').onclick=openMenu;
+    $('#nextq').onclick=render;$('#quitq').onclick=openMenu;
     $('#reveal').onclick=()=>{
-      $('#answerslot').innerHTML=`<div class="answerbox" style="${it.a?'':'border-color:var(--red)'}"><div class="al" style="${it.a?'':'color:var(--red)'}">Het antwoord</div><div class="av" style="${it.a?'':'color:#ff9d8a'}">${it.a?'WAAR':'NIET WAAR'}</div></div>`;
+      $('#answerslot').innerHTML=`<div class="answerbox" style="${it.a?'':'border-color:var(--red)'}"><div class="al" style="${it.a?'':'color:var(--red)'}">Het antwoord</div><div class="av2" style="${it.a?'':'color:#ff9d8a'}">${it.a?'WAAR':'NIET WAAR'}</div></div>`;
       tone(it.a?760:300,.18,'triangle');
-      FOOT.innerHTML='<div id="who"></div><div class="gap"></div><button class="btn small" id="nobody">Niemand goed — andere stelling</button><div class="gap"></div><button class="btn small" id="quitq2">Stoppen — ander spel</button>';
+      FOOT.innerHTML='<div id="who"></div><div class="gap"></div><button class="btn ghost small" id="nobody">Niemand goed — andere stelling</button><div class="gap"></div><button class="btn ghost small" id="quitq2">Stoppen — ander spel</button>';
       namePicker($('#who'),'Wie had het goed? Die pakt een cadeau.',awardTo);
-      $('#nobody').onclick=render;
-      $('#quitq2').onclick=openMenu;
+      $('#nobody').onclick=render;$('#quitq2').onclick=openMenu;
       scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
     };
   }
   render();
 }
-
 function startQuiz(theme){
   function render(){
-    const q=pick(theme.q), est=!!theme.est;
-    const answer=est?q.ans:q.o[q.a];
+    const q=pick(theme.q),est=!!theme.est,answer=est?q.ans:q.o[q.a];
     head(`<b>${esc(current)}</b> · ${theme.ic} ${esc(theme.t)}`);
-    BODY.innerHTML=`<div class="card"><div><div class="ct">${esc(q.q)}</div>
-      <div class="cs" id="qhint">${est?'Iedereen noemt hardop een getal. Daarna kijken jullie wie het dichtste bij zat.':'Weet je het? Druk op de bel en zeg het hardop.'}</div></div></div>
-      <div id="answerslot"></div>`;
-    FOOT.innerHTML=(est?'':`<button class="btn red" id="buzz" style="min-height:96px;font-size:26px">🔔 Ik weet het!</button><div class="gap"></div>`)+
-      `<button class="btn gold" id="reveal">Toon het antwoord</button><div class="gap"></div>
-       <button class="btn small" id="nextq">Andere vraag</button><div class="gap"></div>
-       <button class="btn small" id="quitq">Stoppen — ander spel</button>`;
+    BODY.innerHTML=`<div class="qcard"><div><div class="ct">${esc(q.q)}</div><div class="cs" id="qhint">${est?'Iedereen noemt hardop een getal. Daarna kijken jullie wie het dichtste bij zat.':'Weet je het? Druk op de bel en zeg het hardop.'}</div></div></div><div id="answerslot"></div>`;
+    FOOT.innerHTML=(est?'':`<button class="btn red" id="buzz" style="min-height:96px;font-size:25px">🔔 Ik weet het!</button><div class="gap"></div>`)+
+      `<button class="btn gold" id="reveal">Toon het antwoord</button><div class="gap"></div><button class="btn ghost small" id="nextq">Andere vraag</button><div class="gap"></div><button class="btn ghost small" id="quitq">Stoppen — ander spel</button>`;
     go('play');
     const bz=$('#buzz');
-    if(bz)bz.onclick=()=>{
-      try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+    if(bz)bz.onclick=()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
       tone(1046,.18,'triangle',.2);setTimeout(()=>tone(1568,.3,'triangle',.18),120);vibe([70,50,70]);
-      bz.textContent='🔔 Zeg het hardop!';
-      const h=$('#qhint');if(h)h.textContent='Gezegd? Kijk dan samen of het klopt.';
-    };
-    $('#nextq').onclick=render;
-    $('#quitq').onclick=openMenu;
+      bz.textContent='🔔 Zeg het hardop!';const h=$('#qhint');if(h)h.textContent='Gezegd? Kijk dan samen of het klopt.'};
+    $('#nextq').onclick=render;$('#quitq').onclick=openMenu;
     $('#reveal').onclick=()=>{
-      $('#answerslot').innerHTML=`<div class="answerbox"><div class="al">Het antwoord</div><div class="av">${esc(answer)}</div></div>`;
+      $('#answerslot').innerHTML=`<div class="answerbox"><div class="al">Het antwoord</div><div class="av2">${esc(answer)}</div></div>`;
       tone(760,.14,'triangle');
-      FOOT.innerHTML='<div id="who"></div><div class="gap"></div><button class="btn small" id="nobody">Niemand goed — andere vraag</button><div class="gap"></div><button class="btn small" id="quitq2">Stoppen — ander spel</button>';
-      namePicker($('#who'), est?'Wie zat het dichtste bij? Die pakt een cadeau.':'Wie had het goed? Die pakt een cadeau.', awardTo);
-      $('#nobody').onclick=render;
-      $('#quitq2').onclick=openMenu;
+      FOOT.innerHTML='<div id="who"></div><div class="gap"></div><button class="btn ghost small" id="nobody">Niemand goed — andere vraag</button><div class="gap"></div><button class="btn ghost small" id="quitq2">Stoppen — ander spel</button>';
+      namePicker($('#who'),est?'Wie zat het dichtste bij? Die pakt een cadeau.':'Wie had het goed? Die pakt een cadeau.',awardTo);
+      $('#nobody').onclick=render;$('#quitq2').onclick=openMenu;
       scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
     };
   }
@@ -674,25 +891,36 @@ const SHARETEXT='Kerstspel! \u{1F384} Wie mag er pakken? Open deze link op je te
   };
 })();
 
-/* ===================== sneeuw ===================== */
+/* ===================== sfeer ===================== */
+(function(){
+  const g=document.getElementById('bulbs');if(!g)return;
+  const cols=['#ff5d47','#ffd36e','#6fe39b','#6fc2ff','#d79bff'];
+  let h='';
+  for(let i=0;i<=20;i++){
+    const t=i/20,x=t*400;
+    const y=6+Math.sin(t*Math.PI*2.05)*0 + (t<0.5? 6+Math.sin(t*Math.PI*2)*22 : 14+Math.sin((t-.5)*Math.PI*2)*16);
+    h+=`<circle class="bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${cols[i%cols.length]}" style="animation-delay:${(i*0.17).toFixed(2)}s"/>`;
+  }
+  g.innerHTML=h;
+})();
 (function(){
   const c=$('#snow'),x=c.getContext('2d');let w,h,f=[];
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function rs(){w=c.width=innerWidth;h=c.height=innerHeight;f=Array.from({length:Math.min(70,Math.round(w/18))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.7,s:Math.random()*.5+.2,d:Math.random()*6.3}))}
-  function t(){x.clearRect(0,0,w,h);x.fillStyle='#fff';x.globalAlpha=.38;f.forEach(p=>{p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.35;if(p.y>h){p.y=-6;p.x=Math.random()*w}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});x.globalAlpha=1;requestAnimationFrame(t)}
+  function rs(){w=c.width=innerWidth;h=c.height=innerHeight;f=Array.from({length:Math.min(80,Math.round(w/16))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.4+.7,s:Math.random()*.5+.2,d:Math.random()*6.3}))}
+  function t(){x.clearRect(0,0,w,h);x.fillStyle='#fff';x.globalAlpha=.4;f.forEach(p=>{p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.35;if(p.y>h){p.y=-6;p.x=Math.random()*w}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});x.globalAlpha=1;requestAnimationFrame(t)}
   rs();addEventListener('resize',()=>{rs();drawWheel()});
   if(!reduce)t();else{x.globalAlpha=.3;x.fillStyle='#fff';f.forEach(p=>{x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()})}
 })();
 
 /* ===================== bewaren ===================== */
-function snap(){try{window.claude?.hot?.snapshot(()=>({view:(view==='play'||view==='result'?'spinview':view),names,gifts,current,turnDone,roundNo}))}catch(e){}}
+function snap(){try{window.claude?.hot?.snapshot(()=>({view:(view==='play'||view==='result'||view==='editor'?'spinview':view),players,gifts,turnDone,roundNo,current}))}catch(e){}}
 function boot(d){
-  if(d&&Array.isArray(d.names)&&d.names.length){names=d.names;LS.set('kp3_names',names)}
-  if(d&&d.gifts){gifts=d.gifts;LS.set('kp3_gifts',gifts)}
-  if(d&&d.current)current=d.current;
+  if(d&&Array.isArray(d.players)&&d.players.length)players=d.players;
+  if(d&&d.gifts)gifts=d.gifts;
   if(d&&Array.isArray(d.turnDone))turnDone=d.turnDone;
   if(d&&d.roundNo)roundNo=d.roundNo;
-  renderNames();
+  if(d&&d.current)current=d.current;
+  save();renderPlayers();
   go(d&&d.view&&$('#'+d.view)?d.view:(filled().length>=2?'spinview':'setup'));
 }
 try{window.claude?.hot?.ready?window.claude.hot.ready(boot):boot({})}catch(e){boot({})}
