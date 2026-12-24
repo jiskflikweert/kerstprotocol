@@ -137,6 +137,27 @@ body.tv #pointer{font-size:46px;top:-16px}
 .tvpod .blk span{font-size:clamp(26px,3vw,46px)}.tvpod .blk b{font-size:clamp(16px,1.8vw,24px)}
 #tvexit{position:fixed;right:10px;bottom:10px;z-index:25;padding:7px 12px;border-radius:999px;background:#ffffff10;border:1px solid var(--line);color:#7f9b8c;font-size:12px;display:none}
 body.tv #tvexit{display:block}
+.ctrlhead{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 16px;color:var(--dim);font-size:15px}
+.ctrlhead svg{width:42px;height:50px}
+.ctrlhead b{color:var(--gold2)}
+.buzzer{width:min(76vw,330px);aspect-ratio:1/1;border-radius:50%;margin:8px auto 4px;display:grid;place-items:center;align-content:center;
+ background:radial-gradient(circle at 38% 30%,#ff8468,#c62d19);border:9px solid #7e2314;color:#fff;
+ font-family:Fraunces;font-weight:900;font-size:clamp(40px,12vw,64px);line-height:1;
+ box-shadow:0 20px 44px -10px #000c, inset 0 -12px 26px #0006;transition:transform .08s}
+.buzzer:active{transform:scale(.95)}
+.buzzer span{display:block;font-size:clamp(17px,4.6vw,24px);letter-spacing:.06em;margin-top:10px}
+.bigbtn{min-height:108px;font-size:25px}
+.twobtn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.twobtn button{min-height:140px;font-size:clamp(20px,5.5vw,28px);font-family:Fraunces;font-weight:900;border-radius:20px}
+.twobtn .ja{background:linear-gradient(180deg,#54cf98,#2e8b57);color:#06241a;border:2px solid #2b7e59}
+.twobtn .nee{background:linear-gradient(180deg,#e9634b,#c0392b);color:#fff;border:2px solid #8e2a1e}
+.twobtn button.dim{opacity:.35}
+.wait{text-align:center;color:var(--dim);font-size:18px;padding:34px 10px}
+.wait b{display:block;font-family:Fraunces;font-weight:900;font-size:clamp(26px,7vw,34px);color:var(--gold2);margin-bottom:10px;line-height:1.1}
+.secretword{background:linear-gradient(170deg,#43350f,#1d2b1f);border:3px solid var(--gold);border-radius:22px;padding:24px 18px;text-align:center;margin-bottom:14px}
+.secretword .l{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.secretword .w{font-family:Fraunces;font-weight:900;font-size:clamp(26px,7.5vw,38px);color:var(--gold2);margin-top:8px;line-height:1.15}
+.numin{font-family:Fraunces;font-weight:900;font-size:36px;text-align:center}
 #bigname{font-family:Fraunces;font-weight:900;font-size:clamp(38px,12vw,74px);line-height:1.02;color:var(--gold2);word-break:break-word}
 #biglbl{color:var(--dim);font-size:19px}
 </style>
@@ -489,7 +510,7 @@ let editTab='lijf';
 /* ================= gedeelde stand ================= */
 const EMPTY={v:0,by:'',players:[],gifts:{},turnDone:[],roundNo:1,current:null,giftTotal:8,
  screen:'lobby',game:null,theme:null,card:null,answer:null,secret:null,revealed:false,buzz:null,
- deadline:null,spin:null,lot:null,winner:null,sel:[]};
+ deadline:null,spin:null,lot:null,winner:null,sel:[],answers:{},votes:{},claim:null};
 let S=JSON.parse(JSON.stringify(EMPTY));
 let client=null,connected=false,lastSent='',localView=null,netReady=false,repubT=0;
 
@@ -620,12 +641,34 @@ function tvHTML(){
     const tekst=geheim?(S.deadline?`🤫 ${esc(S.current)} ${g==='neurie'?'neuriet':'beeldt uit'}`:`🤫 ${esc(S.current)} leest het kaartje`):esc(S.card);
     let extra='';
     if(S.buzz&&!S.revealed)extra=`<div class="tvanswer" style="border-color:var(--red)"><div class="al" style="color:var(--red)">Belde als eerste</div><div class="av2">${esc(S.buzz)}</div></div>`;
-    if(S.revealed)extra=`<div class="tvanswer"><div class="al">Het antwoord</div><div class="av2">${esc(S.answer)}</div></div>`;
+    if(S.claim&&!S.revealed)extra=`<div class="tvanswer"><div class="al">Zegt dat hij het weet</div><div class="av2">${esc(S.claim)}</div></div>`;
+    if(!S.revealed&&(g==='stelling'||isEst())){const n=Object.keys(S.answers).length;
+      extra=`<p class="tvsub" style="font-size:clamp(22px,2.6vw,36px)">${n} van de ${S.players.length} ${n===1?'heeft':'hebben'} gekozen…</p>`}
+    if(!S.revealed&&g==='wievanons'){const n=Object.keys(S.votes).length;
+      extra=`<p class="tvsub" style="font-size:clamp(22px,2.6vw,36px)">${n} van de ${S.players.length} ${n===1?'heeft':'hebben'} gewezen…</p>`}
+    if(S.revealed){
+      extra=`<div class="tvanswer"><div class="al">Het antwoord</div><div class="av2">${esc(S.answer)}</div></div>`;
+      const goed=goedeNamen();
+      if(g==='stelling'&&Object.keys(S.answers).length){
+        extra+='<div class="tvplayers">'+S.players.map(x=>{const a=S.answers[x.name];
+          return `<div class="tvp"><svg viewBox="0 0 100 120">${avatarSVG(x.av,true)}</svg><b>${esc(x.name)}</b><span class="g">${a===undefined?'—':(goed.includes(x.name)?'✅':'❌')}</span></div>`}).join('')+'</div>';
+      }
+      if(isEst()&&Object.keys(S.answers).length){
+        extra+='<div class="tvplayers">'+S.players.filter(x=>S.answers[x.name]!==undefined).map(x=>
+          `<div class="tvp"><svg viewBox="0 0 100 120">${avatarSVG(x.av,true)}</svg><b>${esc(x.name)}</b><span class="g">${esc(S.answers[x.name])}${goed.includes(x.name)?' 🏅':''}</span></div>`).join('')+'</div>';
+      }
+      if(g==='wievanons'){const tel={};Object.values(S.votes).forEach(v=>tel[v]=(tel[v]||0)+1);
+        extra+='<div class="tvplayers">'+S.players.map(x=>
+          `<div class="tvp"><svg viewBox="0 0 100 120">${avatarSVG(x.av,true)}</svg><b>${esc(x.name)}</b><span class="g">${'👉'.repeat(tel[x.name]||0)||'—'}</span></div>`).join('')+'</div>';
+      }
+    }
     return `<div class="tvwrap">${top}<div class="tvcard"><div class="ct">${tekst}</div>${S.secret||S.game?`<div class="cs">${esc(S.secret||'')}</div>`:''}</div>
       ${S.deadline?'<div id="timer">–</div>':''}${extra}</div>`;
   }
   if(S.screen==='result'){
     if(S.lot)return `<div class="tvwrap">${top}<p class="tvsub">Meerdere goed — er wordt geloot…</p><div class="tvanswer"><div class="av2">${esc(S.lot.show||'…')}</div></div></div>`;
+    if((S.sel||[]).length)return `<div class="tvwrap">${top}<div class="tvtitle">Wie heeft gewonnen?</div>
+      <p class="tvsub">${esc((S.sel||[]).join(', '))}</p><p class="tvsub" style="font-size:clamp(18px,2vw,26px)">${esc(S.current)} bevestigt op zijn telefoon…</p>${tvPlayers()}</div>`;
     const sel=(S.sel||[]);
     return `<div class="tvwrap">${top}<div class="tvtitle">Wie heeft gewonnen?</div>
       <p class="tvsub">${esc(S.current)} tikt het aan op zijn telefoon${sel.length?' — nu: '+sel.map(esc).join(', '):''}</p>${tvPlayers()}</div>`;
@@ -709,6 +752,11 @@ function editorHTML(){
 /* ---- rad ---- */
 function wheelHTML(){
   const left=remaining();
+  if(S.players.length&&myPlayer())return ctrlHead()+`<h2 class="t" style="text-align:center;font-size:clamp(22px,6vw,28px)">Draai het rad</h2>
+    <p class="sub" style="margin:8px 0 16px">Het rad draait op tv.</p>
+    <button class="btn gold bigbtn" data-a="spin" ${S.spin&&S.spin.until>Date.now()?'disabled':''}>🎡 DRAAIEN</button>
+    <div class="gap"></div><p class="plabel">Nog aan de beurt: <b style="color:var(--gold2)">${left.map(esc).join(', ')}</b></p>
+    <div class="gap"></div><button class="btn ghost small" data-a="tolobby">Spelers &amp; poppetjes</button>`;
   return `${head()}
   <h2 class="t">Wie is er aan de beurt?</h2>
   <p class="sub" style="margin:6px 0 10px">Ronde ${S.roundNo}</p>
@@ -721,63 +769,102 @@ function wheelHTML(){
 /* ---- spel kiezen ---- */
 function chooseHTML(){
   const p=byName(S.current);
-  if(!isMyTurn())return `${head()}<div class="who">${avInline(p)}</div>
-    <div class="waiting"><span class="big">${esc(S.current)} is aan de beurt</span>kiest nu een spel op zijn eigen telefoon…</div>${tally()}`;
-  return `${head()}<div class="who">${avInline(p)}<h2 class="t" style="font-size:clamp(22px,6vw,28px)">Jij bent aan de beurt</h2></div>
-  <p class="sub">Kies wat we doen. Winnen doet wie de ronde wint — dat hoef jij niet te zijn.</p>
+  if(!isMyTurn())return ctrlHead()+wacht(esc(S.current)+' is aan de beurt','kiest een spel — kijk mee op tv.');
+  return ctrlHead()+`<h2 class="t" style="font-size:clamp(22px,6vw,28px);text-align:center">Jij kiest het spel</h2>
+  <p class="sub" style="margin:8px 0 16px">Het komt op tv te staan.</p>
   <div class="menu"><button class="mbtn" data-g="__random" style="border-color:var(--gold)"><span class="ic">🎲</span><span><span class="tt" style="color:var(--gold2)">Verras me</span><span class="ds">Laat de app kiezen.</span></span></button>
   ${GAMES.map(g=>`<button class="mbtn" data-g="${g.id}"><span class="ic">${g.ic}</span><span><span class="tt">${esc(g.t)}</span><span class="ds">${esc(g.d)}</span></span></button>`).join('')}</div>`;
 }
 function themeHTML(){
-  if(!isMyTurn())return `${head()}<div class="waiting"><span class="big">${esc(S.current)} kiest een thema…</span></div>`;
-  return `${head()}<h2 class="t">Kies een thema</h2><p class="sub">voor iedereen</p>
+  if(!isMyTurn())return ctrlHead()+wacht(esc(S.current)+' kiest een thema…','');
+  return ctrlHead()+`<h2 class="t" style="text-align:center">Kies een thema</h2><p class="sub">voor iedereen</p>
   <div class="menu">${THEMES.map(t=>`<button class="mbtn" data-t="${t.id}"><span class="ic">${t.ic}</span><span class="tt">${esc(t.t)}</span></button>`).join('')}</div>
   <div class="gap"></div><button class="btn ghost small" data-a="back">← Ander spel</button>`;
 }
-/* ---- spelen ---- */
+/* ---- spelen: de telefoon is de afstandsbediening ---- */
+function ctrlHead(extra){
+  const mp=myPlayer();
+  return `<div class="ctrlhead">${mp?avInline(mp):''}<span>${mp?'<b>'+esc(mp.name)+'</b>':''}${extra?' · '+extra:''}</span></div>`;
+}
+function wacht(titel,onder){return `<div class="wait"><b>${titel}</b>${onder||''}</div>`}
 function playHTML(){
-  const g=S.game,p=byName(S.current);
-  let body='',foot='';
-  const timer=S.deadline?`<div id="timer">${Math.max(0,Math.ceil((S.deadline-Date.now())/1000))}</div>`:'';
-  if(g==='uitbeelden'||g==='neurie'){
-    const mine=isMyTurn();
-    if(!S.deadline){
-      body=mine?`<div class="qcard"><div><div class="ct">${esc(S.card)}</div><div class="cs">${esc(S.secret)}</div></div></div>`
-               :`<div class="qcard"><div><div class="ct">🤫 Alleen ${esc(S.current)} ziet het kaartje</div><div class="cs">Zo begint het.</div></div></div>`;
-      foot=mine?`<button class="btn gold" data-a="startclock">Start de klok</button><div class="gap"></div><button class="btn ghost small" data-a="other">Ander kaartje</button>`:'';
-    }else{
-      const woord=mine?esc(S.card):('🤫 '+esc(S.current)+' '+(g==='neurie'?'neuriet':'beeldt uit'));
-      body=`<div class="qcard"><div><div class="ct">${woord}</div><div class="cs">${mine?'Alleen jij ziet dit. '+esc(S.secret):esc(S.secret)}</div></div></div>${timer}`;
-      foot=`<button class="btn gold" data-a="toresult">Geraden — naar de uitslag</button>`;
-    }
-  } else if(g==='tongbreker'){
-    body=`<div class="qcard"><div><div class="ct">${esc(S.card)}</div><div class="cs">Drie keer snel achter elkaar, zonder haperen.</div></div></div>${timer}`;
-    foot=(S.deadline?'':`<button class="btn gold" data-a="startclock">Start de klok</button><div class="gap"></div>`)+`<button class="btn ghost small" data-a="toresult">Klaar — naar de uitslag</button>`;
-  } else if(g==='wievanons'){
-    body=`<div class="qcard"><div><div class="ct">${esc(S.card)}</div><div class="cs">Tel af vanaf drie. Iedereen wijst tegelijk.</div></div></div>`;
-    foot=isMyTurn()?`<button class="btn gold" data-a="other">Volgende vraag</button><div class="gap"></div><button class="btn ghost small" data-a="toresult">Klaar — naar de uitslag</button>`:'';
-  } else { /* quiz & stelling */
-    const est=S.game==='quiz'&&S.theme==='schatten';
-    body=`<div class="qcard"><div><div class="ct">${esc(S.card)}</div><div class="cs">${S.game==='stelling'?'Iedereen roept tegelijk: waar of niet waar?':est?'Iedereen noemt hardop een getal.':'Weet je het? Druk op de bel en zeg het hardop.'}</div></div></div>`;
-    if(S.revealed)body+=`<div class="answerbox"><div class="al">Het antwoord</div><div class="av2">${esc(S.answer)}</div></div>`;
-    if(S.buzz&&!S.revealed)body+=`<div class="answerbox" style="border-color:var(--red)"><div class="al" style="color:var(--red)">Belde als eerste</div><div class="av2">${esc(S.buzz)}</div></div>`;
-    if(!S.revealed){
-      const canBuzz=S.game==='quiz'&&!est&&!S.buzz&&myPlayer();
-      foot=(canBuzz?`<button class="btn red" data-a="buzz" style="min-height:92px;font-size:25px">🔔 Ik weet het!</button><div class="gap"></div>`:'')
-        +(isMyTurn()?`<button class="btn gold" data-a="reveal">Toon het antwoord</button><div class="gap"></div><button class="btn ghost small" data-a="other">Andere vraag</button>`:'<p class="waiting">Wacht op '+esc(S.current)+'…</p>');
-    }else{
-      foot=isMyTurn()?`<button class="btn gold" data-a="toresult">Naar de uitslag</button><div class="gap"></div><button class="btn ghost small" data-a="other">Andere vraag</button>`:'<p class="waiting">Wacht op '+esc(S.current)+'…</p>';
-    }
+  const g=S.game, mine=isMyTurn(), mp=myPlayer(), naam=mp?mp.name:null;
+  const baas=mine?`<div class="gap"></div><button class="btn ghost small" data-a="other">Volgende kaart</button><div class="gap"></div><button class="btn ghost small" data-a="quit">Stoppen — ander spel</button>`:'';
+  let main='';
+
+  if(g==='quiz'&&!isEst()){
+    if(S.revealed) main=wacht('Het antwoord staat op tv','Wie had het goed?');
+    else if(S.buzz) main=wacht(S.buzz===naam?'Jij was als eerste!':S.buzz+' was als eerste','Zeg het antwoord hardop.');
+    else if(naam) main=`<button class="buzzer" data-a="buzz">🔔<span>IK WEET HET</span></button>`;
+    else main=wacht('Kijk mee op tv','');
+    return ctrlHead('Quiz')+main+(mine?`<div class="gap"></div><button class="btn gold bigbtn" data-a="reveal" ${S.revealed?'disabled':''}>Toon het antwoord op tv</button>`+baas:'');
   }
-  return `${head()}<div class="who">${avInline(p)}<span style="color:var(--dim)">${esc(S.current)}</span></div>${body}<div class="gap"></div>${foot}`;
+
+  if(isEst()){
+    const mijn=naam?S.answers[naam]:undefined;
+    if(S.revealed) main=wacht('De uitslag staat op tv','');
+    else if(!naam) main=wacht('Kijk mee op tv','');
+    else if(mijn!==undefined) main=wacht('Jouw antwoord: '+mijn,'Wachten op de rest…');
+    else main=`<p class="plabel">Typ je schatting en stuur hem in.</p>
+      <input id="gok" class="numin" type="number" inputmode="decimal" placeholder="?">
+      <div class="gap"></div><button class="btn gold bigbtn" data-a="sendnum">Insturen</button>`;
+    return ctrlHead('Wie zit het dichtste bij?')+main+(mine?`<div class="gap"></div><button class="btn gold bigbtn" data-a="reveal" ${S.revealed?'disabled':''}>Toon de uitslag op tv</button>`+baas:'');
+  }
+
+  if(g==='stelling'){
+    const mijn=naam?S.answers[naam]:undefined;
+    if(S.revealed) main=wacht('Het antwoord staat op tv','');
+    else if(!naam) main=wacht('Kijk mee op tv','');
+    else main=`<div class="twobtn">
+      <button class="ja ${mijn===false?'dim':''}" data-ans="waar">WAAR</button>
+      <button class="nee ${mijn===true?'dim':''}" data-ans="niet">NIET WAAR</button></div>
+      <p class="plabel" style="margin-top:14px">${mijn===undefined?'Kies er één.':'Jij koos: '+(mijn?'WAAR':'NIET WAAR')}</p>`;
+    const n=Object.keys(S.answers).length;
+    return ctrlHead('Waar of niet waar?')+main+(mine?`<div class="gap"></div><button class="btn gold bigbtn" data-a="reveal" ${S.revealed?'disabled':''}>Toon het antwoord op tv (${n}/${S.players.length})</button>`+baas:'');
+  }
+
+  if(g==='wievanons'){
+    const mijn=naam?S.votes[naam]:null;
+    if(!naam) main=wacht('Kijk mee op tv','');
+    else if(S.revealed) main=wacht('De uitslag staat op tv','');
+    else main=`<p class="plabel">Wie wijs jij aan?</p><div class="picknames">${S.players.map(x=>
+        `<button class="pn ${mijn===x.name?'on':''}" data-vote="${esc(x.name)}">${avInline(x)}<span>${esc(x.name)}</span></button>`).join('')}</div>`;
+    const n=Object.keys(S.votes).length;
+    return ctrlHead('Wie van ons?')+main+(mine?`<div class="gap"></div><button class="btn gold bigbtn" data-a="reveal" ${S.revealed?'disabled':''}>Toon de uitslag op tv (${n}/${S.players.length})</button>`+baas:'');
+  }
+
+  if(g==='uitbeelden'||g==='neurie'){
+    const doet=g==='neurie'?'neuriën':'uitbeelden';
+    if(mine){
+      main=`<div class="secretword"><div class="l">Alleen jij ziet dit</div><div class="w">${esc(S.card)}</div></div>`;
+      main+=S.deadline?`<p class="plabel">De klok loopt op tv.</p><button class="btn gold bigbtn" data-a="toresult">Klaar — naar de uitslag</button>`
+                      :`<button class="btn gold bigbtn" data-a="startclock">Start de klok</button><div class="gap"></div><button class="btn ghost small" data-a="other">Ander kaartje</button>`;
+      main+=`<div class="gap"></div><button class="btn ghost small" data-a="quit">Stoppen — ander spel</button>`;
+      return ctrlHead(doet)+main;
+    }
+    if(!naam) return ctrlHead()+wacht(S.current+' is aan het '+doet,'Kijk mee op tv.');
+    if(S.claim) return ctrlHead()+wacht(S.claim===naam?'Jij hebt geraden!':S.claim+' heeft geraden','Wordt op tv afgehandeld.');
+    return ctrlHead()+wacht(S.current+' is aan het '+doet,'Weet jij het?')+
+      `<button class="btn gold bigbtn" data-a="claim">✋ Ik heb het geraden!</button>`;
+  }
+
+  /* tongbreker */
+  if(mine){
+    main=`<div class="secretword"><div class="l">Zeg dit drie keer snel</div><div class="w">${esc(S.card)}</div></div>`;
+    main+=S.deadline?`<button class="btn gold bigbtn" data-a="toresult">Klaar — naar de uitslag</button>`
+                    :`<button class="btn gold bigbtn" data-a="startclock">Start de klok</button><div class="gap"></div><button class="btn ghost small" data-a="other">Ander kaartje</button>`;
+    main+=`<div class="gap"></div><button class="btn ghost small" data-a="quit">Stoppen — ander spel</button>`;
+    return ctrlHead('Tongbreker')+main;
+  }
+  return ctrlHead()+wacht(S.current+' doet een tongbreker','Kijk mee op tv.');
 }
 /* ---- uitslag ---- */
 function resultHTML(){
+  if(!isMyTurn()&&!S.lot)return ctrlHead()+wacht(esc(S.current)+' tikt de winnaar aan','Kijk mee op tv.');
   if(S.lot)return `${head()}<div class="plabel">Meerdere goed — de app loot…</div><div class="lotbox"><div id="lotname">${esc(S.lot.show||'…')}</div></div>`;
-  if(!isMyTurn())return `${head()}<div class="waiting"><span class="big">Wie heeft gewonnen?</span>${esc(S.current)} tikt het aan…</div>${tally()}`;
   const sel=S.sel||[];
   const lbl=sel.length===0?'Tik aan wie gewonnen heeft':sel.length===1?('🎁 '+sel[0]+' pakt een cadeau'):('🎲 Loot wie het cadeau pakt — '+sel.length+' goed');
-  return `${head()}<h2 class="t">Wie heeft gewonnen?</h2><p class="sub">Dat mag iedereen zijn.</p>
+  return ctrlHead()+`<h2 class="t" style="text-align:center">Wie heeft gewonnen?</h2><p class="sub">${sel.length?'Al voorgeselecteerd — pas aan als het anders ligt.':'Dat mag iedereen zijn.'}</p>
   <div class="picknames">${S.players.map(p=>`<button class="pn ${sel.includes(p.name)?'on':''}" data-pick="${esc(p.name)}">${avInline(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>
   <div class="gap"></div><button class="btn ${sel.length?'gold':'ghost'}" data-a="confirm">${esc(lbl)}</button>
   <div class="gap"></div><button class="btn ghost small" data-a="nowin">Niemand — volgende beurt</button>${tally()}`;
@@ -853,6 +940,19 @@ function dropMe(){
     if(tries>6)clearInterval(t);
   },700);
 }
+const isEst=()=>S.game==='quiz'&&S.theme==='schatten';
+function num(t){const m=String(t).replace(/\.(?=\d{3}\b)/g,'').match(/-?\d+(?:,\d+)?/);return m?parseFloat(m[0].replace(',','.')):null}
+function goedeNamen(){
+  if(S.game==='stelling'){const ok=S.answer==='WAAR';return Object.keys(S.answers).filter(n=>S.answers[n]===ok)}
+  if(isEst()){const doel=num(S.answer);if(doel===null)return [];
+    const ent=Object.entries(S.answers).filter(([,v])=>typeof v==='number');if(!ent.length)return [];
+    const best=Math.min(...ent.map(([,v])=>Math.abs(v-doel)));return ent.filter(([,v])=>Math.abs(v-doel)===best).map(([n])=>n)}
+  if(S.game==='wievanons'){const t={};Object.values(S.votes).forEach(v=>t[v]=(t[v]||0)+1);
+    const mx=Math.max(0,...Object.values(t));return mx?Object.keys(t).filter(n=>t[n]===mx):[]}
+  if(S.claim)return [S.claim];
+  if(S.buzz)return [S.buzz];
+  return [];
+}
 const isHostish=()=>S.players.length&&S.players[0].id===me.id;
 
 /* ================= klok ================= */
@@ -882,7 +982,7 @@ function newCard(g,themeId){
 function startGame(g,themeId){
   const c=newCard(g,themeId);
   bump(()=>{S.game=g;S.theme=themeId||null;S.card=c.card;S.answer=c.answer;S.secret=c.secret;
-    S.revealed=false;S.buzz=null;S.deadline=null;S.sel=[];S.lot=null;S.screen='play'});
+    S.revealed=false;S.buzz=null;S.deadline=null;S.sel=[];S.lot=null;S.answers={};S.votes={};S.claim=null;S.screen='play'});
 }
 function toResult(){bump(()=>{S.deadline=null;S.screen='result';S.sel=[]})}
 function award(name){
@@ -906,7 +1006,7 @@ function runLot(arr){
 }
 
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-a],[data-g],[data-t],[data-tab],[data-set],[data-pick]');
+  const t=e.target.closest('[data-a],[data-g],[data-t],[data-tab],[data-set],[data-pick],[data-ans],[data-vote]');
   if(!t)return;
   const a=t.dataset.a;
   if(t.dataset.tab){editTab=t.dataset.tab;render();tone(640,.05);return}
@@ -919,6 +1019,10 @@ document.addEventListener('click',e=>{
     return startGame(g);
   }
   if(t.dataset.t){return startGame('quiz',t.dataset.t)}
+  if(t.dataset.ans){const mp=myPlayer();if(!mp)return;const w=t.dataset.ans==='waar';
+    bump(()=>{S.answers[mp.name]=w});tone(w?760:420,.08);return}
+  if(t.dataset.vote){const mp=myPlayer();if(!mp)return;const v=t.dataset.vote;
+    bump(()=>{S.votes[mp.name]=v});tone(700,.07);return}
   if(t.dataset.pick){const n=t.dataset.pick;const sel=(S.sel||[]).slice();
     const i=sel.indexOf(n);i<0?sel.push(n):sel.splice(i,1);tone(i<0?760:420,.06);bump(()=>{S.sel=sel});return}
   switch(a){
@@ -937,8 +1041,8 @@ document.addEventListener('click',e=>{
       const from=rot,to=from+(5+Math.random()*2)*Math.PI*2+Math.random()*Math.PI*2;
       bump(()=>{S.spin={from,to,at:Date.now(),until:Date.now()+4000,by:me.id}});break}
     case 'buzz': {const mp=myPlayer();if(!mp||S.buzz)break;bump(()=>{S.buzz=mp.name});tone(1046,.18,'triangle',.2);setTimeout(()=>tone(1568,.3,'triangle',.18),120);vibe([70,50,70]);break}
-    case 'reveal': bump(()=>{S.revealed=true});tone(760,.14,'triangle');break;
-    case 'other': {const c=newCard(S.game,S.theme);bump(()=>{S.card=c.card;S.answer=c.answer;S.secret=c.secret;S.revealed=false;S.buzz=null});break}
+    case 'reveal': {const g=goedeNamen();bump(()=>{S.revealed=true;S.sel=g});tone(760,.14,'triangle');break}
+    case 'other': {const c=newCard(S.game,S.theme);bump(()=>{S.card=c.card;S.answer=c.answer;S.secret=c.secret;S.revealed=false;S.buzz=null;S.answers={};S.votes={};S.claim=null;S.sel=[]});break}
     case 'startclock': {const secs=S.game==='uitbeelden'?60:S.game==='neurie'?45:30;bump(()=>{S.deadline=Date.now()+secs*1000});break}
     case 'toresult': toResult();break;
     case 'confirm': {const sel=S.sel||[];if(!sel.length){buzzSnd();break}if(sel.length===1)award(sel[0]);else runLot(sel);break}
@@ -948,6 +1052,12 @@ document.addEventListener('click',e=>{
     case 'again': bump(()=>{S.gifts={};S.turnDone=[];S.roundNo=1;S.screen='wheel';S.current=null});break;
     case 'more': bump(()=>{S.giftTotal+=5;S.screen='wheel';S.current=null});break;
     case 'join': doJoin();break;
+    case 'sendnum': {const mp=myPlayer();const el=$('#gok');if(!mp||!el)break;
+      const v=parseFloat(String(el.value).replace(',','.'));if(isNaN(v)){buzzSnd();break}
+      bump(()=>{S.answers[mp.name]=v});tone(760,.1,'triangle');break}
+    case 'claim': {const mp=myPlayer();if(!mp||S.claim)break;bump(()=>{S.claim=mp.name});
+      tone(1046,.16,'triangle',.2);setTimeout(()=>tone(1568,.26,'triangle',.16),110);vibe([60,50,60]);break}
+    case 'quit': openMenuBack();break;
     case 'untv': isTV=false;LS.set('ks_tv',false);document.body.classList.remove('tv');lastScreen='';render();break;
     case 'tvjoin': {
       const v=($('#code').value||'').toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,4);
