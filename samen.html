@@ -152,6 +152,11 @@ body.tv #tvexit{display:block}
 .twobtn .ja{background:linear-gradient(180deg,#54cf98,#2e8b57);color:#06241a;border:2px solid #2b7e59}
 .twobtn .nee{background:linear-gradient(180deg,#e9634b,#c0392b);color:#fff;border:2px solid #8e2a1e}
 .twobtn button.dim{opacity:.35}
+.sos{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:60;width:46px;height:46px;border-radius:50%;
+ border:2px solid var(--line);background:#20262fdd;color:#fff;font-size:20px;line-height:1;cursor:pointer;backdrop-filter:blur(6px);opacity:.75}
+.sos:active{transform:scale(.94)}
+body.tv .sos{display:none}
+.hostrow{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--dim);font-size:16px;margin:4px 0 14px}
 .wait{text-align:center;color:var(--dim);font-size:18px;padding:34px 10px}
 .wait b{display:block;font-family:Fraunces;font-weight:900;font-size:clamp(26px,7vw,34px);color:var(--gold2);margin-bottom:10px;line-height:1.1}
 .secretword{background:linear-gradient(170deg,#43350f,#1d2b1f);border:3px solid var(--gold);border-radius:22px;padding:24px 18px;text-align:center;margin-bottom:14px}
@@ -167,6 +172,7 @@ body.tv #tvexit{display:block}
 <div id="garland"><svg viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">
 <path d="M0,6 Q100,38 200,13 T400,8" fill="none" stroke="#1d4733" stroke-width="3"/><g id="bulbs"></g></svg></div>
 <div id="app"><div id="stage"></div></div>
+<button id="sos" title="Spel herstellen">🛟</button>
 <div id="net">Verbinden…</div>
 <button id="tvexit" data-a="untv">geen tv meer</button>
 <div id="big"><canvas id="confetti"></canvas><div id="bigav"></div><div id="biglbl"></div><div id="bigname"></div><div id="bigbtns"></div></div>
@@ -508,13 +514,26 @@ let isTV=LS.get('ks_tv',false);
 let editTab='lijf';
 
 /* ================= gedeelde stand ================= */
-const EMPTY={v:0,by:'',players:[],gifts:{},turnDone:[],roundNo:1,current:null,giftTotal:8,
+const EMPTY={v:0,by:'',host:'',players:[],gifts:{},turnDone:[],roundNo:1,current:null,giftTotal:8,
  screen:'lobby',game:null,theme:null,card:null,answer:null,secret:null,revealed:false,buzz:null,
  deadline:null,spin:null,lot:null,winner:null,sel:[],answers:{},votes:{},claim:null};
 let S=JSON.parse(JSON.stringify(EMPTY));
 let client=null,connected=false,lastSent='',localView=null,netReady=false,repubT=0;
 
 function bump(fn){fn();S.v++;S.by=me.id;publish();render()}
+function force(fn){
+  fn();
+  S.v=Math.max(S.v,1)+100;S.by=me.id;
+  netReady=true;lastSent='';publish();
+  // nog twee keer nazenden, voor het geval er net iets onderweg was
+  setTimeout(()=>{lastSent='';publish()},700);
+  setTimeout(()=>{lastSent='';publish()},2200);
+  localView=null;lastScreen='';render();
+}
+function clearRound(){
+  S.deadline=null;S.buzz=null;S.revealed=false;S.answers={};S.votes={};S.claim=null;
+  S.sel=[];S.winner=null;S.lot=null;S.spin=null;S.card=null;S.answer=null;S.secret=null;S.game=null;S.theme=null;
+}
 function publishSoon(){clearTimeout(repubT);repubT=setTimeout(()=>{lastSent='';publish()},400)}
 function publish(){
   if(!client||!connected||!netReady)return;
@@ -687,6 +706,7 @@ function tvHTML(){
 function screenHTML(){
   if(localView==='editor')return editorHTML();
   switch(S.screen){
+    case 'rescue': return rescueHTML();
     case 'lobby': return lobbyHTML();
     case 'editor': return editorHTML();
     case 'wheel': return wheelHTML();
@@ -872,6 +892,27 @@ function resultHTML(){
   <div class="gap"></div><button class="btn ${sel.length?'gold':'ghost'}" data-a="confirm">${esc(lbl)}</button>
   <div class="gap"></div><button class="btn ghost small" data-a="nowin">Niemand — volgende beurt</button>${tally()}`;
 }
+function rescueHTML(){
+  const baas=isHost(), n=names();
+  const stuk=!n.includes(S.current)&&['choose','theme','play','result'].includes(S.screen);
+  let h=`${head()}<h2 class="t">Spel herstellen</h2>`;
+  h+=`<p class="sub">Kamer <b style="color:var(--gold2)">${esc(room)}</b> · ${n.length} ${n.length===1?'speler':'spelers'} · ${connected?'verbonden':'<b style="color:#e9634b">geen verbinding</b>'}</p>`;
+  h+=`<div class="hostrow">\u{1f451} De maker van deze kamer is <b style="color:#fff">${esc(hostNaam())}</b></div>`;
+  if(stuk)h+=`<div class="card" style="border-color:#a33123;margin-bottom:14px"><b>Het spel wacht op ${esc(S.current||'niemand')}, maar die zit niet meer in de kamer.</b><div class="gap"></div>Kies hieronder \u201cTerug naar het menu\u201d.</div>`;
+  if(baas){
+    h+=`<button class="btn gold" data-a="fixmenu">\u{1f504} Terug naar het menu</button><div class="gap"></div>`;
+    h+=`<button class="btn" data-a="fixwheel">\u{1f3a1} Opnieuw het rad draaien</button><div class="gap"></div>`;
+    h+=`<button class="btn ghost small" data-a="giveturn">\u{1f446} Geef de beurt aan mij</button><div class="gap"></div>`;
+    h+=`<button class="btn ghost small" data-a="restart">\u267b\ufe0f Spel opnieuw beginnen \u2014 cadeaus terug op nul</button><div class="gap"></div>`;
+    h+=`<button class="btn red small" data-a="wipe">\u{1f9f9} Kamer leegmaken \u2014 iedereen opnieuw laten joinen</button>`;
+  }else{
+    h+=`<p class="sub">Alleen ${esc(hostNaam())} kan het spel voor iedereen gelijkzetten. Lukt dat niet, bijvoorbeeld omdat die telefoon leeg is? Neem dan hier de leiding over.</p>`;
+    h+=`<button class="btn gold" data-a="takelead">\u{1f6a9} Ik neem de leiding over</button>`;
+  }
+  h+=`<div class="gap"></div><button class="btn ghost small" data-a="reconn">\u{1f504} Verbinding opnieuw maken</button>`;
+  h+=`<div class="gap"></div><button class="btn ghost small" data-a="closesos">Terug naar het spel</button>`;
+  return h;
+}
 function eindeHTML(){
   const rows=S.players.map(p=>({p,g:S.gifts[p.name]||0})).sort((a,b)=>b.g-a.g);
   return `${head()}<div style="font-size:50px;text-align:center">🏆</div><h2 class="t">Alle cadeaus zijn op!</h2>
@@ -934,7 +975,7 @@ function setupWheel(){
     })();
   }else{if(sp)rot=sp.to;drawWheel();spinRAF=requestAnimationFrame(function g(){if(S.screen==='wheel'){drawWheel();spinRAF=requestAnimationFrame(g)}})}
 }
-let keepT=null;
+let keepT=null,vast=0;
 function keepMe(){
   clearInterval(keepT);
   keepT=setInterval(()=>{
@@ -947,6 +988,20 @@ function keepMe(){
       return;
     }
     if(naam&&mp.name!==naam)bump(()=>{mp.name=naam});
+    if(!S.host&&S.players[0]&&S.players[0].id===me.id)bump(()=>{S.host=me.id});
+    if(!isHost()){vast=0;return}
+    const n=names();
+    // de klok is al afgelopen maar niemand zette hem door (telefoon op zwart?)
+    if(S.screen==='play'&&S.deadline&&Date.now()>S.deadline+8000){bump(()=>{S.deadline=null;S.screen='result';S.sel=[]});vast=0;return}
+    const kwijt=['choose','theme','play','result'].includes(S.screen)&&!n.includes(S.current);
+    const leeg=S.screen!=='lobby'&&!n.length;
+    if(!kwijt&&!leeg){vast=0;return}
+    // pas ingrijpen als het er twee keer achter elkaar zo uitziet: anders is iemand
+    // misschien net een seconde weg en komt die zo weer terug
+    if(++vast<2)return;
+    vast=0;
+    if(leeg){bump(()=>{S.screen='lobby'});return}
+    bump(()=>{clearRound();S.current=remaining()[0]||n[0]||null;S.screen=S.current?'choose':'wheel'});
   },2500);
 }
 function dropMe(){
@@ -972,7 +1027,13 @@ function goedeNamen(){
   if(S.buzz)return [S.buzz];
   return [];
 }
-const isHostish=()=>S.players.length&&S.players[0].id===me.id;
+function hostId(){
+  if(S.host&&S.players.some(p=>p.id===S.host))return S.host;      // de maker, zolang die meedoet
+  return S.players.length?S.players[0].id:'';                      // anders de eerste in de kamer
+}
+const isHost=()=>!!me&&hostId()===me.id;
+function hostNaam(){const h=S.players.find(p=>p.id===hostId());return h?h.name:'niemand'}
+const isHostish=()=>isHost();
 
 /* ================= klok ================= */
 function startTick(){
@@ -1047,11 +1108,23 @@ document.addEventListener('click',e=>{
   switch(a){
     case 'sound': sound=!sound;LS.set('ks_sound',sound);render();if(sound)tone(880,.1,'triangle');break;
     case 'editme': localView='editor';lastScreen='';render();break;
+    case 'closesos': localView=null;lastScreen='';render();break;
+    case 'reconn': location.reload();break;
+    case 'takelead': force(()=>{S.host=me.id});alertish('Jij bent nu de baas van de kamer.');break;
+    case 'fixmenu': force(()=>{clearRound();
+      if(!names().includes(S.current))S.current=remaining()[0]||names()[0]||null;
+      S.screen=S.current?'choose':(names().length?'wheel':'lobby')});break;
+    case 'fixwheel': force(()=>{clearRound();S.current=null;S.screen=names().length?'wheel':'lobby'});break;
+    case 'giveturn': {const mp=myPlayer();if(!mp){alertish('Je zit zelf niet in de kamer.');break}
+      force(()=>{clearRound();S.current=mp.name;S.screen='choose'});break}
+    case 'restart': force(()=>{clearRound();S.gifts={};S.turnDone=[];S.roundNo=1;S.current=null;S.screen=names().length?'wheel':'lobby'});break;
+    case 'wipe': force(()=>{const mp=myPlayer();clearRound();
+      S.players=mp?[mp]:[];S.gifts={};S.turnDone=[];S.roundNo=1;S.current=null;S.host=me.id;S.screen='lobby'});break;
     case 'edone': {localView=null;lastScreen='';const mp=myPlayer();if(mp)bump(()=>{mp.av=me.av;mp.name=me.name});else render();break}
     case 'rand': me.av=randAv();LS.set('ks_me',me);{const mp=myPlayer();if(mp)mp.av=me.av}render();tone(900,.09,'triangle');break;
     case 'start': {
       if(S.players.length<2){alertish('Er moeten minstens twee spelers in de kamer zitten.');break}
-      bump(()=>{S.screen='wheel';S.turnDone=[];S.roundNo=1});break}
+      bump(()=>{if(!S.host)S.host=me.id;S.screen='wheel';S.turnDone=[];S.roundNo=1});break}
     case 'leave': room='';LS.set('ks_room','');isTV=false;LS.set('ks_tv',false);location.reload();break;
     case 'tolobby': bump(()=>{S.screen='lobby'});break;
     case 'spin': {
@@ -1089,6 +1162,9 @@ document.addEventListener('input',e=>{
   if(e.target.id==='myname'){me.name=e.target.value;LS.set('ks_me',me);
     const mp=myPlayer();if(mp&&mp.name!==me.name){mp.name=me.name;S.v++;S.by=me.id;publish();const o=$('#others');if(o)o.innerHTML=lobbyOthers()}}
   if(e.target.id==='gt'){const v=parseInt(e.target.value,10);if(v>0&&v<1000)bump(()=>{S.giftTotal=v})}
+});
+document.getElementById('sos').addEventListener('click',()=>{
+  localView=localView==='rescue'?null:'rescue';lastScreen='';render();tone(620,.08);
 });
 function alertish(msg){const n=$('#net');n.textContent=msg;n.classList.add('on');setTimeout(()=>{n.classList.remove('on')},2600)}
 
