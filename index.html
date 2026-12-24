@@ -28,6 +28,11 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn.wa{background:linear-gradient(180deg,#3ee07a,#25d366);color:#06281a;border-color:#1aa34a;text-decoration:none}
 .share{margin-top:26px;padding-top:20px;border-top:1px dashed #ffffff1f}
 .share .lbl{text-align:center;color:var(--dim);font-size:15px;margin:0 0 12px}
+.picknames{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px}
+.pn{min-height:62px;padding:10px;border-radius:14px;background:#0a1c16;border:2px solid var(--line);font-weight:700;font-size:17px}
+.answerbox{margin-top:14px;padding:20px 18px;border-radius:18px;background:linear-gradient(170deg,#3a2e12,#1d2b1f);border:2px solid var(--gold);text-align:center}
+.answerbox .al{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.answerbox .av{font-family:Fraunces;font-weight:900;font-size:clamp(28px,8vw,42px);margin-top:8px;color:var(--gold2)}
 .sharelink{display:block;text-align:center;color:var(--gold);font-size:14px;margin-top:12px;word-break:break-all;text-decoration:none}
 .gap{height:12px}
 </style>
@@ -47,14 +52,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <section id="setup" class="view on">
   <div style="font-size:48px;text-align:center">🎄</div>
   <h1>Wie doen er mee?</h1>
-  <p class="lead">Typ de namen. Dit hoeft maar één keer.</p>
+  <p class="lead">Typ de namen. Dit hoeft maar één keer.<br><span style="font-size:16px">Eén telefoon is genoeg — leg hem op tafel.</span></p>
   <div id="names"></div>
   <button class="btn small" id="addname">+ Naam erbij</button>
   <div class="gap"></div>
   <button class="btn gold" id="setupdone">Klaar — beginnen</button>
   <p id="setuperr" style="text-align:center;color:var(--red);min-height:24px;font-size:16px"></p>
   <div class="share">
-    <p class="lbl">Wil je dat anderen het ook op hun eigen telefoon hebben?</p>
+    <p class="lbl">Het spel doorsturen naar familie of vrienden?</p>
     <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">💬&nbsp; Delen via WhatsApp</a>
     <div class="gap"></div>
     <button class="btn small" id="copylink">Link kopiëren</button>
@@ -143,6 +148,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <button class="btn green" id="won">Gelukt — pak een cadeau</button>
   <div class="gap"></div>
   <button class="btn small" id="lost">Niet gelukt — volgende beurt</button>
+  <div class="gap"></div>
+  <button class="btn small" id="someone">Iemand anders had het goed</button>
+  <div id="someoneslot" style="margin-top:14px"></div>
   <div id="giftline2"></div>
 </section>
 
@@ -217,6 +225,21 @@ const THEMES=[
   {q:'Hoe heet de speelgoedcowboy in Toy Story?',o:['Woody','Buzz','Rex','Hamm'],a:0},
   {q:'In welke stad speelt de film “Amélie” zich af?',o:['Parijs','Rome','Lyon','Brussel'],a:0},
   {q:'Uit welke filmreeks komt de zin “May the Force be with you”?',o:['Star Wars','Star Trek','Dune','Alien'],a:0}]},
+ {id:'schatten',ic:'🔢',t:'Wie zit het dichtste bij?',est:true,q:[
+  {q:'Hoeveel botten heeft een volwassen mens?',ans:'206'},
+  {q:'Hoeveel toetsen heeft een standaard piano?',ans:'88'},
+  {q:'Hoeveel seconden zitten er in een etmaal?',ans:'86.400'},
+  {q:'Hoe hoog is de Eiffeltoren ongeveer?',ans:'Ongeveer 330 meter'},
+  {q:'Hoeveel kaarten zitten er in een kaartspel zonder jokers?',ans:'52'},
+  {q:'Hoeveel kilometer is de aarde rond bij de evenaar?',ans:'Ongeveer 40.000 kilometer'},
+  {q:'Hoeveel minuten doet zonlicht erover om de aarde te bereiken?',ans:'Ongeveer 8 minuten'},
+  {q:'Hoeveel inwoners heeft Nederland ongeveer?',ans:'Ruim 18 miljoen'},
+  {q:'Hoeveel botten heeft een pasgeboren baby ongeveer?',ans:'Ongeveer 300'},
+  {q:'Hoeveel talen worden er wereldwijd ongeveer gesproken?',ans:'Ongeveer 7.000'},
+  {q:'Hoe diep is het diepste punt van de oceaan ongeveer?',ans:'Bijna 11 kilometer'},
+  {q:'Hoeveel planeten telt ons zonnestelsel?',ans:'8'},
+  {q:'Hoeveel graden zijn de hoeken van een driehoek samen?',ans:'180 graden'},
+  {q:'Hoe hard rent de snelste mens ter wereld ongeveer, in kilometer per uur?',ans:'Ongeveer 45 km/u'}]},
  {id:'algemeen',ic:'🌍',t:'Algemeen',q:[
   {q:'Wie schilderde de Nachtwacht?',o:['Rembrandt','Vermeer','Van Gogh','Jan Steen'],a:0},
   {q:'Welke planeet staat het dichtst bij de zon?',o:['Mercurius','Venus','Mars','De aarde'],a:0},
@@ -230,7 +253,7 @@ const LIEDJES=['Jingle Bells','Stille Nacht','O Dennenboom','Vader Jacob','Lang 
 const WIEVANONS=['Wie zou als eerste verdwalen in een vreemde stad?','Wie eet de meeste oliebollen?','Wie is het vaakst te laat?','Wie haalt de spin uit de badkamer?','Wie kan het best zingen?','Wie zou de beste kerstman zijn?','Wie lacht het hardst om zijn eigen grap?','Wie kan het langst zonder telefoon?','Wie geeft de beste cadeaus?','Wie valt vandaag als eerste in slaap?','Wie praat het meest aan tafel?','Wie is het fanatiekst met spelletjes?','Wie heeft het slechtste richtingsgevoel?','Wie zou een week in de sneeuw overleven?','Wie ruimt altijd als eerste op?','Wie heeft de meeste foute kersttruien?','Wie zou een quiz op tv winnen?','Wie kan het slechtst tegen verliezen?'];
 const TONGBREKERS=['De kat krabt de krullen van de trap.','Liesje leerde Lotje lopen langs de lange Lindelaan.','Als vliegen achter vliegen vliegen, vliegen vliegen vliegensvlug.','Wie weet waar Willem Wever woont?','Zeven Zwitserse zwervers zwommen zeven zomers.','Knappe kappers knippen knap, maar knappe knechten knippen knapper.','De koetsier poetst de postkoets met postkoetspoets.','Moeder sneed zeven scheve sneden brood.','Frans fietst frisjes fluitend voorbij.','Scheve schaatsen schaatsen scheef.','Drie dikke dennen dansen door de duinen.','Krokante koekjes kraken knapperig.'];
 const GAMES=[
- {id:'quiz',ic:'🧠',t:'Quiz',d:'Vijf vragen. Jij kiest zelf het thema.'},
+ {id:'quiz',ic:'🧠',t:'Quiz',d:'Eén vraag. Wie het weet drukt op de bel en roept het. Jij kiest het thema.'},
  {id:'uitbeelden',ic:'🎭',t:'Uitbeelden',d:'Beeld het uit zonder woorden. De rest raadt, in één minuut.'},
  {id:'neurie',ic:'🎵',t:'Neurie het lied',d:'Neurie het liedje. Raden ze het, dan is het gelukt.'},
  {id:'wievanons',ic:'👉',t:'Wie van ons?',d:'Iedereen wijst tegelijk. Grappig, en niemand hoeft iets te kunnen.'},
@@ -337,11 +360,13 @@ function giftLine(){
 function toResult(title,sub){
   clearTimers();
   $('#resulttitle').textContent=title;$('#resultsub').textContent=sub;
+  $('#someoneslot').innerHTML='';
   $('#giftline2').innerHTML=giftLine();
   go('result');
 }
 $('#won').onclick=()=>{gifts[current]=(gifts[current]||0)+1;LS.set('kp3_gifts',gifts);fanfare();vibe([50,60,50]);go('spinview')};
 $('#lost').onclick=()=>{tone(300,.12);go('spinview')};
+$('#someone').onclick=()=>{tone(680,.07);namePicker($('#someoneslot'),'Wie pakt het cadeau?',awardTo)};
 
 function startGame(id){
   if(id==='uitbeelden')return cardGame('🎭 Uitbeelden',UITBEELDEN,'Zonder woorden en zonder geluid. De rest raadt.',60);
@@ -382,29 +407,46 @@ function wieVanOns(){
   $('#stop2').onclick=()=>toResult('Wie werd het meest aangewezen?','Die persoon mag een cadeau pakken — of '+current+', bepaal het samen.');
 }
 
+function namePicker(el,label,onPick){
+  el.innerHTML=`<div style="text-align:center;color:var(--dim);font-size:17px;margin-bottom:12px">${esc(label)}</div>
+    <div class="picknames">${filled().map(n=>`<button class="pn" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+  el.querySelector('.picknames').addEventListener('click',e=>{
+    const b=e.target.closest('[data-n]');if(!b)return;onPick(b.dataset.n);
+  });
+}
+function awardTo(name){gifts[name]=(gifts[name]||0)+1;LS.set('kp3_gifts',gifts);fanfare();vibe([50,60,50]);go('spinview')}
+
 function startQuiz(theme){
-  const qs=shuffle(theme.q).slice(0,5);let i=0,good=0,locked=false;
   function render(){
-    locked=false;
-    const q=qs[i],order=shuffle(q.o.map((t,k)=>({t,k})));
+    const q=pick(theme.q), est=!!theme.est;
+    const answer=est?q.ans:q.o[q.a];
     head(`<b>${esc(current)}</b> · ${theme.ic} ${esc(theme.t)}`);
-    BODY.innerHTML=`<div id="qprog">Vraag ${i+1} van ${qs.length} · goed: ${good}</div>
-      <div class="card" style="min-height:120px"><div class="ct">${esc(q.q)}</div></div>
-      <div class="opts">${order.map(o=>`<button class="opt" data-k="${o.k}">${esc(o.t)}</button>`).join('')}</div>`;
-    FOOT.innerHTML='';
+    BODY.innerHTML=`<div class="card"><div><div class="ct">${esc(q.q)}</div>
+      <div class="cs" id="qhint">${est?'Iedereen noemt hardop een getal. Daarna kijken jullie wie het dichtste bij zat.':'Weet je het? Druk op de bel en zeg het hardop.'}</div></div></div>
+      <div id="answerslot"></div>`;
+    FOOT.innerHTML=(est?'':`<button class="btn red" id="buzz" style="min-height:96px;font-size:26px">🔔 Ik weet het!</button><div class="gap"></div>`)+
+      `<button class="btn gold" id="reveal">Toon het antwoord</button><div class="gap"></div>
+       <button class="btn small" id="nextq">Andere vraag</button><div class="gap"></div>
+       <button class="btn small" id="quitq">Stoppen — ander spel</button>`;
     go('play');
-    BODY.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k,q));
-  }
-  function answer(k,q){
-    if(locked)return;locked=true;
-    BODY.querySelectorAll('.opt').forEach(b=>{const kk=+b.dataset.k;if(kk===q.a)b.classList.add('good');else if(kk===k)b.classList.add('bad')});
-    if(k===q.a){good++;tone(880,.1,'triangle');setTimeout(()=>tone(1320,.16,'triangle'),90);vibe(40)}else{buzz();vibe(120)}
-    timers.push(setTimeout(()=>{i++;i<qs.length?render():done()},1300));
-  }
-  function done(){
-    const ok=good>=3;
-    if(ok)fanfare();
-    toResult(good+' van de '+qs.length+' goed',ok?'Gehaald! '+current+' mag een cadeau pakken.':'Er waren er drie nodig. Jammer — volgende beurt.');
+    const bz=$('#buzz');
+    if(bz)bz.onclick=()=>{
+      try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+      tone(1046,.18,'triangle',.2);setTimeout(()=>tone(1568,.3,'triangle',.18),120);vibe([70,50,70]);
+      bz.textContent='🔔 Zeg het hardop!';
+      const h=$('#qhint');if(h)h.textContent='Gezegd? Kijk dan samen of het klopt.';
+    };
+    $('#nextq').onclick=render;
+    $('#quitq').onclick=openMenu;
+    $('#reveal').onclick=()=>{
+      $('#answerslot').innerHTML=`<div class="answerbox"><div class="al">Het antwoord</div><div class="av">${esc(answer)}</div></div>`;
+      tone(760,.14,'triangle');
+      FOOT.innerHTML='<div id="who"></div><div class="gap"></div><button class="btn small" id="nobody">Niemand goed — andere vraag</button><div class="gap"></div><button class="btn small" id="quitq2">Stoppen — ander spel</button>';
+      namePicker($('#who'), est?'Wie zat het dichtste bij? Die pakt een cadeau.':'Wie had het goed? Die pakt een cadeau.', awardTo);
+      $('#nobody').onclick=render;
+      $('#quitq2').onclick=openMenu;
+      scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+    };
   }
   render();
 }
