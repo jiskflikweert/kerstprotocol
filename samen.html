@@ -101,6 +101,40 @@ input:focus{outline:3px solid var(--gold);outline-offset:1px}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 @keyframes wave{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
 @keyframes cheer{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-16px) scale(1.05)}60%{transform:translateY(0) scale(1)}}
+body.tv #app{max-width:1280px;padding:0 44px calc(30px + env(safe-area-inset-bottom))}
+body.tv #garland{height:60px}body.tv #garland svg{height:60px}
+.tvwrap{text-align:center}
+.tvtop{display:flex;align-items:center;justify-content:center;gap:22px;margin:6px 0 18px}
+.tvpill{padding:10px 22px;border-radius:999px;background:#ffffff0d;border:2px solid var(--line);font-size:clamp(18px,2vw,26px);color:var(--dim)}
+.tvpill b{color:var(--gold2)}
+.tvtitle{font-family:Fraunces;font-weight:900;font-size:clamp(38px,5.4vw,78px);line-height:1.05;
+ background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tvsub{color:var(--dim);font-size:clamp(19px,2.1vw,30px);margin:12px 0 0}
+.tvcode{font-family:Fraunces;font-weight:900;font-size:clamp(70px,13vw,190px);letter-spacing:.16em;color:var(--gold2);line-height:1;margin:10px 0;text-shadow:0 0 50px #edc57155}
+.tvlink{font-size:clamp(18px,2.1vw,30px);color:var(--gold);word-break:break-all}
+.tvplayers{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin-top:26px}
+.tvp{width:clamp(96px,10vw,150px)}
+.tvp svg{width:100%;height:auto}
+.tvp b{display:block;font-size:clamp(17px,1.9vw,26px);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tvp .g{color:var(--gold2);font-size:clamp(15px,1.6vw,22px)}
+.tvcard{background:linear-gradient(170deg,#234936,#122a1e);border:3px solid var(--line2);border-radius:28px;padding:clamp(26px,4vw,54px) clamp(20px,4vw,48px);
+ box-shadow:var(--sh);margin:0 auto;max-width:1100px}
+.tvcard .ct{font-family:Fraunces;font-weight:900;font-size:clamp(34px,5vw,76px);line-height:1.12}
+.tvcard .cs{color:var(--dim);font-size:clamp(18px,2.1vw,30px);margin-top:18px}
+.tvanswer{margin:22px auto 0;max-width:1100px;padding:clamp(20px,3vw,40px);border-radius:26px;background:linear-gradient(170deg,#43350f,#1d2b1f);border:3px solid var(--gold)}
+.tvanswer .al{font-size:clamp(14px,1.5vw,20px);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.tvanswer .av2{font-family:Fraunces;font-weight:900;font-size:clamp(36px,5.4vw,80px);margin-top:10px;color:var(--gold2)}
+body.tv #timer{font-size:clamp(80px,14vw,210px);margin:18px 0}
+body.tv #wheelcv{width:min(54vh,560px);height:min(54vh,560px)}
+body.tv #pointer{font-size:46px;top:-16px}
+.tvturn{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,40px);margin:10px 0}
+.tvturn svg{width:clamp(120px,15vw,230px);height:auto;filter:drop-shadow(0 14px 18px #0009)}
+.tvpodium{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin:26px 0 0}
+.tvpod{width:clamp(130px,16vw,230px);text-align:center}
+.tvpod svg{width:100%;height:auto}
+.tvpod .nm{font-weight:800;font-size:clamp(18px,2.1vw,30px);margin:4px 0 8px}
+.tvpod .blk{border-radius:18px 18px 0 0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b1d05;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800}
+.tvpod .blk span{font-size:clamp(26px,3vw,46px)}.tvpod .blk b{font-size:clamp(16px,1.8vw,24px)}
 #bigname{font-family:Fraunces;font-weight:900;font-size:clamp(38px,12vw,74px);line-height:1.02;color:var(--gold2);word-break:break-word}
 #biglbl{color:var(--dim);font-size:19px}
 </style>
@@ -446,6 +480,7 @@ const newCode=()=>Array.from({length:4},()=>pick(ALPH.split(''))).join('');
 let me=LS.get('ks_me',null);
 if(!me){me={id:Math.random().toString(36).slice(2,10),name:'',av:randAv()};LS.set('ks_me',me)}
 let room=LS.get('ks_room','');
+let isTV=LS.get('ks_tv',false);
 let editTab='lijf';
 
 /* ================= gedeelde stand ================= */
@@ -540,6 +575,10 @@ const hideBig=()=>$('#big').classList.remove('on');
 let lastScreen='',spinRAF=0,tickIV=0;
 function render(){
   const st=$('#stage');
+  if(isTV){document.body.classList.add('tv');st.innerHTML=tvHTML();if(S.screen==='wheel')setupWheel();
+    if(S.deadline)startTick();else{clearInterval(tickIV);tickIV=0}
+    if(S.winner)showBig('Wint de ronde en pakt een cadeau 🎁',S.winner,'','cheer',true);else hideBig();
+    return}
   const cur=localView||S.screen;
   if(cur!=='lobby'||lastScreen!=='lobby')st.innerHTML=screenHTML();
   else{const o=$('#others');if(o)o.innerHTML=lobbyOthers();else st.innerHTML=screenHTML()}
@@ -551,6 +590,47 @@ function render(){
 }
 function hideBigIfNeeded(){if(!S.winner)hideBig()}
 
+function tvPlayers(){
+  if(!S.players.length)return '<p class="tvsub">Nog niemand ingelogd.</p>';
+  return '<div class="tvplayers">'+S.players.map(p=>`<div class="tvp"><svg viewBox="0 0 100 120">${avatarSVG(p.av,true)}</svg><b>${esc(p.name)}</b>${S.gifts[p.name]?`<span class="g">🎁${S.gifts[p.name]}</span>`:''}</div>`).join('')+'</div>';
+}
+function tvHTML(){
+  const top=`<div class="tvtop"><span class="tvpill">Kamer <b>${esc(room)}</b></span><span class="tvpill">🎁 <b>${Math.max(0,S.giftTotal-giftsUsed())}</b> van de ${S.giftTotal}</span>${S.screen!=='lobby'?`<span class="tvpill">Ronde <b>${S.roundNo}</b></span>`:''}</div>`;
+  const p=S.current?byName(S.current):null;
+  if(S.screen==='lobby')return `<div class="tvwrap">${top}<div class="tvtitle">Doe mee op je telefoon</div>
+    <p class="tvsub">Ga naar</p><div class="tvlink">jiskflikweert.github.io/kerstprotocol</div>
+    <p class="tvsub">en vul deze kamercode in:</p><div class="tvcode">${esc(room)}</div>${tvPlayers()}</div>`;
+  if(S.screen==='wheel')return `<div class="tvwrap">${top}<div class="tvtitle">Wie is er aan de beurt?</div>
+    <div id="wheelwrap"><span id="pointer">🔻</span><canvas id="wheelcv" width="760" height="760"></canvas></div>
+    <p class="tvsub">Nog aan de beurt: <b style="color:var(--gold2)">${remaining().map(esc).join(', ')}</b></p></div>`;
+  if(S.screen==='choose'||S.screen==='theme')return `<div class="tvwrap">${top}
+    <div class="tvturn">${avInline(p)}<div class="tvtitle">${esc(S.current)}</div></div>
+    <p class="tvsub">${S.screen==='theme'?'kiest een thema…':'kiest een spel op zijn eigen telefoon…'}</p>${tvPlayers()}</div>`;
+  if(S.screen==='play'){
+    const g=S.game,geheim=(g==='uitbeelden'||g==='neurie');
+    const tekst=geheim?(S.deadline?`🤫 ${esc(S.current)} ${g==='neurie'?'neuriet':'beeldt uit'}`:`🤫 ${esc(S.current)} leest het kaartje`):esc(S.card);
+    let extra='';
+    if(S.buzz&&!S.revealed)extra=`<div class="tvanswer" style="border-color:var(--red)"><div class="al" style="color:var(--red)">Belde als eerste</div><div class="av2">${esc(S.buzz)}</div></div>`;
+    if(S.revealed)extra=`<div class="tvanswer"><div class="al">Het antwoord</div><div class="av2">${esc(S.answer)}</div></div>`;
+    return `<div class="tvwrap">${top}<div class="tvcard"><div class="ct">${tekst}</div>${S.secret||S.game?`<div class="cs">${esc(S.secret||'')}</div>`:''}</div>
+      ${S.deadline?'<div id="timer">–</div>':''}${extra}</div>`;
+  }
+  if(S.screen==='result'){
+    if(S.lot)return `<div class="tvwrap">${top}<p class="tvsub">Meerdere goed — er wordt geloot…</p><div class="tvanswer"><div class="av2">${esc(S.lot.show||'…')}</div></div></div>`;
+    const sel=(S.sel||[]);
+    return `<div class="tvwrap">${top}<div class="tvtitle">Wie heeft gewonnen?</div>
+      <p class="tvsub">${esc(S.current)} tikt het aan op zijn telefoon${sel.length?' — nu: '+sel.map(esc).join(', '):''}</p>${tvPlayers()}</div>`;
+  }
+  if(S.screen==='einde'){
+    const rows=S.players.map(x=>({p:x,g:S.gifts[x.name]||0})).sort((a,b)=>b.g-a.g);
+    const t3=rows.slice(0,3),hs=[170,130,100],slots=[t3[1],t3[0],t3[2]].filter(Boolean);
+    return `<div class="tvwrap">${top}<div style="font-size:clamp(50px,7vw,90px)">🏆</div><div class="tvtitle">Alle cadeaus zijn op!</div>
+     <div class="tvpodium">${slots.map(r=>{const k=t3.indexOf(r);
+       return `<div class="tvpod"><svg viewBox="0 0 100 120">${avatarSVG(r.p.av,true)}</svg><div class="nm">${esc(r.p.name)}</div>
+       <div class="blk" style="height:${hs[k]}px"><span>${k===0?'🥇':k===1?'🥈':'🥉'}</span><b>🎁${r.g}</b></div></div>`}).join('')}</div></div>`;
+  }
+  return `<div class="tvwrap">${top}</div>`;
+}
 function screenHTML(){
   if(localView==='editor')return editorHTML();
   switch(S.screen){
@@ -831,7 +911,7 @@ document.addEventListener('click',e=>{
     case 'start': {
       if(S.players.length<2){alertish('Er moeten minstens twee spelers in de kamer zitten.');break}
       bump(()=>{S.screen='wheel';S.turnDone=[];S.roundNo=1});break}
-    case 'leave': room='';LS.set('ks_room','');location.reload();break;
+    case 'leave': room='';LS.set('ks_room','');isTV=false;LS.set('ks_tv',false);location.reload();break;
     case 'tolobby': bump(()=>{S.screen='lobby'});break;
     case 'spin': {
       const list=remaining();if(!list.length)break;
@@ -850,6 +930,10 @@ document.addEventListener('click',e=>{
     case 'again': bump(()=>{S.gifts={};S.turnDone=[];S.roundNo=1;S.screen='wheel';S.current=null});break;
     case 'more': bump(()=>{S.giftTotal+=5;S.screen='wheel';S.current=null});break;
     case 'join': doJoin();break;
+    case 'tvjoin': {
+      const v=($('#code').value||'').toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,4);
+      if(v.length!==4){alertish('Vul eerst de kamercode in.');break}
+      isTV=true;LS.set('ks_tv',true);connect(v);render();break}
     case 'makeroom': {$('#code').value=newCode();break}
   }
 });
@@ -867,7 +951,8 @@ function joinHTML(){
   <div class="card"><label style="display:block;color:var(--dim);font-size:15px;margin-bottom:8px">Kamercode</label>
   <input id="code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" style="text-align:center;font-family:Fraunces;font-weight:900;font-size:34px;letter-spacing:.2em">
   <div class="gap"></div><button class="btn gold" data-a="join">Meedoen</button>
-  <div class="gap"></div><button class="btn ghost small" data-a="makeroom">Nieuwe kamer maken</button></div>
+  <div class="gap"></div><button class="btn ghost small" data-a="makeroom">Nieuwe kamer maken</button>
+  <div class="gap"></div><button class="btn ghost small" data-a="tvjoin">📺 Dit scherm is de tv</button></div>
   <div class="gap"></div><a class="btn ghost small" href="index.html" style="text-decoration:none">← Andere manier van spelen</a>`;
 }
 function doJoin(){
@@ -897,7 +982,8 @@ function doJoin(){
 
 /* ================= start ================= */
 sound=LS.get('ks_sound',true);
-if(room){connect(room);render();setTimeout(()=>{if(!myPlayer()&&S.screen==='lobby')bump(()=>{S.players.push({id:me.id,name:me.name||'Speler',av:me.av})})},1500)}
+if(room&&isTV){connect(room);render()}
+else if(room){connect(room);render();setTimeout(()=>{if(!myPlayer()&&S.screen==='lobby')bump(()=>{S.players.push({id:me.id,name:me.name||'Speler',av:me.av})})},1500)}
 else{$('#stage').innerHTML=joinHTML()}
 </script>
 </body>
