@@ -25,6 +25,10 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .btn.red{background:linear-gradient(180deg,#e45a42,var(--red));color:#fff;border-color:#a33123}
 .btn.green{background:linear-gradient(180deg,#4cc08c,var(--green));color:#06241a;border-color:#2b7e59}
 .btn.small{min-height:56px;font-size:17px;padding:14px}
+.btn.wa{background:linear-gradient(180deg,#3ee07a,#25d366);color:#06281a;border-color:#1aa34a;text-decoration:none}
+.share{margin-top:26px;padding-top:20px;border-top:1px dashed #ffffff1f}
+.share .lbl{text-align:center;color:var(--dim);font-size:15px;margin:0 0 12px}
+.sharelink{display:block;text-align:center;color:var(--gold);font-size:14px;margin-top:12px;word-break:break-all;text-decoration:none}
 .gap{height:12px}
 </style>
 </head>
@@ -49,6 +53,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div class="gap"></div>
   <button class="btn gold" id="setupdone">Klaar — beginnen</button>
   <p id="setuperr" style="text-align:center;color:var(--red);min-height:24px;font-size:16px"></p>
+  <div class="share">
+    <p class="lbl">Wil je dat anderen het ook op hun eigen telefoon hebben?</p>
+    <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">💬&nbsp; Delen via WhatsApp</a>
+    <div class="gap"></div>
+    <button class="btn small" id="copylink">Link kopiëren</button>
+    <a class="sharelink" id="plainlink" href="#" target="_blank" rel="noopener">—</a>
+  </div>
 </section>
 
 <style>
@@ -64,6 +75,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <button class="btn gold" id="spin">Draaien!</button>
   <div class="gap"></div>
   <button class="btn small" id="editnames">Namen aanpassen</button>
+  <div class="gap"></div>
+  <a class="btn small wa" id="wa2" href="#" target="_blank" rel="noopener">💬&nbsp; Spel delen via WhatsApp</a>
   <div id="giftline"></div>
 </section>
 
@@ -416,6 +429,21 @@ function starGame(){
     else{buzz();vibe(120);toResult(sc+' punten','Zeventig was nodig. Jammer — volgende beurt.')}
   };
 }
+
+/* ===================== delen ===================== */
+const SITE='https://jiskflikweert.github.io/kerstprotocol/';
+const SHARETEXT='Kerstspel! \u{1F384} Wie mag er pakken? Open deze link op je telefoon en speel mee: ';
+(function(){
+  const href='https://wa.me/?text='+encodeURIComponent(SHARETEXT+SITE);
+  ['#wa','#wa2'].forEach(sel=>{const el=$(sel);if(el)el.href=href});
+  const pl=$('#plainlink');if(pl){pl.href=SITE;pl.textContent=SITE}
+  const cp=$('#copylink');
+  if(cp)cp.onclick=async()=>{
+    try{await navigator.clipboard.writeText(SITE);cp.textContent='Gekopieerd!';tone(900,.1,'triangle')}
+    catch(e){cp.textContent='Kopiëren lukt niet — gebruik de link hieronder';buzz()}
+    setTimeout(()=>{cp.textContent='Link kopiëren'},2500);
+  };
+})();
 
 /* ===================== sneeuw ===================== */
 (function(){
