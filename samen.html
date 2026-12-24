@@ -491,18 +491,21 @@ const EMPTY={v:0,by:'',players:[],gifts:{},turnDone:[],roundNo:1,current:null,gi
  screen:'lobby',game:null,theme:null,card:null,answer:null,secret:null,revealed:false,buzz:null,
  deadline:null,spin:null,lot:null,winner:null,sel:[]};
 let S=JSON.parse(JSON.stringify(EMPTY));
-let client=null,connected=false,lastSent='',localView=null;
+let client=null,connected=false,lastSent='',localView=null,netReady=false,repubT=0;
 
 function bump(fn){fn();S.v++;S.by=me.id;publish();render()}
+function publishSoon(){clearTimeout(repubT);repubT=setTimeout(()=>{lastSent='';publish()},400)}
 function publish(){
-  if(!client||!connected)return;
+  if(!client||!connected||!netReady)return;
+  if(!S.v)return;
   const msg=JSON.stringify(S);
   if(msg===lastSent)return;lastSent=msg;
   try{client.publish('kerstspel/'+room+'/state',msg,{retain:true,qos:0})}catch(e){}
 }
 function adopt(o){
   if(!o||typeof o.v!=='number')return;
-  if(o.v<S.v)return;
+  netReady=true;
+  if(o.v<S.v){publishSoon();return}
   if(o.v===S.v&&o.by<=S.by)return;
   const before=JSON.stringify({s:S.screen,w:S.winner,b:S.buzz});
   S=o;
@@ -521,7 +524,10 @@ function connect(code){
   }catch(e){netBadge('Geen verbinding');return}
   client.on('connect',()=>{
     connected=true;netBadge('');
-    client.subscribe('kerstspel/'+room+'/state',()=>{ setTimeout(()=>{ if(!S.players.length&&S.v===0) publish(); },900); });
+    client.subscribe('kerstspel/'+room+'/state',()=>{
+      // even luisteren of er al een kamer bestaat; pas daarna mogen we zelf zenden
+      setTimeout(()=>{ netReady=true; publish(); },2500);
+    });
   });
   client.on('reconnect',()=>netBadge('Opnieuw verbinden…'));
   client.on('close',()=>{connected=false;netBadge('Geen verbinding')});
