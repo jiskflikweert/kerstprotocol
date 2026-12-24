@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wie mag er pakken? — samen</title>
+<meta name="claude:search" content="Kerst-partyspel waarbij iedereen op zijn eigen telefoon meespeelt. Je maakt een poppetje, voert dezelfde kamercode in en alle telefoons blijven gelijk: hetzelfde rad, dezelfde vraag, dezelfde stand. Wie aan de beurt is kiest het spel; bij uitbeelden ziet alleen die speler het woord. Donker kerstthema met goud, lichtjes en confetti.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050f0c;--bg2:#0d2219;--panel:#133024;--panel2:#1a3e2f;--line:#2e6349;--line2:#3f7e5e;
+ --ink:#f7f4ec;--dim:#a6c1b2;--gold:#edc571;--gold2:#fae3b0;--red:#d9452f;--green:#3fa776;
+ --r:20px;--sh:0 16px 34px -18px #000d, 0 2px 0 #ffffff0d inset}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{overflow-x:hidden;color:var(--ink);font:600 18px/1.45 Inter,system-ui,sans-serif;min-height:100dvh;-webkit-text-size-adjust:100%;
+ background:radial-gradient(90% 55% at 50% -8%,#1d4a36 0%,transparent 60%),linear-gradient(180deg,#0d2219 0%,var(--bg) 60%);background-attachment:fixed}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:900;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none}
+#garland{position:relative;z-index:1;height:44px;overflow:hidden}
+#garland svg{display:block;width:100%;height:44px}
+.bulb{animation:tw 2.6s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:1}50%{opacity:.35}}
+#app{position:relative;z-index:2;max-width:640px;margin:0 auto;padding:0 18px calc(40px + env(safe-area-inset-bottom))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:68px;padding:15px;border-radius:var(--r);
+ background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);font-weight:700;font-size:19px;text-align:center;box-shadow:var(--sh);transition:transform .12s}
+.btn:active{transform:scale(.98)}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b1d05;border-color:#c09a4a}
+.btn.red{background:linear-gradient(180deg,#e9634b,var(--red));color:#fff;border-color:#a33123}
+.btn.small{min-height:54px;font-size:16px;padding:12px;border-radius:15px}
+.btn.ghost{background:#ffffff08;border-color:var(--line);box-shadow:none}
+.btn[disabled]{opacity:.45}
+.gap{height:12px}
+h2.t{text-align:center;font-size:clamp(25px,7.2vw,34px);background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+p.sub{text-align:center;color:var(--dim);margin:8px 0 18px;font-size:17px}
+input{width:100%;min-height:54px;padding:10px 14px;border-radius:14px;background:#07190f;border:2px solid var(--line);color:var(--ink);font:700 19px Inter,sans-serif}
+input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.qcard{background:linear-gradient(170deg,#234936,#122a1e);border:2px solid var(--line2);border-radius:22px;padding:26px 20px;text-align:center;min-height:168px;display:grid;place-items:center;box-shadow:var(--sh)}
+.qcard .ct{font-family:Fraunces;font-weight:900;font-size:clamp(25px,7vw,36px);line-height:1.15}
+.qcard .cs{color:var(--dim);font-size:16px;margin-top:12px;font-weight:500}
+#timer{font-family:Fraunces;font-weight:900;font-size:clamp(46px,15vw,82px);text-align:center;color:var(--gold2);line-height:1;margin:12px 0}
+#timer.low{color:var(--red)}
+.answerbox{margin-top:14px;padding:20px 18px;border-radius:18px;background:linear-gradient(170deg,#43350f,#1d2b1f);border:2px solid var(--gold);text-align:center;box-shadow:var(--sh)}
+.answerbox .al{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:800}
+.answerbox .av2{font-family:Fraunces;font-weight:900;font-size:clamp(28px,8vw,42px);margin-top:8px;color:var(--gold2)}
+.menu{display:grid;gap:11px}
+.mbtn{display:flex;align-items:center;gap:14px;width:100%;min-height:74px;padding:14px 16px;border-radius:18px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);text-align:left;box-shadow:var(--sh)}
+.mbtn .ic{flex:none;font-size:30px;width:42px;text-align:center}
+.mbtn .tt{display:block;font-weight:800;font-size:18px}
+.mbtn .ds{display:block;font-size:14.5px;color:var(--dim);font-weight:500;line-height:1.3}
+.picknames{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:9px}
+.pn{display:flex;align-items:center;gap:9px;min-height:62px;padding:8px 10px;border-radius:15px;background:#07190f;border:2px solid var(--line);font-weight:700;font-size:16px;text-align:left}
+.pn svg{flex:none;width:32px;height:38px}
+.pn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn.on{border-color:var(--gold);background:#2a2210;color:var(--gold2);box-shadow:0 0 0 2px #edc57155}
+.plabel{text-align:center;color:var(--dim);font-size:16px;margin-bottom:12px}
+.lotbox{display:grid;place-items:center;min-height:120px;border-radius:20px;background:linear-gradient(170deg,#43350f,#1d2b1f);border:2px solid var(--gold)}
+#lotname{font-family:Fraunces;font-weight:900;font-size:clamp(28px,9vw,48px);color:var(--gold2);text-align:center;padding:0 12px}
+.tally{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+.tally .ti{display:flex;align-items:center;gap:6px;padding:6px 11px 6px 6px;border-radius:999px;background:#ffffff0d;border:1px solid var(--line);font-size:14px}
+.tally .ti svg{width:26px;height:31px}
+.waiting{text-align:center;color:var(--dim);font-size:17px;padding:22px 10px}
+.waiting .big{font-family:Fraunces;font-weight:900;font-size:clamp(24px,7vw,32px);color:var(--gold2);display:block;margin-bottom:6px}
+.who{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px}
+.who svg{width:58px;height:70px}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:#ffffff0d;border:1px solid var(--line);font-size:14px;color:var(--dim)}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 12px}
+.iconbtn{width:44px;height:44px;flex:none;border-radius:12px;border:2px solid var(--line);background:#ffffff0d;font-size:19px}
+#wheelcv{display:block;margin:0 auto;width:min(84vw,380px);height:min(84vw,380px);filter:drop-shadow(0 18px 26px #0009)}
+#wheelwrap{position:relative;display:grid;place-items:center;margin:4px 0 12px}
+#pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:32px;filter:drop-shadow(0 3px 5px #000b)}
+.lobbyrow{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:#07190f;border:2px solid var(--line);margin-bottom:9px}
+.lobbyrow svg{width:46px;height:55px;flex:none}
+.lobbyrow b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;padding:10px 15px;border-radius:999px;background:#ffffff0d;border:2px solid var(--line);font-size:15px;font-weight:700;white-space:nowrap}
+.tab.on{background:var(--gold);color:#2b1d05;border-color:var(--gold)}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:9px}
+.opt{aspect-ratio:1/1;border-radius:15px;background:#07190f;border:2px solid var(--line);display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--dim);padding:5px;text-align:center;line-height:1.2}
+.opt.on{border-color:var(--gold);background:#2a2210;color:var(--gold2)}
+.opt .sw{width:34px;height:34px;border-radius:50%;border:2px solid #0006}
+.bigav{display:block;margin:0 auto;width:150px;height:180px;filter:drop-shadow(0 14px 18px #0008)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:9px;margin:20px 0 6px}
+.pod{flex:1;max-width:116px;text-align:center}
+.pod svg{width:100%;max-width:80px;height:auto}
+.podname{font-weight:800;font-size:15px;margin:2px 0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podblock{border-radius:14px 14px 0 0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b1d05;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800}
+.podblock span{font-size:21px}.podblock b{font-size:14px}
+#net{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:30;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:700;background:#3a1a14;border:1px solid #7a3326;color:#ffb9a8;display:none}
+#net.on{display:block}
+#big{display:none;position:fixed;inset:0;z-index:40;background:rgba(5,15,12,.97);flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:26px;text-align:center}
+#big.on{display:flex}
+#confetti{position:absolute;inset:0;pointer-events:none}
+#big svg.b{width:180px;height:216px;filter:drop-shadow(0 16px 20px #000a);animation:pop .45s cubic-bezier(.2,1.5,.4,1),wave 1.7s ease-in-out .45s infinite}
+#big svg.b.cheer{animation:pop .45s cubic-bezier(.2,1.5,.4,1),cheer 1.15s ease-in-out .45s infinite}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes wave{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
+@keyframes cheer{0%,100%{transform:translateY(0) scale(1)}30%{transform:translateY(-16px) scale(1.05)}60%{transform:translateY(0) scale(1)}}
+#bigname{font-family:Fraunces;font-weight:900;font-size:clamp(38px,12vw,74px);line-height:1.02;color:var(--gold2);word-break:break-word}
+#biglbl{color:var(--dim);font-size:19px}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="garland"><svg viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">
+<path d="M0,6 Q100,38 200,13 T400,8" fill="none" stroke="#1d4733" stroke-width="3"/><g id="bulbs"></g></svg></div>
+<div id="app"><div id="stage"></div></div>
+<div id="net">Verbinden…</div>
+<div id="big"><canvas id="confetti"></canvas><div id="bigav"></div><div id="biglbl"></div><div id="bigname"></div><div id="bigbtns"></div></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let AC=null,sound=true;
+function tone(f,d=.12,type='sine',vol=.14){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(AC.destination);const t=AC.currentTime;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}catch(e){}}
+const fanfare=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle'),i*120));
+const buzzSnd=()=>tone(160,.3,'sawtooth',.11);
+const vibe=m=>{try{navigator.vibrate&&navigator.vibrate(m)}catch(e){}};
+const LS={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const THEMES=[
+ {id:'kerst',ic:'🎄',t:'Kerst',q:[
+  {q:'In welk land ontstond de traditie van de versierde kerstboom?',o:['Duitsland'],a:0},
+  {q:'Onder welke plant hoor je volgens de traditie te kussen?',o:['Maretak'],a:0},
+  {q:'Hoe heet de kerstman doorgaans in Engeland?',o:['Father Christmas'],a:0},
+  {q:'Welke twee dieren staan traditioneel bij de kerststal?',o:['Os en ezel'],a:0},
+  {q:'Wanneer is Tweede Kerstdag?',o:['26 december'],a:0},
+  {q:'In welk land is het een moderne kersttraditie om bij KFC te eten?',o:['Japan'],a:0},
+  {q:'Welk land geeft Londen elk jaar de kerstboom voor Trafalgar Square?',o:['Noorwegen'],a:0},
+  {q:'Welke kleur hebben de bessen van hulst?',o:['Rood'],a:0},
+  {q:'Wat betekent het Franse woord “Noël”?',o:['Kerstmis'],a:0},
+  {q:'Welke plant wordt in de volksmond “kerstster” genoemd?',o:['De poinsettia'],a:0},
+  {q:'Welke plaats wordt in het kerstverhaal genoemd als geboorteplaats?',o:['Betlehem'],a:0},
+  {q:'Op welke datum valt Driekoningen?',o:['6 januari'],a:0},
+  {q:'Hoe heet het Nederlandse kerstbrood met amandelspijs erin?',o:['Kerststol'],a:0},
+  {q:'Hoe heet het rendier met de rode neus?',o:['Rudolf'],a:0},
+  {q:'Welke kleur hoort samen met rood het meest bij kerst?',o:['Groen'],a:0},
+  {q:'Welke drank hoort traditioneel bij een Engelse kerst?',o:['Eggnog'],a:0},
+  {q:'Hoeveel kaarsen staan er op een adventskrans?',o:['Vier'],a:0},
+  {q:'In welke maand vieren veel orthodoxe kerken Kerstmis?',o:['Januari'],a:0}]},
+
+ {id:'dieren',ic:'🦊',t:'Dieren',q:[
+  {q:'Wat is het grootste dier ter wereld?',o:['De blauwe vinvis'],a:0},
+  {q:'Hoeveel harten heeft een octopus?',o:['Drie'],a:0},
+  {q:'Wat is het snelste landdier?',o:['Het jachtluipaard'],a:0},
+  {q:'Welk zoogdier legt eieren?',o:['Het vogelbekdier'],a:0},
+  {q:'Hoeveel poten heeft een spin?',o:['Acht'],a:0},
+  {q:'Welk dier kan staand slapen?',o:['Het paard'],a:0},
+  {q:'Wat is het grootste landdier?',o:['De Afrikaanse olifant'],a:0},
+  {q:'Hoeveel poten heeft een insect?',o:['Zes'],a:0},
+  {q:'Welk dier wordt “het schip van de woestijn” genoemd?',o:['De kameel'],a:0},
+  {q:'Welke vogel kan achteruit vliegen?',o:['De kolibrie'],a:0},
+  {q:'Welk dier heeft de langste nek?',o:['De giraffe'],a:0},
+  {q:'Welk dier vervelt en laat zijn hele huid achter?',o:['De slang'],a:0},
+  {q:'Wat eet een reuzenpanda vooral?',o:['Bamboe'],a:0},
+  {q:'Wat is het grootste roofdier op het land?',o:['De ijsbeer'],a:0},
+  {q:'Hoe heet een jonge kat?',o:['Een kitten'],a:0},
+  {q:'Welk dier maakt honing?',o:['De bij'],a:0},
+  {q:'Welk zeedier heeft een harde schaal en loopt zijwaarts?',o:['De krab'],a:0},
+  {q:'Welk dier staat bekend om zijn stekels?',o:['De egel'],a:0}]},
+
+ {id:'nederland',ic:'🧀',t:'Nederland',q:[
+  {q:'Hoeveel provincies heeft Nederland?',o:['Twaalf'],a:0},
+  {q:'In welke stad staat het Mauritshuis?',o:['Den Haag'],a:0},
+  {q:'Welke kleur staat bovenaan in de Nederlandse vlag?',o:['Rood'],a:0},
+  {q:'Wat is het hoogste punt van het Europese deel van Nederland?',o:['De Vaalserberg'],a:0},
+  {q:'Uit welke stad komt de stroopwafel oorspronkelijk?',o:['Gouda'],a:0},
+  {q:'Welke rivier stroomt door Rotterdam?',o:['De Maas'],a:0},
+  {q:'Wat is de hoofdstad van Nederland?',o:['Amsterdam'],a:0},
+  {q:'Welke stad is de regeringszetel van Nederland?',o:['Den Haag'],a:0},
+  {q:'Welke provincie heeft Leeuwarden als hoofdstad?',o:['Friesland'],a:0},
+  {q:'Hoe heet het grootste meer van Nederland?',o:['Het IJsselmeer'],a:0},
+  {q:'Welke bloem hoort het meest bij Nederland?',o:['De tulp'],a:0},
+  {q:'Hoe heten de dammen en keringen die Zeeland tegen de zee beschermen?',o:['De Deltawerken'],a:0},
+  {q:'In welke stad staat de Euromast?',o:['Rotterdam'],a:0},
+  {q:'Hoe heet het Nederlandse volkslied?',o:['Het Wilhelmus'],a:0},
+  {q:'In welke stad is de bekendste kaasmarkt van Nederland?',o:['Alkmaar'],a:0},
+  {q:'Welk Waddeneiland ligt het westelijkst?',o:['Texel'],a:0},
+  {q:'Hoe heet de zee ten noorden van Nederland?',o:['De Noordzee'],a:0},
+  {q:'Welke provincie ligt het verst naar het zuiden?',o:['Limburg'],a:0}]},
+
+ {id:'eten',ic:'🍪',t:'Eten & drinken',q:[
+  {q:'Van welke boon wordt chocolade gemaakt?',o:['De cacaoboon'],a:0},
+  {q:'Welke specerij is per kilo het duurst?',o:['Saffraan'],a:0},
+  {q:'Wat is het hoofdingrediënt van guacamole?',o:['Avocado'],a:0},
+  {q:'Uit welk land komt pizza oorspronkelijk?',o:['Italië'],a:0},
+  {q:'Uit welk land komt sushi oorspronkelijk?',o:['Japan'],a:0},
+  {q:'Van welke peulvrucht wordt hummus gemaakt?',o:['De kikkererwt'],a:0},
+  {q:'Welke groente is de basis van zuurkool?',o:['Witte kool'],a:0},
+  {q:'Van welke vrucht wordt wijn gemaakt?',o:['Druiven'],a:0},
+  {q:'Uit welk land komt paella?',o:['Spanje'],a:0},
+  {q:'Welk kruid is het hoofdingrediënt van pesto?',o:['Basilicum'],a:0},
+  {q:'Welke noot zit er in marsepein?',o:['De amandel'],a:0},
+  {q:'Met welk land wordt de croissant het meest geassocieerd?',o:['Frankrijk'],a:0},
+  {q:'Welke specerij komt van de bast van een boom?',o:['Kaneel'],a:0},
+  {q:'Welke smaakmaker wordt gewonnen uit zeewater?',o:['Zout'],a:0},
+  {q:'Welke groente doet je huilen bij het snijden?',o:['De ui'],a:0},
+  {q:'Waarvan wordt kaas gemaakt?',o:['Melk'],a:0},
+  {q:'Welke vrucht heeft een harde groene schil en rood vruchtvlees?',o:['De watermeloen'],a:0},
+  {q:'Hoe heet het Japanse gerecht van rauwe vis zonder rijst?',o:['Sashimi'],a:0}]},
+
+ {id:'muziek',ic:'🎺',t:'Muziek',q:[
+  {q:'Hoeveel snaren heeft een standaard gitaar?',o:['Zes'],a:0},
+  {q:'Uit welk land komt de groep ABBA?',o:['Zweden'],a:0},
+  {q:'Hoeveel musici spelen er in een strijkkwartet?',o:['Vier'],a:0},
+  {q:'Welk instrument bespeelde Louis Armstrong vooral?',o:['De trompet'],a:0},
+  {q:'Wat betekent “forte” in de muziek?',o:['Luid'],a:0},
+  {q:'Welk instrument heeft zwarte en witte toetsen?',o:['De piano'],a:0},
+  {q:'Hoeveel snaren heeft een viool?',o:['Vier'],a:0},
+  {q:'Uit welk land komt de flamenco?',o:['Spanje'],a:0},
+  {q:'Welk strijkinstrument is het grootst?',o:['De contrabas'],a:0},
+  {q:'Wat betekent “piano” als muziekterm?',o:['Zacht'],a:0},
+  {q:'Uit welke stad kwamen The Beatles?',o:['Liverpool'],a:0},
+  {q:'Welke componist schreef “Für Elise”?',o:['Beethoven'],a:0},
+  {q:'Hoeveel lijnen heeft een notenbalk?',o:['Vijf'],a:0},
+  {q:'Welk instrument bespeel je met een strijkstok?',o:['De viool'],a:0},
+  {q:'Welk instrument bedient een drummer met zijn voet?',o:['De bassdrum'],a:0},
+  {q:'Welk blaasinstrument is gemaakt van koper en heeft een schuif?',o:['De trombone'],a:0},
+  {q:'Hoe heet een lied dat door één persoon alleen wordt gezongen?',o:['Een solo'],a:0},
+  {q:'Welk instrument heeft pedalen en wordt met beide handen getokkeld?',o:['De harp'],a:0}]},
+
+ {id:'film',ic:'🎬',t:'Film & TV',q:[
+  {q:'Hoe heet de tovenaarsschool in Harry Potter?',o:['Zweinstein'],a:0},
+  {q:'Welke kleur heeft Shrek?',o:['Groen'],a:0},
+  {q:'Wat voor dier is Simba in De Leeuwenkoning?',o:['Een leeuw'],a:0},
+  {q:'Hoe heet de speelgoedcowboy in Toy Story?',o:['Woody'],a:0},
+  {q:'In welke stad speelt de film “Amélie” zich af?',o:['Parijs'],a:0},
+  {q:'Uit welke filmreeks komt de zin “May the Force be with you”?',o:['Star Wars'],a:0},
+  {q:'Welke kleur heeft de vis Nemo?',o:['Oranje'],a:0},
+  {q:'Hoe heet de sneeuwpop in Frozen?',o:['Olaf'],a:0},
+  {q:'Welke speelgoedruimtevaarder zegt “To infinity and beyond”?',o:['Buzz Lightyear'],a:0},
+  {q:'Hoe heet de olifant met de grote oren uit de Disney-klassieker?',o:['Dumbo'],a:0},
+  {q:'Welke kleur heeft de raceauto Lightning McQueen?',o:['Rood'],a:0},
+  {q:'Hoe heet de beer uit Jungle Book?',o:['Baloe'],a:0},
+  {q:'In welke stad speelt de serie Friends zich af?',o:['New York'],a:0},
+  {q:'Wat voor dier is Scooby-Doo?',o:['Een hond'],a:0},
+  {q:'Wat voor dier is Dory?',o:['Een vis'],a:0},
+  {q:'Hoe heet de groene Jedi-meester met puntoren?',o:['Yoda'],a:0},
+  {q:'Welk dier is Bambi?',o:['Een hert'],a:0},
+  {q:'Hoe heet de hond van Mickey Mouse?',o:['Pluto'],a:0}]},
+
+ {id:'algemeen',ic:'🌍',t:'Algemeen',q:[
+  {q:'Wie schilderde de Nachtwacht?',o:['Rembrandt'],a:0},
+  {q:'Welke planeet staat het dichtst bij de zon?',o:['Mercurius'],a:0},
+  {q:'In welk jaar viel de Berlijnse Muur?',o:['1989'],a:0},
+  {q:'Wie zette als eerste mens voet op de maan?',o:['Neil Armstrong'],a:0},
+  {q:'Hoeveel seconden zitten er in een uur?',o:['3600'],a:0},
+  {q:'Hoeveel minuten telt een etmaal?',o:['1440'],a:0},
+  {q:'Hoeveel continenten zijn er volgens de gangbare indeling?',o:['Zeven'],a:0},
+  {q:'Wat is de grootste oceaan?',o:['De Grote Oceaan'],a:0},
+  {q:'Wat is de hoogste berg ter wereld?',o:['De Mount Everest'],a:0},
+  {q:'Welk land is qua oppervlakte het grootst?',o:['Rusland'],a:0},
+  {q:'Welke kleur krijg je als je blauw en geel mengt?',o:['Groen'],a:0},
+  {q:'Hoeveel graden heeft een rechte hoek?',o:['90'],a:0},
+  {q:'Welk element heeft het symbool O?',o:['Zuurstof'],a:0},
+  {q:'Hoeveel letters telt het Nederlandse alfabet?',o:['26'],a:0},
+  {q:'In welk werelddeel ligt Egypte grotendeels?',o:['Afrika'],a:0},
+  {q:'Welke zee ligt tussen Europa en Afrika?',o:['De Middellandse Zee'],a:0},
+  {q:'Hoe heet de ster waar de aarde omheen draait?',o:['De zon'],a:0},
+  {q:'Welk orgaan pompt het bloed rond?',o:['Het hart'],a:0}]},
+
+ {id:'schatten',ic:'🔢',t:'Wie zit het dichtste bij?',est:true,q:[
+  {q:'Hoeveel botten heeft een volwassen mens?',ans:'206'},
+  {q:'Hoeveel toetsen heeft een standaard piano?',ans:'88'},
+  {q:'Hoeveel seconden zitten er in een etmaal?',ans:'86.400'},
+  {q:'Hoe hoog is de Eiffeltoren ongeveer?',ans:'Ongeveer 330 meter'},
+  {q:'Hoeveel kaarten zitten er in een kaartspel zonder jokers?',ans:'52'},
+  {q:'Hoeveel kilometer is de aarde rond bij de evenaar?',ans:'Ongeveer 40.000 kilometer'},
+  {q:'Hoeveel minuten doet zonlicht erover om de aarde te bereiken?',ans:'Ongeveer 8 minuten'},
+  {q:'Hoeveel inwoners heeft Nederland ongeveer?',ans:'Ruim 18 miljoen'},
+  {q:'Hoeveel botten heeft een pasgeboren baby ongeveer?',ans:'Ongeveer 300'},
+  {q:'Hoeveel talen worden er wereldwijd ongeveer gesproken?',ans:'Ongeveer 7.000'},
+  {q:'Hoe diep is het diepste punt van de oceaan ongeveer?',ans:'Bijna 11 kilometer'},
+  {q:'Hoeveel planeten telt ons zonnestelsel?',ans:'8'},
+  {q:'Hoeveel graden zijn de hoeken van een driehoek samen?',ans:'180 graden'},
+  {q:'Hoe hard rent de snelste mens ter wereld ongeveer, in kilometer per uur?',ans:'Ongeveer 45 km/u'},
+  {q:'Hoeveel dagen heeft een schrikkeljaar?',ans:'366'},
+  {q:'Hoeveel landen liggen er in Afrika?',ans:'54'},
+  {q:'Hoeveel minuten duurt een voetbalwedstrijd zonder blessuretijd?',ans:'90'},
+  {q:'Hoeveel spelers heeft één voetbalelftal op het veld?',ans:'11'},
+  {q:'Hoeveel vakjes heeft een schaakbord?',ans:'64'},
+  {q:'Hoeveel ogen heeft een dobbelsteen in totaal?',ans:'21'},
+  {q:'Hoeveel weken zitten er in een jaar?',ans:'52'},
+  {q:'Hoeveel tanden en kiezen heeft een volwassen mens meestal?',ans:'32'},
+  {q:'Hoe hoog is de Mount Everest ongeveer?',ans:'Ongeveer 8.849 meter'},
+  {q:'Hoeveel kilometer is het hemelsbreed van Amsterdam naar Parijs?',ans:'Ongeveer 430 kilometer'},
+  {q:'Hoeveel liter bloed heeft een volwassen mens ongeveer?',ans:'Ongeveer 5 liter'},
+  {q:'Bij hoeveel graden Celsius kookt water op zeeniveau?',ans:'100 graden'},
+  {q:'Hoeveel chromosomen heeft een mens?',ans:'46'},
+  {q:'Hoeveel sterren staan er op de vlag van de Verenigde Staten?',ans:'50'},
+  {q:'Hoeveel ringen heeft het olympisch symbool?',ans:'5'},
+  {q:'Hoeveel jaar doet Saturnus over één rondje om de zon?',ans:'Ongeveer 29 jaar'},
+  {q:'Hoeveel hartslagen per minuut heeft een volwassene in rust ongeveer?',ans:'Ongeveer 70'},
+  {q:'Hoeveel kilometer lang is de Chinese Muur ongeveer, alle takken meegeteld?',ans:'Ongeveer 21.000 kilometer'}]}
+];
+
+const STELLINGEN=[
+ {s:'Een octopus heeft drie harten.',a:true},
+ {s:'Honing kan in principe nooit bederven.',a:true},
+ {s:'De Chinese Muur is met het blote oog vanaf de maan te zien.',a:false},
+ {s:'Goudvissen hebben een geheugen van drie seconden.',a:false},
+ {s:'Vleermuizen zijn blind.',a:false},
+ {s:'In Nederland zijn er meer fietsen dan inwoners.',a:true},
+ {s:'Een tomaat is botanisch gezien een vrucht.',a:true},
+ {s:'Pinguïns leven in het wild op de Noordpool.',a:false},
+ {s:'Chocolade is giftig voor honden.',a:true},
+ {s:'Haar en nagels groeien door nadat iemand is overleden.',a:false},
+ {s:'Op Venus duurt één dag langer dan één jaar.',a:true},
+ {s:'De Eiffeltoren is in de zomer iets hoger dan in de winter.',a:true},
+ {s:'Een struisvogel kan harder rennen dan een mens.',a:true},
+ {s:'Bananen groeien aan bomen.',a:false},
+ {s:'Bliksem slaat nooit twee keer op dezelfde plek in.',a:false},
+ {s:'Een kameleon verandert van kleur om te communiceren en zijn temperatuur te regelen.',a:true},
+ {s:'Een baby heeft meer botten dan een volwassene.',a:true},
+ {s:'Water kookt sneller hoog in de bergen dan op zeeniveau.',a:true},
+ {s:'De zon is een ster.',a:true},
+ {s:'Een jaar op Mars duurt langer dan een jaar op aarde.',a:true},
+ {s:'Spinnen zijn insecten.',a:false},
+ {s:'IJsberen en pinguïns komen elkaar in het wild tegen.',a:false},
+ {s:'Bliksem is heter dan het oppervlak van de zon.',a:true},
+ {s:'Een struisvogel steekt bij gevaar zijn kop in het zand.',a:false},
+ {s:'Olifanten kunnen springen.',a:false},
+ {s:'Een honingbij sterft nadat ze gestoken heeft.',a:true},
+ {s:'Vaticaanstad is het kleinste land ter wereld.',a:true},
+ {s:'Goud is zwaarder dan zilver.',a:true},
+ {s:'Een kameel slaat water op in zijn bult.',a:false},
+ {s:'Mensen gebruiken maar tien procent van hun hersenen.',a:false},
+ {s:'De maan maakt zelf geen licht.',a:true},
+ {s:'Een octopus heeft blauw bloed.',a:true},
+ {s:'Glas is eigenlijk een vloeistof die langzaam naar beneden zakt.',a:false},
+ {s:'Diamant bestaat uit koolstof.',a:true},
+ {s:'Een gemiddelde wolk weegt meer dan duizend kilo.',a:true},
+ {s:'In de ruimte kun je geluid horen.',a:false},
+ {s:'Een vlinder kan proeven met zijn poten.',a:true},
+ {s:'Je kunt niet niezen met je ogen open.',a:false},
+ {s:'De Stille Oceaan is de grootste oceaan.',a:true},
+ {s:'Een slak heeft tanden.',a:true},
+ {s:'Nederland heeft meer inwoners dan België.',a:true},
+ {s:'Het Nederlandse volkslied is het oudste volkslied ter wereld.',a:true},
+ {s:'Een dag op aarde duurt precies 24 uur.',a:false},
+ {s:'Sinterklaas en de Kerstman komen uit hetzelfde verhaal.',a:true},
+ {s:'Rendieren bestaan echt.',a:true},
+ {s:'Sneeuwvlokken zijn altijd zeskantig van vorm.',a:true}
+];
+
+const UITBEELDEN=['Een kerstboom optuigen','Cadeaus inpakken met te weinig papier','In slaap vallen op de bank','Een sneeuwpop maken','Schaatsen op natuurijs','De kerstman door de schoorsteen','Oliebollen bakken','Een foute kersttrui showen','Kaarsjes aansteken','Een rendier','Kerstkaarten schrijven','Boodschappen doen op kerstavond','De kalkoen aansnijden','Een cadeau openmaken dat je niet leuk vindt','Sleetje rijden van een heuvel','De hond uitlaten in de sneeuw','Een engel in de sneeuw maken','Veel te veel gegeten hebben','Een kerstkoor dirigeren','Een pakje schudden om te raden wat erin zit','Een kaars uitblazen','Je handen warmen aan een kop chocolademelk','Door de sneeuw ploegen met laarzen aan','Een kerstbal die van de boom valt','Een selfie maken met de hele familie','Vuurwerk afsteken','Een cadeaubon zoeken die je kwijt bent','Een dansje doen op kerstmuziek','Wachten tot de oven klaar is','Je kerstpak passen dat te klein is','Een spelletje spelen en verliezen','De tafel dekken voor tien mensen','Een sneeuwballengevecht','Iemand verrassen met een cadeau','De afwas doen na het kerstdiner','Een kaart voorlezen met een brilletje op','Een pakje openen dat niet voor jou is','Een boom de kamer in dragen','Zoeken naar het begin van de plakband','Lichtjes in de war halen','Slapen in een te vol huis','Je buik vasthouden na het toetje','Iets te heets proeven','Een cadeau verstoppen','Door een raam naar de sneeuw kijken','De kat die in de kerstboom klimt','Je telefoon kwijt zijn','Een groepsfoto met een timer','Iemand wakker maken op kerstochtend','Een pakje dat veel te zwaar is','Een kerstverhaal voorlezen aan kinderen','Je vinger branden aan een kaars','Een dansje van vreugde om een cadeau','Op je tenen sluipen door het huis','Een stuk kerststol eten dat te droog is'];
+
+const LIEDJES=['Jingle Bells','Stille Nacht','O Dennenboom','Vader Jacob','Lang zal ze leven','Sinterklaas Kapoentje','Op een grote paddenstoel','Altijd is Kortjakje ziek','Hoofd, schouders, knie en teen','In de maneschijn','Last Christmas','Jingle Bell Rock','Happy Birthday','Twinkel twinkel kleine ster','Er is er één jarig','Zie ginds komt de stoomboot','Berend Botje','Schipper mag ik overvaren','Twee emmertjes water halen','In Holland staat een huis','Klein klein kleutertje','Poesje mauw','Hoedje van papier','Daar wordt aan de deur geklopt','Een, twee, drie, vier, hoedje van papier','Wij komen tezamen','Nu zijt wellekome','De herdertjes lagen bij nachte','Midden in de winternacht','Er is een kindeke geboren','Komt allen tezamen','Ding dong merrily on high','We Wish You a Merry Christmas','Rudolph the Red-Nosed Reindeer','Let It Snow','Winter Wonderland','Deck the Halls','Silent Night','O Holy Night','Feliz Navidad','White Christmas','Driving Home for Christmas'];
+
+const WIEVANONS=['Wie zou als eerste verdwalen in een vreemde stad?','Wie eet de meeste oliebollen?','Wie is het vaakst te laat?','Wie haalt de spin uit de badkamer?','Wie kan het best zingen?','Wie zou de beste kerstman zijn?','Wie lacht het hardst om zijn eigen grap?','Wie kan het langst zonder telefoon?','Wie geeft de beste cadeaus?','Wie valt vandaag als eerste in slaap?','Wie praat het meest aan tafel?','Wie is het fanatiekst met spelletjes?','Wie heeft het slechtste richtingsgevoel?','Wie zou een week in de sneeuw overleven?','Wie ruimt altijd als eerste op?','Wie heeft de meeste foute kersttruien?','Wie zou een quiz op tv winnen?','Wie kan het slechtst tegen verliezen?','Wie zou het eerst huilen bij een film?','Wie neemt de grootste portie?','Wie belt het vaakst zomaar even?','Wie zou een bank kunnen beroven zonder gepakt te worden?','Wie weet altijd de weg terug?','Wie durft als eerste in koud water?','Wie zou het langst stil kunnen blijven?','Wie vergeet het vaakst iemands verjaardag?','Wie zou het best een geheim kunnen bewaren?','Wie maakt de mooiste foto’s?','Wie zou een marathon kunnen lopen?','Wie is het handigst met techniek?','Wie zou de leukste leraar zijn?','Wie kookt het lekkerst?','Wie zou het eerst opgeven bij kamperen?','Wie heeft de meeste verhalen?','Wie neuriet onbewust het vaakst?','Wie staat het liefst op de foto?','Wie zou president kunnen worden?','Wie zegt het vaakst sorry?','Wie wint elke discussie?','Wie zou een hele dag in bed kunnen blijven?','Wie is het eerst klaar met inpakken voor vakantie?','Wie kan het best iemand nadoen?','Wie zou het langst zonder koffie kunnen?','Wie heeft de rommeligste tas?','Wie onthoudt alle namen?'];
+
+const TONGBREKERS=['De kat krabt de krullen van de trap.','Liesje leerde Lotje lopen langs de lange Lindelaan.','Als vliegen achter vliegen vliegen, vliegen vliegen vliegensvlug.','Wie weet waar Willem Wever woont?','Zeven Zwitserse zwervers zwommen zeven zomers.','Knappe kappers knippen knap, maar knappe knechten knippen knapper.','De koetsier poetst de postkoets met postkoetspoets.','Moeder sneed zeven scheve sneden brood.','Frans fietst frisjes fluitend voorbij.','Scheve schaatsen schaatsen scheef.','Drie dikke dennen dansen door de duinen.','Krokante koekjes kraken knapperig.','De kerstman kneedt kerstkransjes in de keuken.','Twaalf twinkelende twijgjes tussen twee takken.','Slimme Sinterklaas sliep sneeuwend.','Brave brede beren bakken bruine broodjes.','Vier vrolijke vrouwen vouwen vijftien vlaggen.','Grote grijze geiten grazen graag groen gras.','Pieter pakt prachtige paarse pakjes.','Honderd hongerige herten huppelen heuvelafwaarts.','Rode rendieren rennen razendsnel rond.','Sneeuwschuivers schuiven schuin schuifelend sneeuw.','Mooie mamma’s maken meestal marsepeinen mannetjes.','Acht aardige apen aten achttien appels.','Lange latten liggen langs de lage loods.'];
+
+const GAMES=[
+ {id:'quiz',ic:'🧠',t:'Quiz',d:'Eén vraag. Wie het weet drukt op de bel en roept het. Jij kiest het thema.'},
+ {id:'stelling',ic:'✅',t:'Waar of niet waar?',d:'Eén stelling. Iedereen roept waar of niet waar, dan het antwoord.'},
+ {id:'uitbeelden',ic:'🎭',t:'Uitbeelden',d:'Beeld het uit zonder woorden. De rest raadt, in één minuut.'},
+ {id:'neurie',ic:'🎵',t:'Neurie het lied',d:'Neurie het liedje. Raden ze het, dan is het gelukt.'},
+ {id:'wievanons',ic:'👉',t:'Wie van ons?',d:'Iedereen wijst tegelijk. Grappig, en niemand hoeft iets te kunnen.'},
+ {id:'tongbreker',ic:'🤐',t:'Tongbreker',d:'Zeg het drie keer snel achter elkaar, zonder haperen.'}
+];
+
+
+
+
+const SKINS=['#f7d7bb','#efc69c','#dda773','#c0834f','#95603a','#6b4228'];
+const HAIRC=['#1f1510','#5b3620','#a9682e','#e0b14a','#efe7da','#9a9a9a','#b5485c','#4d6fb5'];
+const SWEAT=['#c0392b','#2e8b57','#2a7fb8','#8e4bb0','#d9a441','#1f8a7a','#c75b1e','#39405e'];
+const SCARF=['none','#c0392b','#2e8b57','#d9a441','#2a7fb8','#f2f2f2'];
+const HAIRS=['kaal','kort','krullen','lang','bob','staart','knot','afro'];
+const HAIRLBL={kaal:'Kaal',kort:'Kort',krullen:'Krullen',lang:'Lang',bob:'Bob',staart:'Staart',knot:'Knot',afro:'Afro'};
+const HATS=['geen','kerstmuts','wintermuts','gewei','halo','hoed','krans'];
+const HATLBL={geen:'Geen',kerstmuts:'Kerstmuts',wintermuts:'Wintermuts',gewei:'Gewei',halo:'Engel',hoed:'Hoge hoed',krans:'Krans'};
+const GLAS=['geen','zonnebril','rond','lees','ski'];
+const GLASLBL={geen:'Geen',zonnebril:'Zonnebril',rond:'Ronde bril',lees:'Leesbril',ski:'Skibril'};
+const FACE=['geen','snor','baard','kerstbaard'];
+const FACELBL={geen:'Glad',snor:'Snor',baard:'Baard',kerstbaard:'Kerstbaard'};
+const BUILD=['slank','gewoon','stevig'];
+const BUILDLBL={slank:'Slank',gewoon:'Gewoon',stevig:'Stevig'};
+const PAT=['effen','strepen','sterren','zigzag'];
+const PATLBL={effen:'Effen',strepen:'Strepen',sterren:'Sterren',zigzag:'Zigzag'};
+let UID=0;
+function avatarSVG(a,inner){
+  const id='c'+(UID++);
+  const skin=SKINS[a.skin%SKINS.length], hair=HAIRC[a.haircol%HAIRC.length], sw=SWEAT[a.sweater%SWEAT.length], sc=SCARF[a.scarf%SCARF.length];
+  const bw={slank:52,gewoon:64,stevig:78}[a.build]||64, bx=50-bw/2, bx2=50+bw/2;
+  const dark=c=>c;
+  let s='';
+  if(a.hair==='afro')s+=`<circle cx="50" cy="42" r="33" fill="${hair}"/>`;
+  s+=`<rect x="42" y="62" width="16" height="26" rx="7" fill="${skin}"/>`;
+  s+=`<path d="M${bx},120 L${bx},96 Q${bx},82 ${bx+16},82 L${bx2-16},82 Q${bx2},82 ${bx2},96 L${bx2},120 Z" fill="${sw}"/>`;
+  s+=`<clipPath id="${id}"><path d="M${bx},120 L${bx},96 Q${bx},82 ${bx+16},82 L${bx2-16},82 Q${bx2},82 ${bx2},96 L${bx2},120 Z"/></clipPath>`;
+  s+=`<g clip-path="url(#${id})" opacity=".55">`;
+  if(a.pattern==='strepen')for(let y=86;y<122;y+=9)s+=`<rect x="0" y="${y}" width="100" height="4" fill="#ffffff"/>`;
+  if(a.pattern==='sterren')for(let i=0;i<8;i++){const x=bx+9+(i%4)*(bw-18)/3,y=94+Math.floor(i/4)*15;s+=`<path d="M${x},${y-4} L${x+1.4},${y-1} L${x+4.6},${y-.6} L${x+2.2},${y+1.6} L${x+2.9},${y+4.8} L${x},${y+3.2} L${x-2.9},${y+4.8} L${x-2.2},${y+1.6} L${x-4.6},${y-.6} L${x-1.4},${y-1} Z" fill="#fff"/>`}
+  if(a.pattern==='zigzag')for(let y=92;y<122;y+=11){let d=`M0,${y}`;for(let x=0;x<=100;x+=10)d+=` L${x+5},${y-5} L${x+10},${y}`;s+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="3"/>`}
+  s+=`</g>`;
+  if(sc!=='none'){s+=`<rect x="52" y="80" width="11" height="26" rx="5.5" fill="${sc}" opacity=".92"/><rect x="34" y="72" width="32" height="14" rx="7" fill="${sc}"/>`}
+  s+=`<circle cx="24" cy="52" r="5.5" fill="${skin}"/><circle cx="76" cy="52" r="5.5" fill="${skin}"/>`;
+  s+=`<ellipse cx="50" cy="48" rx="25" ry="27" fill="${skin}"/>`;
+  s+=`<ellipse cx="33" cy="58" rx="5" ry="3" fill="#e0756c" opacity=".3"/><ellipse cx="67" cy="58" rx="5" ry="3" fill="#e0756c" opacity=".3"/>`;
+  s+=`<ellipse cx="41" cy="47" rx="5.4" ry="6.4" fill="#fff"/><ellipse cx="59" cy="47" rx="5.4" ry="6.4" fill="#fff"/>`;
+  s+=`<circle cx="41.5" cy="48.4" r="2.9" fill="#20160f"/><circle cx="59.5" cy="48.4" r="2.9" fill="#20160f"/>`;
+  s+=`<circle cx="42.6" cy="47" r="1" fill="#fff"/><circle cx="60.6" cy="47" r="1" fill="#fff"/>`;
+  s+=`<path d="M35,38 Q41,35 47,38" stroke="${hair}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  s+=`<path d="M53,38 Q59,35 65,38" stroke="${hair}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  s+=`<path d="M48.5,52 Q50,56 52.5,54.5" stroke="#00000055" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  s+=`<path d="M42,62 Q50,69 58,62" stroke="#7a3b32" stroke-width="2.8" fill="none" stroke-linecap="round"/>`;
+  if(a.face==='snor')s+=`<path d="M38,61 Q50,55 62,61 Q50,65 38,61 Z" fill="${hair}"/>`;
+  if(a.face==='baard')s+=`<path d="M25,50 Q25,78 50,78 Q75,78 75,50 Q71,70 50,70 Q29,70 25,50 Z" fill="${hair}"/><path d="M38,60 Q50,54 62,60 Q50,64 38,60 Z" fill="${hair}"/>`;
+  if(a.face==='kerstbaard')s+=`<path d="M23,48 Q22,86 50,86 Q78,86 77,48 Q72,72 50,72 Q28,72 23,48 Z" fill="#f4f1ea"/><path d="M36,60 Q50,53 64,60 Q50,66 36,60 Z" fill="#f4f1ea"/>`;
+  if(a.hair==='kort')s+=`<path d="M24,48 C24,21 76,21 76,48 C76,35 67,29 50,29 C33,29 24,35 24,48 Z" fill="${hair}"/>`;
+  if(a.hair==='krullen'){s+=`<path d="M24,46 C24,21 76,21 76,46 C76,34 67,29 50,29 C33,29 24,34 24,46 Z" fill="${hair}"/>`;[[28,34],[37,25],[50,22],[63,25],[72,34]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="9" fill="${hair}"/>`)}
+  if(a.hair==='lang')s+=`<path d="M22,46 C22,20 78,20 78,46 L78,92 Q73,96 70,92 L70,44 C70,34 62,30 50,30 C38,30 30,34 30,44 L30,92 Q27,96 22,92 Z" fill="${hair}"/>`;
+  if(a.hair==='bob')s+=`<path d="M23,46 C23,20 77,20 77,46 L77,70 Q72,74 69,70 L69,42 C62,36 38,36 31,42 L31,70 Q28,74 23,70 Z" fill="${hair}"/><path d="M24,42 C30,32 70,32 76,42 C70,34 30,34 24,42 Z" fill="${hair}"/>`;
+  if(a.hair==='staart'){s+=`<path d="M24,46 C24,21 76,21 76,46 C76,34 67,29 50,29 C33,29 24,34 24,46 Z" fill="${hair}"/><ellipse cx="82" cy="54" rx="9" ry="15" fill="${hair}"/><rect x="72" y="42" width="8" height="6" rx="3" fill="#00000044"/>`}
+  if(a.hair==='knot'){s+=`<path d="M24,46 C24,21 76,21 76,46 C76,34 67,29 50,29 C33,29 24,34 24,46 Z" fill="${hair}"/><circle cx="50" cy="16" r="11" fill="${hair}"/>`}
+  if(a.glasses==='zonnebril')s+=`<path d="M30,43 h17 a4,4 0 0 1 4,4 v5 a5,5 0 0 1 -5,5 h-11 a5,5 0 0 1 -5,-5 v-5 a4,4 0 0 1 0,-4 Z" fill="#17171c"/><path d="M53,43 h17 a4,4 0 0 1 0,4 v5 a5,5 0 0 1 -5,5 h-11 a5,5 0 0 1 -5,-5 v-5 a4,4 0 0 1 4,-4 Z" fill="#17171c"/><rect x="47" y="45" width="6" height="3" fill="#17171c"/>`;
+  if(a.glasses==='rond')s+=`<circle cx="41" cy="48" r="9.5" fill="#ffffff14" stroke="#2a2a2a" stroke-width="2.4"/><circle cx="59" cy="48" r="9.5" fill="#ffffff14" stroke="#2a2a2a" stroke-width="2.4"/><path d="M50.5,48 h-1" stroke="#2a2a2a" stroke-width="2.4"/><path d="M31,46 L24,44 M69,46 L76,44" stroke="#2a2a2a" stroke-width="2.4"/>`;
+  if(a.glasses==='lees')s+=`<rect x="31" y="47" width="18" height="10" rx="3" fill="#ffffff18" stroke="#3a3a3a" stroke-width="2.2"/><rect x="51" y="47" width="18" height="10" rx="3" fill="#ffffff18" stroke="#3a3a3a" stroke-width="2.2"/><path d="M49,51 h2" stroke="#3a3a3a" stroke-width="2.2"/>`;
+  if(a.glasses==='ski')s+=`<rect x="21" y="38" width="58" height="19" rx="9" fill="#2a6cb0" opacity=".9"/><rect x="21" y="38" width="58" height="19" rx="9" fill="none" stroke="#1b4572" stroke-width="2.4"/><path d="M21,44 Q12,46 14,54" stroke="#1b4572" stroke-width="3" fill="none"/>`;
+  if(a.hat==='kerstmuts')s+=`<path d="M22,32 Q24,2 62,8 L74,30 Z" fill="#cf3b2a"/><rect x="17" y="27" width="66" height="13" rx="6.5" fill="#f6f3ec"/><circle cx="66" cy="7" r="8" fill="#f6f3ec"/>`;
+  if(a.hat==='wintermuts')s+=`<path d="M21,34 Q21,8 50,8 Q79,8 79,34 Z" fill="#2a7fb8"/><rect x="17" y="29" width="66" height="13" rx="6.5" fill="#e9eef2"/><circle cx="50" cy="5" r="8" fill="#e9eef2"/>`;
+  if(a.hat==='gewei')s+=`<path d="M34,26 C30,14 26,12 22,6 M34,20 C28,18 26,16 20,16 M66,26 C70,14 74,12 78,6 M66,20 C72,18 74,16 80,16" stroke="#8a5a33" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  if(a.hat==='halo')s+=`<ellipse cx="50" cy="11" rx="19" ry="6" fill="none" stroke="#f3d479" stroke-width="4.5"/>`;
+  if(a.hat==='hoed')s+=`<rect x="31" y="0" width="38" height="28" rx="3" fill="#232330"/><rect x="31" y="20" width="38" height="7" fill="#c0392b"/><rect x="16" y="26" width="68" height="8" rx="4" fill="#232330"/>`;
+  if(a.hat==='krans'){s+=`<circle cx="50" cy="17" r="17" fill="none" stroke="#2f7a46" stroke-width="8"/>`;[[33,17],[50,0],[67,17],[41,5],[59,5]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="3" fill="#cf3b2a"/>`)}
+  return inner?s:`<svg viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">${s}</svg>`;
+}
+const randAv=()=>({skin:Math.floor(Math.random()*SKINS.length),build:pick(BUILD),hair:pick(HAIRS),haircol:Math.floor(Math.random()*HAIRC.length),
+ face:Math.random()<.25?pick(FACE):'geen',glasses:Math.random()<.45?pick(GLAS):'geen',hat:Math.random()<.75?pick(HATS.slice(1)):'geen',
+ sweater:Math.floor(Math.random()*SWEAT.length),pattern:pick(PAT),scarf:Math.floor(Math.random()*SCARF.length)});
+
+
+
+/* ================= identiteit ================= */
+const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>Array.from({length:4},()=>pick(ALPH.split(''))).join('');
+let me=LS.get('ks_me',null);
+if(!me){me={id:Math.random().toString(36).slice(2,10),name:'',av:randAv()};LS.set('ks_me',me)}
+let room=LS.get('ks_room','');
+let editTab='lijf';
+
+/* ================= gedeelde stand ================= */
+const EMPTY={v:0,by:'',players:[],gifts:{},turnDone:[],roundNo:1,current:null,giftTotal:8,
+ screen:'lobby',game:null,theme:null,card:null,answer:null,secret:null,revealed:false,buzz:null,
+ deadline:null,spin:null,lot:null,winner:null,sel:[]};
+let S=JSON.parse(JSON.stringify(EMPTY));
+let client=null,connected=false,lastSent='',localView=null;
+
+function bump(fn){fn();S.v++;S.by=me.id;publish();render()}
+function publish(){
+  if(!client||!connected)return;
+  const msg=JSON.stringify(S);
+  if(msg===lastSent)return;lastSent=msg;
+  try{client.publish('kerstspel/'+room+'/state',msg,{retain:true,qos:0})}catch(e){}
+}
+function adopt(o){
+  if(!o||typeof o.v!=='number')return;
+  if(o.v<S.v)return;
+  if(o.v===S.v&&o.by<=S.by)return;
+  const before=JSON.stringify({s:S.screen,w:S.winner,b:S.buzz});
+  S=o;
+  if(JSON.stringify({s:S.screen,w:S.winner,b:S.buzz})!==before)onChange();
+  render();
+}
+function onChange(){
+  if(S.buzz)tone(1046,.16,'triangle',.18);
+}
+function netBadge(txt){const n=$('#net');if(!txt){n.classList.remove('on')}else{n.textContent=txt;n.classList.add('on')}}
+function connect(code){
+  room=code;LS.set('ks_room',room);
+  netBadge('Verbinden…');
+  try{
+    client=mqtt.connect('wss://broker.emqx.io:8084/mqtt',{connectTimeout:9000,reconnectPeriod:3000,clean:true});
+  }catch(e){netBadge('Geen verbinding');return}
+  client.on('connect',()=>{
+    connected=true;netBadge('');
+    client.subscribe('kerstspel/'+room+'/state',()=>{ setTimeout(()=>{ if(!S.players.length&&S.v===0) publish(); },900); });
+  });
+  client.on('reconnect',()=>netBadge('Opnieuw verbinden…'));
+  client.on('close',()=>{connected=false;netBadge('Geen verbinding')});
+  client.on('error',()=>netBadge('Geen verbinding'));
+  client.on('message',(t,m)=>{try{adopt(JSON.parse(m.toString()))}catch(e){}});
+}
+
+/* ================= helpers ================= */
+const names=()=>S.players.map(p=>p.name);
+const byName=n=>S.players.find(p=>p.name===n)||S.players[0];
+const myPlayer=()=>S.players.find(p=>p.id===me.id);
+const isMyTurn=()=>S.current&&myPlayer()&&myPlayer().name===S.current;
+const avInline=(p,cls)=>p?`<svg viewBox="0 0 100 120" class="${cls||''}" aria-hidden="true">${avatarSVG(p.av,true)}</svg>`:'';
+const giftsUsed=()=>Object.values(S.gifts).reduce((a,b)=>a+b,0);
+function remaining(){
+  const all=names();
+  const r=all.filter(n=>!S.turnDone.includes(n));
+  return r.length?r:all;
+}
+function closeRound(){ if(names().length&&names().every(n=>S.turnDone.includes(n))){S.turnDone=[];S.roundNo++} }
+function tally(){
+  const rows=S.players.filter(p=>S.gifts[p.name]).sort((a,b)=>S.gifts[b.name]-S.gifts[a.name]);
+  if(!rows.length)return '';
+  return '<div class="tally">'+rows.map(p=>`<span class="ti">${avInline(p)}<b>${esc(p.name)}</b> 🎁${S.gifts[p.name]}</span>`).join('')+'</div>';
+}
+function podiumHTML(){
+  const rows=S.players.map(p=>({p,g:S.gifts[p.name]||0})).sort((a,b)=>b.g-a.g);
+  if(!rows.length)return '';
+  const top=rows.slice(0,3),hs=[120,92,72],slots=[top[1],top[0],top[2]].filter(Boolean);
+  return '<div class="podium">'+slots.map(r=>{const k=top.indexOf(r);
+    return `<div class="pod"><svg viewBox="0 0 100 120">${avatarSVG(r.p.av,true)}</svg><div class="podname">${esc(r.p.name)}</div>
+    <div class="podblock" style="height:${hs[k]}px"><span>${k===0?'🥇':k===1?'🥈':'🥉'}</span><b>🎁${r.g}</b></div></div>`}).join('')+'</div>';
+}
+function burst(){
+  const c=$('#confetti');if(!c)return;
+  const x=c.getContext('2d'),W=c.width=c.offsetWidth,H=c.height=c.offsetHeight;
+  const cols=['#edc571','#d9452f','#3fa776','#5aa9d6','#fae3b0','#e06ba0'];
+  const ps=Array.from({length:90},()=>({x:W/2+(Math.random()-.5)*W*.5,y:H*.42,vx:(Math.random()-.5)*9,vy:-6-Math.random()*9,r:4+Math.random()*5,c:pick(cols),a:Math.random()*6.3,s:(Math.random()-.5)*.3}));
+  let t=0;(function f(){t++;x.clearRect(0,0,W,H);
+    ps.forEach(p=>{p.vy+=.28;p.x+=p.vx;p.y+=p.vy;p.a+=p.s;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.6);x.restore()});
+    if(t<150)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})();
+}
+function showBig(lbl,name,btns,anim,party){
+  const p=byName(name);
+  $('#bigav').innerHTML=`<svg viewBox="0 0 100 120" class="b ${anim||''}">${avatarSVG(p.av,true)}</svg>`;
+  $('#biglbl').textContent=lbl;$('#bigname').textContent=name;
+  $('#bigbtns').innerHTML=btns||'';
+  $('#big').classList.add('on');
+  if(party)setTimeout(burst,60);
+}
+const hideBig=()=>$('#big').classList.remove('on');
+
+/* ================= render ================= */
+let lastScreen='',spinRAF=0,tickIV=0;
+function render(){
+  const st=$('#stage');
+  const cur=localView||S.screen;
+  if(cur!=='lobby'||lastScreen!=='lobby')st.innerHTML=screenHTML();
+  else{const o=$('#others');if(o)o.innerHTML=lobbyOthers();else st.innerHTML=screenHTML()}
+  lastScreen=cur;
+  if(cur==='wheel')setupWheel();
+  if(S.deadline)startTick();else{clearInterval(tickIV);tickIV=0}
+  if(S.winner){const w=S.winner;showBig('Wint de ronde en pakt een cadeau 🎁',w,'<button class="btn gold" data-a="clearwin" style="max-width:320px">Verder</button>','cheer',true)}
+  else hideBigIfNeeded();
+}
+function hideBigIfNeeded(){if(!S.winner)hideBig()}
+
+function screenHTML(){
+  if(localView==='editor')return editorHTML();
+  switch(S.screen){
+    case 'lobby': return lobbyHTML();
+    case 'editor': return editorHTML();
+    case 'wheel': return wheelHTML();
+    case 'choose': return chooseHTML();
+    case 'theme': return themeHTML();
+    case 'play': return playHTML();
+    case 'result': return resultHTML();
+    case 'einde': return eindeHTML();
+  }
+  return '';
+}
+function head(){
+  return `<div class="toprow"><span class="pill">Kamer <b style="color:var(--gold2)">${esc(room)}</b></span>
+   <span class="pill">🎁 ${Math.max(0,S.giftTotal-giftsUsed())} / ${S.giftTotal}</span>
+   <button class="iconbtn" data-a="sound">${sound?'🔊':'🔇'}</button></div>`;
+}
+
+/* ---- lobby ---- */
+function lobbyOthers(){
+  if(!S.players.length)return '<p class="sub">Nog niemand. Deel de code hierboven.</p>';
+  return S.players.map(p=>`<div class="lobbyrow">${avInline(p)}<b>${esc(p.name)}</b>${p.id===me.id?'<span class="pill">jij</span>':''}</div>`).join('');
+}
+function lobbyHTML(){
+  const mine=myPlayer();
+  return `${head()}
+  <h2 class="t">Samen spelen</h2>
+  <p class="sub">Iedereen opent dezelfde link en typt kamercode <b style="color:var(--gold2)">${esc(room)}</b>.</p>
+  <div class="card" style="margin-bottom:14px">
+    <div style="display:flex;gap:14px;align-items:center">
+      <div style="flex:none;width:72px">${avInline(mine||{av:me.av})}</div>
+      <div style="flex:1;min-width:0">
+        <input id="myname" placeholder="Jouw naam" value="${esc(me.name)}" autocomplete="off" enterkeyhint="done">
+        <div class="gap"></div>
+        <button class="btn ghost small" data-a="editme">✏️ Mijn poppetje</button>
+      </div>
+    </div>
+  </div>
+  <div id="others">${lobbyOthers()}</div>
+  <div class="gap"></div>
+  <div class="card"><label style="display:block;color:var(--dim);font-size:15px;margin-bottom:8px">Cadeaus onder de boom</label>
+    <input id="gt" type="number" min="1" max="99" value="${S.giftTotal}" inputmode="numeric" style="text-align:center"></div>
+  <div class="gap"></div>
+  <button class="btn gold" data-a="start">Beginnen</button>
+  <div class="gap"></div>
+  <button class="btn ghost small" data-a="leave">Andere kamer</button>`;
+}
+
+/* ---- editor ---- */
+const TABS=[['lijf','Lijf'],['haar','Haar'],['gezicht','Gezicht'],['hoofd','Hoofd'],['kleren','Kleren']];
+function editorHTML(){
+  const A=me.av,sw=c=>`<span class="sw" style="background:${c}"></span>`;
+  let h='';
+  if(editTab==='lijf')h='<div class="opts">'+BUILD.map(b=>`<button class="opt ${A.build===b?'on':''}" data-set="build" data-v="${b}"><span>${BUILDLBL[b]}</span></button>`).join('')+'</div><p class="sub" style="margin:16px 0 8px">Huidskleur</p><div class="opts">'+SKINS.map((c,k)=>`<button class="opt ${A.skin===k?'on':''}" data-set="skin" data-v="${k}">${sw(c)}</button>`).join('')+'</div>';
+  if(editTab==='haar')h='<div class="opts">'+HAIRS.map(x=>`<button class="opt ${A.hair===x?'on':''}" data-set="hair" data-v="${x}"><span>${HAIRLBL[x]}</span></button>`).join('')+'</div><p class="sub" style="margin:16px 0 8px">Haarkleur</p><div class="opts">'+HAIRC.map((c,k)=>`<button class="opt ${A.haircol===k?'on':''}" data-set="haircol" data-v="${k}">${sw(c)}</button>`).join('')+'</div>';
+  if(editTab==='gezicht')h='<div class="opts">'+FACE.map(x=>`<button class="opt ${A.face===x?'on':''}" data-set="face" data-v="${x}"><span>${FACELBL[x]}</span></button>`).join('')+'</div><p class="sub" style="margin:16px 0 8px">Bril</p><div class="opts">'+GLAS.map(x=>`<button class="opt ${A.glasses===x?'on':''}" data-set="glasses" data-v="${x}"><span>${GLASLBL[x]}</span></button>`).join('')+'</div>';
+  if(editTab==='hoofd')h='<div class="opts">'+HATS.map(x=>`<button class="opt ${A.hat===x?'on':''}" data-set="hat" data-v="${x}"><span>${HATLBL[x]}</span></button>`).join('')+'</div>';
+  if(editTab==='kleren')h='<div class="opts">'+SWEAT.map((c,k)=>`<button class="opt ${A.sweater===k?'on':''}" data-set="sweater" data-v="${k}">${sw(c)}</button>`).join('')+'</div><p class="sub" style="margin:16px 0 8px">Patroon</p><div class="opts">'+PAT.map(x=>`<button class="opt ${A.pattern===x?'on':''}" data-set="pattern" data-v="${x}"><span>${PATLBL[x]}</span></button>`).join('')+'</div><p class="sub" style="margin:16px 0 8px">Sjaal</p><div class="opts">'+SCARF.map((c,k)=>`<button class="opt ${A.scarf===k?'on':''}" data-set="scarf" data-v="${k}">${c==='none'?'<span>Geen</span>':sw(c)}</button>`).join('')+'</div>';
+  return `<svg class="bigav" viewBox="0 0 100 120">${avatarSVG(me.av,true)}</svg>
+  <div style="display:flex;gap:10px;margin:12px 0"><button class="btn ghost small" data-a="rand" style="flex:1">🎲 Verras me</button><button class="btn gold small" data-a="edone" style="flex:1">Klaar</button></div>
+  <div class="tabs">${TABS.map(([id,l])=>`<button class="tab ${editTab===id?'on':''}" data-tab="${id}">${l}</button>`).join('')}</div>${h}`;
+}
+
+/* ---- rad ---- */
+function wheelHTML(){
+  const left=remaining();
+  return `${head()}
+  <h2 class="t">Wie is er aan de beurt?</h2>
+  <p class="sub" style="margin:6px 0 10px">Ronde ${S.roundNo}</p>
+  <div id="wheelwrap"><span id="pointer">🔻</span><canvas id="wheelcv" width="760" height="760"></canvas></div>
+  <p class="sub" style="margin:0 0 14px;font-size:15px">Nog aan de beurt: <b style="color:var(--gold2)">${left.map(esc).join(', ')}</b></p>
+  <button class="btn gold" data-a="spin" ${S.spin&&S.spin.until>Date.now()?'disabled':''}>Draaien!</button>
+  <div class="gap"></div><button class="btn ghost small" data-a="tolobby">Spelers &amp; poppetjes</button>
+  ${tally()}`;
+}
+/* ---- spel kiezen ---- */
+function chooseHTML(){
+  const p=byName(S.current);
+  if(!isMyTurn())return `${head()}<div class="who">${avInline(p)}</div>
+    <div class="waiting"><span class="big">${esc(S.current)} is aan de beurt</span>kiest nu een spel op zijn eigen telefoon…</div>${tally()}`;
+  return `${head()}<div class="who">${avInline(p)}<h2 class="t" style="font-size:clamp(22px,6vw,28px)">Jij bent aan de beurt</h2></div>
+  <p class="sub">Kies wat we doen. Winnen doet wie de ronde wint — dat hoef jij niet te zijn.</p>
+  <div class="menu"><button class="mbtn" data-g="__random" style="border-color:var(--gold)"><span class="ic">🎲</span><span><span class="tt" style="color:var(--gold2)">Verras me</span><span class="ds">Laat de app kiezen.</span></span></button>
+  ${GAMES.map(g=>`<button class="mbtn" data-g="${g.id}"><span class="ic">${g.ic}</span><span><span class="tt">${esc(g.t)}</span><span class="ds">${esc(g.d)}</span></span></button>`).join('')}</div>`;
+}
+function themeHTML(){
+  if(!isMyTurn())return `${head()}<div class="waiting"><span class="big">${esc(S.current)} kiest een thema…</span></div>`;
+  return `${head()}<h2 class="t">Kies een thema</h2><p class="sub">voor iedereen</p>
+  <div class="menu">${THEMES.map(t=>`<button class="mbtn" data-t="${t.id}"><span class="ic">${t.ic}</span><span class="tt">${esc(t.t)}</span></button>`).join('')}</div>
+  <div class="gap"></div><button class="btn ghost small" data-a="back">← Ander spel</button>`;
+}
+/* ---- spelen ---- */
+function playHTML(){
+  const g=S.game,p=byName(S.current);
+  let body='',foot='';
+  const timer=S.deadline?`<div id="timer">${Math.max(0,Math.ceil((S.deadline-Date.now())/1000))}</div>`:'';
+  if(g==='uitbeelden'||g==='neurie'){
+    const mine=isMyTurn();
+    if(!S.deadline){
+      body=mine?`<div class="qcard"><div><div class="ct">${esc(S.card)}</div><div class="cs">${esc(S.secret)}</div></div></div>`
+               :`<div class="qcard"><div><div class="ct">🤫 Alleen ${esc(S.current)} ziet het kaartje</div><div class="cs">Zo begint het.</div></div></div>`;
+      foot=mine?`<button class="btn gold" data-a="startclock">Start de klok</button><div class="gap"></div><button class="btn ghost small" data-a="other">Ander kaartje</button>`:'';
+    }else{
+      body=`<div class="qcard"><div><div class="ct">🤫 ${esc(S.current)} ${g==='neurie'?'neuriet':'beeldt uit'}</div><div class="cs">${esc(S.secret)}</div></div></div>${timer}`;
+      foot=`<button class="btn gold" data-a="toresult">Geraden — naar de uitslag</button>`;
+    }
+  } else if(g==='tongbreker'){
+    body=`<div class="qcard"><div><div class="ct">${esc(S.card)}</div><div class="cs">Drie keer snel achter elkaar, zonder haperen.</div></div></div>${timer}`;
+    foot=(S.deadline?'':`<button class="btn gold" data-a="startclock">Start de klok</button><div class="gap"></div>`)+`<button class="btn ghost small" data-a="toresult">Klaar — naar de uitslag</button>`;
+  } else if(g==='wievanons'){
+    body=`<div class="qcard"><div><div class="ct">${esc(S.card)}</div><div class="cs">Tel af vanaf drie. Iedereen wijst tegelijk.</div></div></div>`;
+    foot=isMyTurn()?`<button class="btn gold" data-a="other">Volgende vraag</button><div class="gap"></div><button class="btn ghost small" data-a="toresult">Klaar — naar de uitslag</button>`:'';
+  } else { /* quiz & stelling */
+    const est=S.game==='quiz'&&S.theme==='schatten';
+    body=`<div class="qcard"><div><div class="ct">${esc(S.card)}</div><div class="cs">${S.game==='stelling'?'Iedereen roept tegelijk: waar of niet waar?':est?'Iedereen noemt hardop een getal.':'Weet je het? Druk op de bel en zeg het hardop.'}</div></div></div>`;
+    if(S.revealed)body+=`<div class="answerbox"><div class="al">Het antwoord</div><div class="av2">${esc(S.answer)}</div></div>`;
+    if(S.buzz&&!S.revealed)body+=`<div class="answerbox" style="border-color:var(--red)"><div class="al" style="color:var(--red)">Belde als eerste</div><div class="av2">${esc(S.buzz)}</div></div>`;
+    if(!S.revealed){
+      const canBuzz=S.game==='quiz'&&!est&&!S.buzz&&myPlayer();
+      foot=(canBuzz?`<button class="btn red" data-a="buzz" style="min-height:92px;font-size:25px">🔔 Ik weet het!</button><div class="gap"></div>`:'')
+        +(isMyTurn()?`<button class="btn gold" data-a="reveal">Toon het antwoord</button><div class="gap"></div><button class="btn ghost small" data-a="other">Andere vraag</button>`:'<p class="waiting">Wacht op '+esc(S.current)+'…</p>');
+    }else{
+      foot=isMyTurn()?`<button class="btn gold" data-a="toresult">Naar de uitslag</button><div class="gap"></div><button class="btn ghost small" data-a="other">Andere vraag</button>`:'<p class="waiting">Wacht op '+esc(S.current)+'…</p>';
+    }
+  }
+  return `${head()}<div class="who">${avInline(p)}<span style="color:var(--dim)">${esc(S.current)}</span></div>${body}<div class="gap"></div>${foot}`;
+}
+/* ---- uitslag ---- */
+function resultHTML(){
+  if(S.lot)return `${head()}<div class="plabel">Meerdere goed — de app loot…</div><div class="lotbox"><div id="lotname">${esc(S.lot.show||'…')}</div></div>`;
+  if(!isMyTurn())return `${head()}<div class="waiting"><span class="big">Wie heeft gewonnen?</span>${esc(S.current)} tikt het aan…</div>${tally()}`;
+  const sel=S.sel||[];
+  const lbl=sel.length===0?'Tik aan wie gewonnen heeft':sel.length===1?('🎁 '+sel[0]+' pakt een cadeau'):('🎲 Loot wie het cadeau pakt — '+sel.length+' goed');
+  return `${head()}<h2 class="t">Wie heeft gewonnen?</h2><p class="sub">Dat mag iedereen zijn.</p>
+  <div class="picknames">${S.players.map(p=>`<button class="pn ${sel.includes(p.name)?'on':''}" data-pick="${esc(p.name)}">${avInline(p)}<span>${esc(p.name)}</span></button>`).join('')}</div>
+  <div class="gap"></div><button class="btn ${sel.length?'gold':'ghost'}" data-a="confirm">${esc(lbl)}</button>
+  <div class="gap"></div><button class="btn ghost small" data-a="nowin">Niemand — volgende beurt</button>${tally()}`;
+}
+function eindeHTML(){
+  const rows=S.players.map(p=>({p,g:S.gifts[p.name]||0})).sort((a,b)=>b.g-a.g);
+  return `${head()}<div style="font-size:50px;text-align:center">🏆</div><h2 class="t">Alle cadeaus zijn op!</h2>
+  <p class="sub">${rows.length&&rows[0].g?esc(rows[0].p.name)+' pakte er de meeste.':'Bedankt voor het spelen.'}</p>
+  ${podiumHTML()}<div class="gap"></div>
+  <button class="btn gold" data-a="again">Nog een keer spelen</button><div class="gap"></div>
+  <button class="btn ghost small" data-a="more">+5 cadeaus erbij</button>`;
+}
+
+/* ================= rad tekenen ================= */
+const WCOL=['#c0392b','#2e8b57','#b8860b','#2a7fb8','#8e4bb0','#c75b1e','#1f8a7a','#a8324a','#4a6fa5','#7a9c3c','#b5485c','#2f8f8f'];
+const imgCache={};
+function avImg(p){
+  const k=p.name+'|'+JSON.stringify(p.av);
+  if(imgCache[k])return imgCache[k].ok?imgCache[k].img:null;
+  const img=new Image();imgCache[k]={img,ok:false};
+  img.onload=()=>{imgCache[k].ok=true;if(S.screen==='wheel')drawWheel()};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatarSVG(p.av));
+  return null;
+}
+let rot=0;
+function drawWheel(){
+  const cv=$('#wheelcv');if(!cv)return;
+  const x=cv.getContext('2d'),Sz=cv.width,R=Sz/2-10,cx=Sz/2,cy=Sz/2,list=remaining();
+  x.clearRect(0,0,Sz,Sz);if(!list.length)return;
+  const seg=Math.PI*2/list.length;
+  x.save();x.translate(cx,cy);x.rotate(rot);
+  list.forEach((n,i)=>{
+    x.beginPath();x.moveTo(0,0);x.arc(0,0,R,i*seg,(i+1)*seg);x.closePath();
+    x.fillStyle=WCOL[i%WCOL.length];x.fill();x.lineWidth=4;x.strokeStyle='#07130f';x.stroke();
+    x.save();x.rotate(i*seg+seg/2);x.fillStyle='#fff';x.textAlign='right';x.textBaseline='middle';
+    x.font='800 '+Math.max(22,Math.min(40,320/Math.max(6,n.length)))+'px Inter, sans-serif';
+    x.shadowColor='#0009';x.shadowBlur=7;x.fillText(n.slice(0,13),R-22,0);x.restore();
+  });
+  x.restore();
+  if(seg>0.45)list.forEach((n,i)=>{const img=avImg(byName(n));if(!img)return;
+    const a=rot+i*seg+seg/2,h=Math.min(140,R*.46),w=h*100/120;
+    x.drawImage(img,cx+Math.cos(a)*R*0.44-w/2,cy+Math.sin(a)*R*0.44-h/2,w,h)});
+  x.beginPath();x.arc(cx,cy,R,0,7);x.lineWidth=14;x.strokeStyle='#b8913f';x.stroke();
+  x.beginPath();x.arc(cx,cy,R,0,7);x.lineWidth=5;x.strokeStyle='#edc571';x.stroke();
+  const step=Math.floor(performance.now()/90)%4,spin=S.spin&&S.spin.until>Date.now();
+  for(let k=0;k<28;k++){const a=k/28*Math.PI*2,on=spin?(k%4===step):(k%2===0);
+    x.beginPath();x.arc(cx+Math.cos(a)*R,cy+Math.sin(a)*R,4.6,0,7);x.fillStyle=on?'#fff8e2':'#7d6124';x.fill()}
+  x.beginPath();x.arc(cx,cy,40,0,7);x.fillStyle='#07130f';x.fill();x.lineWidth=7;x.strokeStyle='#edc571';x.stroke();
+}
+const segIndex=(r,n)=>Math.floor((((-Math.PI/2-r)%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/(Math.PI*2/n));
+function setupWheel(){
+  cancelAnimationFrame(spinRAF);
+  const sp=S.spin;
+  if(sp&&sp.until>Date.now()){
+    const from=sp.from,to=sp.to,t0=sp.at,dur=sp.until-sp.at;
+    (function step(){
+      const p=Math.min(1,(Date.now()-t0)/dur);
+      rot=from+(to-from)*(1-Math.pow(1-p,3));drawWheel();
+      if(p<1)spinRAF=requestAnimationFrame(step);
+      else{rot=to;drawWheel();
+        const owner=(sp.by===me.id)||(!sp.by&&isHostish());
+        if(owner){const list=remaining();bump(()=>{S.current=list[segIndex(rot,list.length)]||list[0];S.screen='choose';S.spin=null})}
+      }
+    })();
+  }else{if(sp)rot=sp.to;drawWheel();spinRAF=requestAnimationFrame(function g(){if(S.screen==='wheel'){drawWheel();spinRAF=requestAnimationFrame(g)}})}
+}
+const isHostish=()=>S.players.length&&S.players[0].id===me.id;
+
+/* ================= klok ================= */
+function startTick(){
+  clearInterval(tickIV);
+  tickIV=setInterval(()=>{
+    const el=$('#timer');if(!el||!S.deadline){clearInterval(tickIV);return}
+    const left=Math.max(0,Math.ceil((S.deadline-Date.now())/1000));
+    el.textContent=left;el.classList.toggle('low',left<=10);
+    if(left<=5&&left>0)tone(1000,.05,'square',.09);
+    if(left<=0){clearInterval(tickIV);buzzSnd();vibe(300);if(isMyTurn())bump(()=>{S.deadline=null;S.screen='result';S.sel=[]})}
+  },500);
+}
+
+/* ================= acties ================= */
+const SECRET={uitbeelden:'Zonder woorden en zonder geluid. De rest raadt.',neurie:'Alleen neuriën — geen woorden zingen.'};
+function newCard(g,themeId){
+  if(g==='quiz'){const th=THEMES.find(t=>t.id===themeId);const q=pick(th.q);
+    return {card:q.q,answer:th.est?q.ans:q.o[q.a],secret:null}}
+  if(g==='stelling'){const it=pick(STELLINGEN);return {card:it.s,answer:it.a?'WAAR':'NIET WAAR',secret:null}}
+  if(g==='uitbeelden')return {card:pick(UITBEELDEN),answer:null,secret:SECRET.uitbeelden};
+  if(g==='neurie')return {card:pick(LIEDJES),answer:null,secret:SECRET.neurie};
+  if(g==='tongbreker')return {card:pick(TONGBREKERS),answer:null,secret:null};
+  if(g==='wievanons')return {card:pick(WIEVANONS),answer:null,secret:null};
+  return {card:'',answer:null,secret:null};
+}
+function startGame(g,themeId){
+  const c=newCard(g,themeId);
+  bump(()=>{S.game=g;S.theme=themeId||null;S.card=c.card;S.answer=c.answer;S.secret=c.secret;
+    S.revealed=false;S.buzz=null;S.deadline=null;S.sel=[];S.lot=null;S.screen='play'});
+}
+function toResult(){bump(()=>{S.deadline=null;S.screen='result';S.sel=[]})}
+function award(name){
+  bump(()=>{S.gifts[name]=(S.gifts[name]||0)+1;S.winner=name;S.lot=null;S.sel=[];
+    if(!S.turnDone.includes(S.current))S.turnDone.push(S.current);closeRound()});
+  fanfare();vibe([60,70,60]);
+}
+function afterWinner(){
+  bump(()=>{S.winner=null;
+    if(giftsUsed()>=S.giftTotal){S.screen='einde'}else{S.screen='wheel';S.current=null;S.game=null;S.card=null;S.revealed=false;S.buzz=null}});
+}
+function runLot(arr){
+  const w=pick(arr);let n=0,i=0,delay=55;
+  bump(()=>{S.lot={show:arr[0]}});
+  (function tick(){
+    n++;
+    if(n>=18){bump(()=>{S.lot={show:w}});setTimeout(()=>award(w),1100);return}
+    const v=arr[i++%arr.length];bump(()=>{S.lot={show:v}});tone(920,.03,'square',.07);
+    delay*=1.10;setTimeout(tick,delay);
+  })();
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-a],[data-g],[data-t],[data-tab],[data-set],[data-pick]');
+  if(!t)return;
+  const a=t.dataset.a;
+  if(t.dataset.tab){editTab=t.dataset.tab;render();tone(640,.05);return}
+  if(t.dataset.set){const k=t.dataset.set,v=t.dataset.v;me.av[k]=/^\d+$/.test(v)?+v:v;LS.set('ks_me',me);
+    const mp=myPlayer();if(mp){bump(()=>{mp.av=me.av})}else render();tone(700,.05);return}
+  if(t.dataset.g){
+    let g=t.dataset.g;
+    if(g==='__random'){g=pick(GAMES).id;if(g==='quiz')return startGame('quiz',pick(THEMES).id);return startGame(g)}
+    if(g==='quiz'){bump(()=>{S.screen='theme';S.game='quiz'});return}
+    return startGame(g);
+  }
+  if(t.dataset.t){return startGame('quiz',t.dataset.t)}
+  if(t.dataset.pick){const n=t.dataset.pick;const sel=(S.sel||[]).slice();
+    const i=sel.indexOf(n);i<0?sel.push(n):sel.splice(i,1);tone(i<0?760:420,.06);bump(()=>{S.sel=sel});return}
+  switch(a){
+    case 'sound': sound=!sound;LS.set('ks_sound',sound);render();if(sound)tone(880,.1,'triangle');break;
+    case 'editme': localView='editor';lastScreen='';render();break;
+    case 'edone': {localView=null;lastScreen='';const mp=myPlayer();if(mp)bump(()=>{mp.av=me.av;mp.name=me.name});else render();break}
+    case 'rand': me.av=randAv();LS.set('ks_me',me);{const mp=myPlayer();if(mp)mp.av=me.av}render();tone(900,.09,'triangle');break;
+    case 'start': {
+      if(S.players.length<2){alertish('Er moeten minstens twee spelers in de kamer zitten.');break}
+      bump(()=>{S.screen='wheel';S.turnDone=[];S.roundNo=1});break}
+    case 'leave': room='';LS.set('ks_room','');location.reload();break;
+    case 'tolobby': bump(()=>{S.screen='lobby'});break;
+    case 'spin': {
+      const list=remaining();if(!list.length)break;
+      if(list.length===1){bump(()=>{S.current=list[0];S.screen='choose'});break}
+      const from=rot,to=from+(5+Math.random()*2)*Math.PI*2+Math.random()*Math.PI*2;
+      bump(()=>{S.spin={from,to,at:Date.now(),until:Date.now()+4000,by:me.id}});break}
+    case 'buzz': {const mp=myPlayer();if(!mp||S.buzz)break;bump(()=>{S.buzz=mp.name});tone(1046,.18,'triangle',.2);setTimeout(()=>tone(1568,.3,'triangle',.18),120);vibe([70,50,70]);break}
+    case 'reveal': bump(()=>{S.revealed=true});tone(760,.14,'triangle');break;
+    case 'other': {const c=newCard(S.game,S.theme);bump(()=>{S.card=c.card;S.answer=c.answer;S.secret=c.secret;S.revealed=false;S.buzz=null});break}
+    case 'startclock': {const secs=S.game==='uitbeelden'?60:S.game==='neurie'?45:30;bump(()=>{S.deadline=Date.now()+secs*1000});break}
+    case 'toresult': toResult();break;
+    case 'confirm': {const sel=S.sel||[];if(!sel.length){buzzSnd();break}if(sel.length===1)award(sel[0]);else runLot(sel);break}
+    case 'nowin': bump(()=>{if(!S.turnDone.includes(S.current))S.turnDone.push(S.current);closeRound();
+        S.screen=(giftsUsed()>=S.giftTotal)?'einde':'wheel';S.current=null;S.lot=null;S.sel=[]});break;
+    case 'clearwin': hideBig();afterWinner();break;
+    case 'again': bump(()=>{S.gifts={};S.turnDone=[];S.roundNo=1;S.screen='wheel';S.current=null});break;
+    case 'more': bump(()=>{S.giftTotal+=5;S.screen='wheel';S.current=null});break;
+    case 'join': doJoin();break;
+    case 'makeroom': {$('#code').value=newCode();break}
+  }
+});
+document.addEventListener('input',e=>{
+  if(e.target.id==='myname'){me.name=e.target.value;LS.set('ks_me',me);
+    const mp=myPlayer();if(mp&&mp.name!==me.name){mp.name=me.name;S.v++;S.by=me.id;publish();const o=$('#others');if(o)o.innerHTML=lobbyOthers()}}
+  if(e.target.id==='gt'){const v=parseInt(e.target.value,10);if(v>0&&v<1000)bump(()=>{S.giftTotal=v})}
+});
+function alertish(msg){const n=$('#net');n.textContent=msg;n.classList.add('on');setTimeout(()=>{n.classList.remove('on')},2600)}
+
+/* ================= joinen ================= */
+function joinHTML(){
+  return `<h2 class="t" style="margin-top:14px">🎄 Wie mag er pakken?</h2>
+  <p class="sub">Iedereen speelt mee op zijn eigen telefoon. Eén iemand maakt een kamer, de rest vult dezelfde code in.</p>
+  <div class="card"><label style="display:block;color:var(--dim);font-size:15px;margin-bottom:8px">Kamercode</label>
+  <input id="code" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" style="text-align:center;font-family:Fraunces;font-weight:900;font-size:34px;letter-spacing:.2em">
+  <div class="gap"></div><button class="btn gold" data-a="join">Meedoen</button>
+  <div class="gap"></div><button class="btn ghost small" data-a="makeroom">Nieuwe kamer maken</button></div>`;
+}
+function doJoin(){
+  const v=($('#code').value||'').toUpperCase().replace(/[^A-Z2-9]/g,'').slice(0,4);
+  if(v.length!==4){alertish('Vul vier tekens in.');return}
+  connect(v);
+  const mp=null;
+  S.screen='lobby';
+  setTimeout(()=>{
+    if(!myPlayer()){bump(()=>{S.players.push({id:me.id,name:me.name||('Speler '+(S.players.length+1)),av:me.av})})}
+    render();
+  },1200);
+  render();
+}
+
+/* ================= sfeer ================= */
+(function(){const g=document.getElementById('bulbs');if(!g)return;
+ const cols=['#ff5d47','#ffd36e','#6fe39b','#6fc2ff','#d79bff'];let h='';
+ for(let i=0;i<=20;i++){const t=i/20,x=t*400,y=(t<0.5?6+Math.sin(t*Math.PI*2)*22:14+Math.sin((t-.5)*Math.PI*2)*16);
+  h+=`<circle class="bulb" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" fill="${cols[i%cols.length]}" style="animation-delay:${(i*0.17).toFixed(2)}s"/>`}
+ g.innerHTML=h})();
+(function(){const c=$('#snow'),x=c.getContext('2d');let w,h,f=[];
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ function rs(){w=c.width=innerWidth;h=c.height=innerHeight;f=Array.from({length:Math.min(70,Math.round(w/18))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.7,s:Math.random()*.5+.2,d:Math.random()*6.3}))}
+ function t(){x.clearRect(0,0,w,h);x.fillStyle='#fff';x.globalAlpha=.38;f.forEach(p=>{p.y+=p.s;p.d+=.01;p.x+=Math.sin(p.d)*.35;if(p.y>h){p.y=-6;p.x=Math.random()*w}x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});x.globalAlpha=1;requestAnimationFrame(t)}
+ rs();addEventListener('resize',rs);if(!reduce)t()})();
+
+/* ================= start ================= */
+sound=LS.get('ks_sound',true);
+if(room){connect(room);render();setTimeout(()=>{if(!myPlayer()&&S.screen==='lobby')bump(()=>{S.players.push({id:me.id,name:me.name||'Speler',av:me.av})})},1500)}
+else{$('#stage').innerHTML=joinHTML()}
+</script>
+</body>
+</html>
