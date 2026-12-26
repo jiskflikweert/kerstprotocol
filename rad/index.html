@@ -542,7 +542,7 @@ function nieuw(){
     spelers: PERS.map(function(p,i){ return {i:i, naam:p.naam, punten:0, cadeaus:0}; }),
     doel: 3, master: 0, ronde: 1, scherm: 'setup',
     vak: null, opdracht: null, gebruikt: {}, toekenning: {}, pakker: null, open: false,
-    regels: false, gok: {}, terug: null
+    regels: false, gok: {}, gokAan: false, terug: null
   };
 }
 function bewaar(){ try{ localStorage.setItem(SLEUTEL, JSON.stringify(S)); }catch(e){} }
@@ -737,7 +737,7 @@ function draaiNu(){
     el.innerHTML = radInhoud(doel, k);
     uit.innerHTML = '<span style="color:'+(v.licht || v.kleur)+';font-size:46px;display:block;line-height:1">'+esc(v.naam)+'</span>'
       + '<span class="klein" style="display:block;margin-top:4px">'+esc(v.kort || '')+'</span>';
-    S.vak = v.id; S.opdracht = trek(S.vak); S.open = false; S.regels = false; S.gok = {};
+    S.vak = v.id; S.opdracht = trek(S.vak); S.open = false; S.regels = false; S.gok = {}; S.gokAan = false;
     klokZet(v.tijd); bewaar();
     knop.disabled = false; knop.style.opacity = '1';
     knop.textContent = 'Lees de opdracht voor';
@@ -779,12 +779,17 @@ function opdracht(){
 
   var gokrijen = '';
   if (S.vak === 'dichtbij'){
-    gokrijen = '<span class="label">Tik in wat ze roepen</span><div class="gokken">'
-      + anderen().map(function(i){
-          var w = (S.gok && S.gok[i] != null) ? S.gok[i] : '';
-          return '<div class="gok"><label for="g'+i+'">'+esc(sp(i).naam)+'</label>'
-            + '<input id="g'+i+'" type="number" inputmode="numeric" data-gok="'+i+'" value="'+esc(w)+'" placeholder="\u2013"></div>';
-        }).join('') + '</div>';
+    gokrijen = '<button type="button" class="vouw" data-gokaan="1" aria-expanded="'+(S.gokAan?'true':'false')+'">'
+      + '<span>Gokken intikken, dan rekent de telefoon het uit</span>'
+      + '<span class="t">'+(S.gokAan?'\u2013':'+')+'</span></button>';
+    if (S.gokAan)
+      gokrijen += '<div class="gokken">'
+        + anderen().map(function(i){
+            var w = (S.gok && S.gok[i] != null) ? S.gok[i] : '';
+            return '<div class="gok"><label for="g'+i+'">'+esc(sp(i).naam)+'</label>'
+              + '<input id="g'+i+'" type="number" inputmode="numeric" data-gok="'+i+'" value="'+esc(w)+'" placeholder="\u2013"></div>';
+          }).join('') + '</div>'
+        + '<p class="klein">Laat je velden leeg, dan tellen die niet mee. Je mag daarna altijd zelf iemand anders aanwijzen.</p>';
   }
 
   toon(balk()
@@ -804,7 +809,7 @@ function opdracht(){
         : '')
     + '</div>'
     + '<div class="voet"><button type="button" class="knop" data-ga="punt">'
-    + (S.vak === 'dichtbij' ? 'Wie zat het dichtst?' : 'Ik beslis wie gelijk had') + '</button>'
+    + (S.vak === 'dichtbij' && S.gokAan ? 'Reken uit wie het dichtst zat' : 'Ik beslis wie gelijk had') + '</button>'
     + '<button type="button" class="knop stil" data-ander="1">'
     + (S.vak === 'dichtbij' || S.vak === 'weten' ? 'Andere vraag' : 'Andere opdracht') + '</button></div>');
 }
@@ -879,7 +884,7 @@ function pakken(){
 function gepakt(){ var n=0; for (var i=0;i<S.spelers.length;i++) n += S.spelers[i].cadeaus; return n; }
 
 function volgendeRonde(){
-  S.master = volgende(); S.ronde++; S.vak = null; S.opdracht = null; S.open = false; S.regels = false; S.gok = {};
+  S.master = volgende(); S.ronde++; S.vak = null; S.opdracht = null; S.open = false; S.regels = false; S.gok = {}; S.gokAan = false;
   ga('overdracht');
 }
 
@@ -969,6 +974,9 @@ document.addEventListener('click', function(e){
   if ((t = e.target.closest('[data-regels]'))){
     S.regels = !S.regels; bewaar(); opdracht(); return;
   }
+  if ((t = e.target.closest('[data-gokaan]'))){
+    S.gokAan = !S.gokAan; if (!S.gokAan) S.gok = {}; bewaar(); opdracht(); return;
+  }
   if ((t = e.target.closest('[data-erbij]'))){
     if (S.spelers.length < 6){
       var vrij = [];
@@ -992,7 +1000,7 @@ document.addEventListener('click', function(e){
     bewaar(); teken(); return;
   }
   if (e.target.closest('[data-start]')){
-    S.master = 0; S.ronde = 1; S.gebruikt = {}; S.gok = {}; S.regels = false;
+    S.master = 0; S.ronde = 1; S.gebruikt = {}; S.gok = {}; S.gokAan = false; S.regels = false;
     for (var q=0;q<S.spelers.length;q++){ S.spelers[q].punten = 0; S.spelers[q].cadeaus = 0; }
     ga('overdracht'); return;
   }
@@ -1059,7 +1067,7 @@ function getal(v){
   return m ? parseFloat(m[0]) : null;
 }
 function rekenDichtbij(){
-  if (!S.opdracht || !S.gok) return;
+  if (!S.gokAan || !S.opdracht || !S.gok) return;
   var juist = getal(S.opdracht.a);
   if (juist === null) return;
   var best = null, winnaars = [];
@@ -1078,6 +1086,7 @@ if (typeof S.doel !== 'number' || S.doel < 1) S.doel = 3;
 if (!S.toekenning || typeof S.toekenning !== 'object' || S.toekenning.length !== undefined) S.toekenning = {};
 if (!S.gok || typeof S.gok !== 'object') S.gok = {};
 if (typeof S.regels !== 'boolean') S.regels = false;
+if (typeof S.gokAan !== 'boolean') S.gokAan = false;
 if (S.scherm === 'master') S.scherm = 'overdracht';
 if (S.scherm === 'pakken' && S.pakker === null) S.scherm = 'overdracht';
 if (S.vak && !(function(){ for (var q=0;q<VAKKEN.length;q++) if (VAKKEN[q].id === S.vak) return 1; })()){ S.vak = null; S.opdracht = null; S.scherm = 'rad'; }
