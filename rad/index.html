@@ -241,12 +241,59 @@ var VAKKEN = [
    punt:'Wie de meeste vingers krijgt, krijgt 1 punt. Staken de stemmen, dan beslis jij. Wijst iedereen iemand anders aan, dan krijgt niemand iets.'},
   {id:'uitbeelden', tijd:60, naam:'Uitbeelden', kleur:'#16223a', tekst:'#f3f1ea',
    hoe:'Jij beeldt het woord zelf uit. Geen geluid, geen letters in de lucht, en niet wijzen naar iets in de kamer. Iedereen mag raden en door elkaar roepen.',
-   punt:'Wie het eerst goed raadt krijgt 1 punt. Raadt niemand het, dan krijgt niemand iets.'}
+   punt:'Wie het eerst goed raadt krijgt 1 punt. Raadt niemand het, dan krijgt niemand iets.'},
+  {id:'tongbreker', tijd:60, naam:'Tongbreker', kleur:'#233557', tekst:'#f3f1ea',
+   hoe:'Lees de tongbreker hardop voor en wijs iemand aan die hem moet zeggen. Lukt het niet, dan gaat hij door naar de volgende met de klok mee, net zolang tot het iemand lukt.',
+   punt:'Wie hem foutloos zegt krijgt 1 punt. Lukt het in \u00e9\u00e9n keer zonder haperen, dan zijn het er 2. Lukt het bij niemand, dan krijgt niemand iets.'}
+];
+
+var TONGBREKERS = [
+"De kat krabt de krullen van de trap.",
+"Liesje leerde Lotje lopen langs de lange Lindenlaan.",
+"Als een potvis in een pispot pist, zit de pispot vol met potvispis.",
+"De koetsier poetst de postkoets met postkoetspoets.",
+"Achtentachtig prachtige grachten.",
+"Moeder sneed zeven scheve sneden brood.",
+"Frisse vissers vissen frisse vissen.",
+"Zeven Scheveningse zeelui zeilden over zeven zeeen.",
+"Wim weet waar wij wonen, wij weten waar Wim woont.",
+"Tien tamme tortelduiven tikten tegen tien tinnen tonnen.",
+"Pietje Puk plukt pruimen. Plukt Pietje Puk pruimen?",
+"Als vliegen achter vliegen vliegen, vliegen vliegen vliegensvlug.",
+"Grote grijze geiten grazen graag in groene gaarden.",
+"Vier vlotte vlinders vlogen vlug voorbij.",
+"Zes Zaanse zagen zagen zes Zaanse huizen.",
+"Bakker Bakker bakt bruine broodjes bij de brug.",
+"De dikke dokter Dirk dompelde dertien dadels.",
+"Knappe kapper Knapen knipt knap, maar zijn knecht knipt nog knapper.",
+"Een rooie rok met rooie stippen, een rooie rok met rooie strikken.",
+"Spaanse spionnen sponnen spinnenwebben.",
+"Chinese kinderen kijken in de kieren van de kerk.",
+"Schipper Schuurman schuurt het schuine schip.",
+"De snelle sneltrein snelde snel langs Schiedam.",
+"Negen nijdige neushoorns nipten nerveus.",
+"Twaalf tweedehands trompetten tetterden tegelijk.",
+"Lastig is het lezen van lastig geschreven letters.",
+"Stientje sliep slecht in Stiens.",
+"Mieke maakte maandag maar matig mooie mandjes.",
+"Drie droge droppen in een droge doos.",
+"Willem Wever wilde wel weten wie wanneer wat wist.",
+"Smalle smurrie smeert smerig op smalle smoelen.",
+"Rare rode rakkers rennen rondjes rond de ruine.",
+"Brave Bram braadt bruine bonen bij Berend.",
+"Kleine kinderen kunnen klaar kraakhelder klappen.",
+"Honderd hongerige hamsters happen heel hard.",
+"Gerrit gaf Grietje graag gele geraniums.",
+"Vijf vieze vliegen vlogen vlug van Vlissingen.",
+"Praatzieke papegaaien praten prachtig prietpraat.",
+"Trees trok twintig touwen tegelijk tussen twee torens.",
+"Sjaak schoot scheef, Sjaan schopte scherp."
 ];
 
 var OPDRACHTEN = {
 dichtbij: VRAGEN_DICHTBIJ,
 weten: VRAGEN_WETEN,
+tongbreker: TONGBREKERS.map(function(t){ return {v:t}; }),
 wijzen:[
  {v:'Wie van ons slaapt als eerste in voor de tv?'},
  {v:'Wie van ons komt het vaakst te laat?'},
@@ -461,9 +508,8 @@ function radSvg(){
   for (var i=0;i<n;i++){
     var a0=i*stap, a1=a0+stap, p0=pt(a0,150), p1=pt(a1,150), mid=a0+stap/2;
     s += '<path d="M160 160L'+p0[0]+' '+p0[1]+'A150 150 0 0 1 '+p1[0]+' '+p1[1]+'Z" fill="'+VAKKEN[i].kleur+'" stroke="#060a12" stroke-width="2"/>';
-    var om = mid > 90 && mid < 270;
-    s += '<g transform="rotate('+((om?mid+180:mid).toFixed(2))+' 160 160)"><text x="160" y="'+(om?268:52)
-      + '" text-anchor="middle" fill="'+VAKKEN[i].tekst
+    s += '<g transform="rotate('+mid.toFixed(2)+' 160 160)"><text x="160" y="52"'
+      + ' text-anchor="middle" fill="'+VAKKEN[i].tekst
       + '" font-family="Barlow Condensed,sans-serif" font-size="17" font-weight="800" letter-spacing=".5">'+VAKKEN[i].naam.toUpperCase()+'</text></g>';
   }
   s += '<circle cx="160" cy="160" r="34" fill="#060a12" stroke="#f2c14e" stroke-width="2"/><circle cx="160" cy="160" r="9" fill="#f2c14e"/>';
@@ -517,6 +563,11 @@ function opdracht(){
     body = '<span class="label">Lees hardop voor</span><h2 class="opdr">'+esc(o.v)+'</h2>'
       + '<div class="kaart"><span class="label">Zo doe je het</span>'
       + '<p class="sterk">Tel af vanaf drie. Iedereen wijst tegelijk iemand aan \u2014 jezelf mag niet.</p></div>';
+  } else if (S.vak === 'tongbreker'){
+    body = '<span class="label">Lees hardop voor</span>'
+      + '<h2 class="opdr" style="font-size:clamp(25px,6.6vw,33px);line-height:1.12">\u201c' + esc(o.v) + '\u201d</h2>'
+      + '<div class="kaart"><span class="label">Wijs iemand aan</span>'
+      + '<p class="sterk">Jij kiest wie hem als eerste probeert. Gaat het mis, dan is zijn linkerbuur aan de beurt, en zo door tot het lukt.</p></div>';
   } else if (S.vak === 'uitbeelden'){
     body = '<div class="kaart"><span class="label">Jij beeldt dit uit</span>'
       + '<p class="sterk">Geen geluid, geen letters in de lucht, en niet wijzen naar iets in de kamer. Iedereen mag raden.</p></div>'
