@@ -228,7 +228,7 @@ input[type=text]{width:100%;font:inherit;font-weight:700;background:var(--vlak);
 
 /* ---------- personages ---------- */
 var PERS = [
- {naam:'Anne',      leeftijd:'jong',  huid:'#f6d5b8', haar:'#9c7547', stijl:'golf',      trui:['#3d2a5c','#1f1430'], kleur:'#a87fe0', nr:1, heks:true},
+ {naam:'Anne',      leeftijd:'jong',  huid:'#f6d5b8', haar:'#9c7547', stijl:'golf',      trui:['#3d2a5c','#1f1430'], kleur:'#a87fe0', nr:1, heks:true, bij:'de heks'},
  {naam:'Sven',      leeftijd:'jong',  huid:'#f4d3b4', haar:'#c9a150', stijl:'warkuif',   trui:['#2f7d46','#17522d'], kleur:'#3b9d5c', nr:2},
  {naam:'Trudy',     leeftijd:'ouder', huid:'#eec6a0', haar:'#e6c87f', stijl:'kortblond', trui:['#f4f2ea','#c3c0b6'], kleur:'#e8e6de', nr:3, bril:true, donkernr:true, bw:54},
  {naam:'Jean-Marc', leeftijd:'ouder', huid:'#eec6a0', haar:'#a3a3a3', stijl:'kort',      trui:['#2a4a7d','#172f52'], kleur:'#5a8fdd', nr:4, lach:true},
@@ -646,6 +646,7 @@ function vakVan(id){ for (var i=0;i<VAKKEN.length;i++) if (VAKKEN[i].id === id) 
 function sp(i){ return S.spelers[i]; }
 function pers(i){ return PERS[S.spelers[i].i % PERS.length]; }
 function masterS(){ return sp(S.master); }
+function naamBij(i){ var b = pers(i).bij; return sp(i).naam + (b ? ' ' + b : ''); }
 function anderen(){ var a=[]; for (var i=0;i<S.spelers.length;i++) if (i !== S.master) a.push(i); return a; }
 function volgende(){ return (S.master + 1) % S.spelers.length; }
 
@@ -1000,7 +1001,7 @@ function overdracht(){
     + '<span class="label">De stand \u00b7 '+S.doel+' '+(S.doel===1?'punt':'punten')+' is een cadeau</span>'
     + '<div class="lijst">' + standRijen() + '</div>'
     + '</div>'
-    + '<div class="voet"><button type="button" class="knop" data-ga="rad">Ik ben '+esc(m.naam)+' \u2014 draai het rad</button>'
+    + '<div class="voet"><button type="button" class="knop" data-ga="rad">Ik ben '+esc(naamBij(S.master))+' \u2014 draai het rad</button>'
     + '<button type="button" class="knop stil" data-stop="1">Stop het spel</button></div>');
 }
 
