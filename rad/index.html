@@ -221,7 +221,7 @@ input[type=text]{width:100%;font:inherit;font-weight:700;background:var(--vlak);
 </head>
 <body>
 <div id="app"></div>
-<script src="vragen.js"></script>
+<script src="vragen.js?v=3"></script>
 <script>
 (function(){
 "use strict";
@@ -535,14 +535,14 @@ uitbeelden:[
 };
 
 /* ---------- staat ---------- */
-var S, SLEUTEL = 'radvanelf.v1';
+var S, SLEUTEL = 'radvanelf.v1', VERSIE = 3;
 
 function nieuw(){
   return {
     spelers: PERS.map(function(p,i){ return {i:i, naam:p.naam, punten:0, cadeaus:0}; }),
     doel: 3, master: 0, ronde: 1, scherm: 'setup',
     vak: null, opdracht: null, gebruikt: {}, toekenning: {}, pakker: null, open: false,
-    regels: false, gok: {}, gokAan: false, terug: null
+    regels: false, gok: {}, gokAan: false, terug: null, versie: VERSIE
   };
 }
 function bewaar(){ try{ localStorage.setItem(SLEUTEL, JSON.stringify(S)); }catch(e){} }
@@ -550,6 +550,60 @@ function laad(){
   try{ var r = JSON.parse(localStorage.getItem(SLEUTEL)); if (r && r.spelers && r.spelers.length) return r; }catch(e){}
   return null;
 }
+
+/* Wat je gespeeld hebt blijft staan, ook als het spel ondertussen is bijgewerkt.
+   Draaide je nog op een oudere versie, dan wordt de lopende ronde opnieuw begonnen
+   zodat je de nieuwe manier van spelen krijgt. */
+function herstel(r){
+  var n = nieuw();
+  if (!r || !r.spelers || !r.spelers.length) return n;
+
+  n.spelers = r.spelers.slice(0, 6).map(function(x, k){
+    var idx = (typeof x.i === 'number' && x.i >= 0 && x.i < PERS.length) ? x.i : k % PERS.length;
+    return {
+      i: idx,
+      naam: (typeof x.naam === 'string' && x.naam) ? x.naam.slice(0, 16) : PERS[idx].naam,
+      punten: Math.max(0, Math.round(+x.punten) || 0),
+      cadeaus: Math.max(0, Math.round(+x.cadeaus) || 0)
+    };
+  });
+  n.doel = (typeof r.doel === 'number' && r.doel >= 1 && r.doel <= 10) ? Math.round(r.doel) : 3;
+  n.ronde = Math.max(1, Math.round(+r.ronde) || 1);
+  n.master = (typeof r.master === 'number' && r.master >= 0 && r.master < n.spelers.length) ? r.master : 0;
+
+  for (var q = 0; q < VAKKEN.length; q++){
+    var g = r.gebruikt && r.gebruikt[VAKKEN[q].id];
+    if (g && g.length) n.gebruikt[VAKKEN[q].id] = g.slice(0, OPDRACHTEN[VAKKEN[q].id].length);
+  }
+
+  if (r.versie === VERSIE){
+    // zelfde versie: je komt terug waar je was
+    n.scherm = r.scherm || 'overdracht';
+    n.vak = r.vak || null;
+    n.opdracht = r.opdracht || null;
+    n.open = !!r.open;
+    n.regels = !!r.regels;
+    n.gokAan = !!r.gokAan;
+    n.terug = r.terug || null;
+    n.pakker = (typeof r.pakker === 'number' && r.pakker >= 0 && r.pakker < n.spelers.length) ? r.pakker : null;
+    if (r.gok && typeof r.gok === 'object' && r.gok.length === undefined) n.gok = r.gok;
+    if (r.toekenning && typeof r.toekenning === 'object' && r.toekenning.length === undefined) n.toekenning = r.toekenning;
+  } else {
+    // bijgewerkt spel: punten en cadeaus blijven, de ronde begint op de nieuwe manier
+    n.scherm = (r.scherm === 'setup') ? 'setup' : (r.scherm === 'einde') ? 'einde' : 'overdracht';
+  }
+
+  // laatste controle, wat er ook opgeslagen stond
+  if (n.vak && !vakBestaat(n.vak)){ n.vak = null; n.opdracht = null; }
+  if ((n.scherm === 'opdracht' || n.scherm === 'punt') && (!n.vak || !n.opdracht)) n.scherm = 'rad';
+  if (n.scherm === 'pakken' && n.pakker === null) n.scherm = 'overdracht';
+  if (n.scherm === 'master') n.scherm = 'overdracht';
+  if (SCHERMEN.indexOf(n.scherm) < 0) n.scherm = 'overdracht';
+  n.versie = VERSIE;
+  return n;
+}
+var SCHERMEN = ['setup','overdracht','rad','opdracht','punt','pakken','stand','einde'];
+function vakBestaat(id){ for (var q = 0; q < VAKKEN.length; q++) if (VAKKEN[q].id === id) return true; return false; }
 
 function trek(vakId){
   var pool = OPDRACHTEN[vakId];
@@ -593,32 +647,41 @@ function balk(){
 }
 
 /* ---------- tempo bij de tongbreker ---------- */
-var tempo = {id:0, i:-1};
-function tempoStop(){ if (tempo.id){ clearInterval(tempo.id); tempo.id = 0; } tempo.i = -1; tempoTeken(); }
+var tempo = {id:0, wacht:0, i:-1, ronde:0}, TEMPO_MS = 240, TEMPO_KEER = 3;
+function tempoStop(){
+  if (tempo.id){ clearInterval(tempo.id); tempo.id = 0; }
+  if (tempo.wacht){ clearTimeout(tempo.wacht); tempo.wacht = 0; }
+  tempo.i = -1; tempo.ronde = 0; tempoTeken();
+}
 function tempoTeken(){
   var w = document.querySelectorAll('.tb .w');
   for (var i = 0; i < w.length; i++)
     w[i].className = 'w' + (i === tempo.i ? ' aan' : (i < tempo.i && tempo.i >= 0 ? ' was' : ''));
+  var t = document.getElementById('tbtel');
+  if (t) t.textContent = tempo.ronde
+    ? 'Keer ' + tempo.ronde + ' van ' + TEMPO_KEER
+    : 'Hij loopt ' + TEMPO_KEER + ' keer achter elkaar mee op het hoogste tempo.';
 }
-function tempoStart(ms){
+function tempoRonde(n){
   var w = document.querySelectorAll('.tb .w'); if (!w.length) return;
-  if (tempo.id){ clearInterval(tempo.id); tempo.id = 0; }
-  tempo.i = -1;
+  tempo.ronde = n; tempo.i = 0; tempoTeken();
   tempo.id = setInterval(function(){
     tempo.i++;
     if (tempo.i >= w.length){
       clearInterval(tempo.id); tempo.id = 0;
-      setTimeout(function(){ if (!tempo.id){ tempo.i = -1; tempoTeken(); } }, 900);
+      tempo.i = -1;
+      if (n < TEMPO_KEER) tempo.wacht = setTimeout(function(){ tempo.wacht = 0; tempoRonde(n + 1); }, 620);
+      else tempo.wacht = setTimeout(function(){ tempo.wacht = 0; tempo.ronde = 0; tempoTeken(); }, 800);
     }
     tempoTeken();
-  }, ms);
-  tempo.i = 0; tempoTeken();
+  }, TEMPO_MS);
 }
+function tempoStart(){ tempoStop(); tempoRonde(1); }
 
 /* ---------- de klok ---------- */
-var klok = {t:0, duur:60, loopt:false, id:0};
+var klok = {t:0, duur:60, loopt:false, id:0, vak:null};
 function klokStop(){ if (klok.id){ clearInterval(klok.id); klok.id = 0; } klok.loopt = false; }
-function klokZet(sec){ klokStop(); klok.duur = sec; klok.t = sec; }
+function klokZet(sec, vak){ klokStop(); klok.duur = sec; klok.t = sec; if (vak !== undefined) klok.vak = vak; }
 function piep(){
   try{
     var A = window.AudioContext || window.webkitAudioContext; if (!A) return;
@@ -738,7 +801,7 @@ function draaiNu(){
     uit.innerHTML = '<span style="color:'+(v.licht || v.kleur)+';font-size:46px;display:block;line-height:1">'+esc(v.naam)+'</span>'
       + '<span class="klein" style="display:block;margin-top:4px">'+esc(v.kort || '')+'</span>';
     S.vak = v.id; S.opdracht = trek(S.vak); S.open = false; S.regels = false; S.gok = {}; S.gokAan = false;
-    klokZet(v.tijd); bewaar();
+    klokZet(v.tijd, v.id); bewaar();
     knop.disabled = false; knop.style.opacity = '1';
     knop.textContent = 'Lees de opdracht voor';
     knop.id = ''; knop.setAttribute('data-ga', 'opdracht');
@@ -749,7 +812,7 @@ function draaiNu(){
 function opdracht(){
   var v = vakVan(S.vak);
   var o = S.opdracht, body = '';
-  if (!klok.duur || klok.duur !== v.tijd) klokZet(v.tijd);
+  if (klok.vak !== S.vak) klokZet(v.tijd, S.vak);
 
   if (S.vak === 'dichtbij' || S.vak === 'weten'){
     body = '<span class="label">Lees hardop voor</span><h2 class="opdr">'+esc(o.v)+'</h2>'
@@ -764,9 +827,8 @@ function opdracht(){
   } else if (S.vak === 'tongbreker'){
     body = '<span class="label">Lees hardop voor</span>'
       + '<div class="tb">' + o.v.split(' ').map(function(w){ return '<span class="w">' + esc(w) + '</span>'; }).join('') + '</div>'
-      + '<div class="knopjes" style="display:flex;gap:8px">'
-      + '<button type="button" class="knop stil" data-tempo="420">Tempo</button>'
-      + '<button type="button" class="knop stil" data-tempo="260">Sneller</button></div>'
+      + '<button type="button" class="knop stil" data-tempo="1">Speel hem af</button>'
+      + '<p class="klein" id="tbtel">Hij loopt ' + TEMPO_KEER + ' keer achter elkaar mee op het hoogste tempo.</p>'
       + '<div class="kaart"><span class="label">Wijs iemand aan</span>'
       + '<p class="sterk">Die krijgt \u00e9\u00e9n kans. Jij bepaalt of het goed was. Zo niet, dan is zijn linkerbuur aan de beurt.</p></div>';
   } else if (S.vak === 'uitbeelden'){
@@ -919,11 +981,17 @@ function overdracht(){
 function stand(){
   var na = S.ronde - 1;
   toon('<div class="kop"><span class="oog">'+(na < 1 ? 'Het spel is net begonnen' : 'Na ronde ' + na)+'</span><h1>De stand</h1></div>'
-    + '<div class="body"><div class="lijst">' + standRijen() + '</div>'
+    + '<div class="body">'
+    + '<div class="kaart"><span class="label">Punten nodig voor een cadeau</span>'
+    + '<div class="tel"><button type="button" data-doel="-1" aria-label="Minder punten nodig">\u2212</button>'
+    + '<span class="n">'+S.doel+'</span>'
+    + '<button type="button" data-doel="1" aria-label="Meer punten nodig">+</button>'
+    + '<span class="klein" style="flex:1">Je mag dit midden in het spel wijzigen. Behaalde punten blijven staan.</span></div></div>'
+    + '<div class="lijst">' + standRijen() + '</div>'
     + (gepakt() ? '<div><span class="label">Al gepakt vanavond \u00b7 '+gepakt()+'</span><div class="cadeaus" style="margin-top:8px">'
       + new Array(gepakt()+1).join('<i></i>') + '</div></div>' : '')
     + '</div>'
-    + '<div class="voet"><button type="button" class="knop" data-ga="'+(S.terug && S.terug !== 'stand' ? S.terug : 'overdracht')+'">Terug naar het spel</button>'
+    + '<div class="voet"><button type="button" class="knop" data-terug="'+(S.terug && S.terug !== 'stand' ? S.terug : 'overdracht')+'">Terug naar het spel</button>'
     + '<button type="button" class="knop stil" data-stop="1">Stop het spel</button></div>');
 }
 
@@ -970,6 +1038,12 @@ document.addEventListener('click', function(e){
     var naar = t.getAttribute('data-ga');
     if (naar === 'punt'){ S.toekenning = {}; if (S.vak === 'dichtbij') rekenDichtbij(); }
     ga(naar); return;
+  }
+  if ((t = e.target.closest('[data-terug]'))){
+    var np = zoekPakker();
+    if (np !== null){ S.pakker = np; bewaar(); ga('pakken'); }
+    else ga(t.getAttribute('data-terug') || 'overdracht');
+    return;
   }
   if ((t = e.target.closest('[data-regels]'))){
     S.regels = !S.regels; bewaar(); opdracht(); return;
@@ -1020,15 +1094,13 @@ document.addEventListener('click', function(e){
     }
     bewaar(); punt(); return;
   }
-  if ((t = e.target.closest('[data-tempo]'))){
-    tempoStart(+t.getAttribute('data-tempo')); return;
-  }
+  if (e.target.closest('[data-tempo]')){ tempoStart(); return; }
   if ((t = e.target.closest('[data-klok]'))){
-    if (t.getAttribute('data-klok') === 'reset'){ klokZet(vakVan(S.vak).tijd); } else { klokKnop(); }
+    if (t.getAttribute('data-klok') === 'reset'){ klokZet(vakVan(S.vak).tijd, S.vak); } else { klokKnop(); }
     klokTeken(); return;
   }
   if (e.target.closest('[data-ander]')){
-    S.opdracht = trek(S.vak); S.open = false; klokZet(vakVan(S.vak).tijd); bewaar(); opdracht(); return;
+    S.opdracht = trek(S.vak); S.open = false; klokZet(vakVan(S.vak).tijd, S.vak); bewaar(); opdracht(); return;
   }
   if (e.target.closest('[data-stop]')){
     if (confirm('Het spel afsluiten en de eindstand bekijken?')) ga('einde');
@@ -1081,16 +1153,8 @@ function rekenDichtbij(){
   winnaars.forEach(function(i){ S.toekenning[i] = (best < 1e-9) ? 2 : 1; });
 }
 
-S = laad() || nieuw();
-if (typeof S.doel !== 'number' || S.doel < 1) S.doel = 3;
-if (!S.toekenning || typeof S.toekenning !== 'object' || S.toekenning.length !== undefined) S.toekenning = {};
-if (!S.gok || typeof S.gok !== 'object') S.gok = {};
-if (typeof S.regels !== 'boolean') S.regels = false;
-if (typeof S.gokAan !== 'boolean') S.gokAan = false;
-if (S.scherm === 'master') S.scherm = 'overdracht';
-if (S.scherm === 'pakken' && S.pakker === null) S.scherm = 'overdracht';
-if (S.vak && !(function(){ for (var q=0;q<VAKKEN.length;q++) if (VAKKEN[q].id === S.vak) return 1; })()){ S.vak = null; S.opdracht = null; S.scherm = 'rad'; }
-delete S.cadeaus;
+S = herstel(laad());
+bewaar();
 teken();
 })();
 </script>
