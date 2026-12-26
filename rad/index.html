@@ -109,6 +109,40 @@ input[type=text]{width:100%;font:inherit;font-weight:700;background:var(--vlak);
 .klok .knopjes{display:flex;gap:8px}
 .klok button{min-height:44px;padding:0 20px;border-radius:10px;background:var(--vlak2);border:1px solid var(--lijn);font-weight:700;font-size:15px;color:var(--ink)}
 .klok.op button{background:#ffffff22;border-color:#ffffff55;color:#fff}
+.tb{font-family:var(--dis);font-size:clamp(26px,7.2vw,36px);font-weight:800;line-height:1.32;display:flex;flex-wrap:wrap;gap:2px 4px}
+.tb .w{border-radius:7px;padding:1px 5px;transition:background .1s linear,color .1s linear}
+.tb .w.aan{background:var(--goud);color:var(--op)}
+.tb .w.was{color:var(--mist)}
+.lijst{display:grid;gap:8px}
+@media(min-width:720px){
+  #app{max-width:880px}
+  .kop{padding:40px 36px 28px}
+  .kop h1{font-size:clamp(44px,5.4vw,60px)}
+  .kop p{font-size:18px}
+  .body{padding:26px 36px 0;gap:18px}
+  .voet{padding:22px 36px calc(30px + env(safe-area-inset-bottom))}
+  .voet .knop{font-size:30px;padding:20px}
+  .voet{display:grid;grid-template-columns:1fr;gap:12px}
+  .lijst{grid-template-columns:1fr 1fr;gap:12px}
+  .rij{padding:14px 18px}
+  .rij b{font-size:20px}
+  .rij .sub{font-size:14px}
+  .opdr{font-size:clamp(40px,5.2vw,58px)}
+  .sterk{font-size:19px}
+  .kaart{padding:20px 22px}
+  .label{font-size:12px}
+  .rad{width:min(100%,420px)}
+  .klok{padding:22px}
+  .klok .tijd{font-size:76px}
+  .tb{font-size:clamp(34px,4.4vw,46px)}
+  .chip{font-size:16px;padding:8px 16px}
+  .balk{padding:14px 36px}
+  .balk span{font-size:15px}
+}
+@media(min-width:720px) and (orientation:landscape){
+  .scherm{min-height:0}
+  .body{padding-top:22px;gap:14px}
+}
 .fade{animation:fade .22s ease}
 @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.fade{animation:none}.rad svg{transition:none}.pop *{animation:none!important}}
@@ -243,8 +277,8 @@ var VAKKEN = [
    hoe:'Jij beeldt het woord zelf uit. Geen geluid, geen letters in de lucht, en niet wijzen naar iets in de kamer. Iedereen mag raden en door elkaar roepen.',
    punt:'Wie het eerst goed raadt krijgt 1 punt. Raadt niemand het, dan krijgt niemand iets.'},
   {id:'tongbreker', tijd:60, naam:'Tongbreker', kleur:'#233557', tekst:'#f3f1ea',
-   hoe:'Lees de tongbreker hardop voor en wijs iemand aan die hem moet zeggen. Lukt het niet, dan gaat hij door naar de volgende met de klok mee, net zolang tot het iemand lukt.',
-   punt:'Wie hem foutloos zegt krijgt 1 punt. Lukt het in \u00e9\u00e9n keer zonder haperen, dan zijn het er 2. Lukt het bij niemand, dan krijgt niemand iets.'}
+   hoe:'Tik op Tempo: de woorden lichten \u00e9\u00e9n voor \u00e9\u00e9n op, zo hoort iedereen hoe snel het moet. Wijs dan iemand aan. Die krijgt \u00e9\u00e9n kans, en jij bepaalt of het goed was.',
+   punt:'Lukt het, dan is dat 1 punt. Lukt het niet, dan is zijn linkerbuur aan de beurt met \u00e9\u00e9n kans, en zo door tot het iemand lukt. Lukt het bij niemand, dan krijgt niemand iets.'}
 ];
 
 var TONGBREKERS = [
@@ -409,7 +443,7 @@ function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 var app = document.getElementById('app');
 function toon(html){ app.innerHTML = '<div class="scherm fade">' + html + '</div>'; window.scrollTo(0,0); }
-function ga(s){ if (s !== 'opdracht') klokStop(); S.scherm = s; bewaar(); teken(); }
+function ga(s){ if (s !== 'opdracht'){ klokStop(); tempoStop(); } S.scherm = s; bewaar(); teken(); }
 function bollen(n){
   if (S.doel > 6) return '<span class="punten" style="font-weight:700;font-size:14px;color:var(--goud)">'+n+'/'+S.doel+'</span>';
   var s='<span class="punten">';
@@ -420,6 +454,29 @@ function woordPunt(n){ return n + ' punt' + (n===1?'':'en'); }
 function balk(){
   return '<div class="balk"><span>Ronde '+S.ronde+' \u00b7 '+esc(masterS().naam)+' is master</span>'
     + '<button type="button" data-ga="stand">Stand</button></div>';
+}
+
+/* ---------- tempo bij de tongbreker ---------- */
+var tempo = {id:0, i:-1};
+function tempoStop(){ if (tempo.id){ clearInterval(tempo.id); tempo.id = 0; } tempo.i = -1; tempoTeken(); }
+function tempoTeken(){
+  var w = document.querySelectorAll('.tb .w');
+  for (var i = 0; i < w.length; i++)
+    w[i].className = 'w' + (i === tempo.i ? ' aan' : (i < tempo.i && tempo.i >= 0 ? ' was' : ''));
+}
+function tempoStart(ms){
+  var w = document.querySelectorAll('.tb .w'); if (!w.length) return;
+  if (tempo.id){ clearInterval(tempo.id); tempo.id = 0; }
+  tempo.i = -1;
+  tempo.id = setInterval(function(){
+    tempo.i++;
+    if (tempo.i >= w.length){
+      clearInterval(tempo.id); tempo.id = 0;
+      setTimeout(function(){ if (!tempo.id){ tempo.i = -1; tempoTeken(); } }, 900);
+    }
+    tempoTeken();
+  }, ms);
+  tempo.i = 0; tempoTeken();
 }
 
 /* ---------- de klok ---------- */
@@ -466,7 +523,7 @@ function setup(){
   toon('<div class="kop"><span class="oog">Rad van Elf</span><h1>Wie doen er mee?</h1>'
     + '<p>De telefoon ligt op tafel en gaat elke ronde naar de master. Verder speel je gewoon in de kamer.</p></div>'
     + '<div class="body">'
-    + '<span class="label">De spelers</span>' + rijen
+    + '<span class="label">De spelers</span><div class="lijst">' + rijen + '</div>'
     + (S.spelers.length < 6 ? '<button type="button" class="knop stil" data-erbij="1">Speler erbij</button>' : '')
     + '<div class="kaart"><span class="label">Punten nodig voor een cadeau</span>'
     + '<div class="tel"><button type="button" data-doel="-1" aria-label="Minder punten nodig">\u2212</button>'
@@ -565,9 +622,12 @@ function opdracht(){
       + '<p class="sterk">Tel af vanaf drie. Iedereen wijst tegelijk iemand aan \u2014 jezelf mag niet.</p></div>';
   } else if (S.vak === 'tongbreker'){
     body = '<span class="label">Lees hardop voor</span>'
-      + '<h2 class="opdr" style="font-size:clamp(25px,6.6vw,33px);line-height:1.12">\u201c' + esc(o.v) + '\u201d</h2>'
+      + '<div class="tb">' + o.v.split(' ').map(function(w){ return '<span class="w">' + esc(w) + '</span>'; }).join('') + '</div>'
+      + '<div class="knopjes" style="display:flex;gap:8px">'
+      + '<button type="button" class="knop stil" data-tempo="420">Tempo</button>'
+      + '<button type="button" class="knop stil" data-tempo="260">Sneller</button></div>'
       + '<div class="kaart"><span class="label">Wijs iemand aan</span>'
-      + '<p class="sterk">Jij kiest wie hem als eerste probeert. Gaat het mis, dan is zijn linkerbuur aan de beurt, en zo door tot het lukt.</p></div>';
+      + '<p class="sterk">Die krijgt \u00e9\u00e9n kans. Jij bepaalt of het goed was. Zo niet, dan is zijn linkerbuur aan de beurt.</p></div>';
   } else if (S.vak === 'uitbeelden'){
     body = '<div class="kaart"><span class="label">Jij beeldt dit uit</span>'
       + '<p class="sterk">Geen geluid, geen letters in de lucht, en niet wijzen naar iets in de kamer. Iedereen mag raden.</p></div>'
@@ -578,7 +638,7 @@ function opdracht(){
 
   toon(balk()
     + '<div class="kop goud"><span class="oog">Vak \u00b7 '+esc(v.naam)+'</span>'
-    + '<h1 style="font-size:clamp(28px,7vw,36px)">'+(S.vak==='uitbeelden'?'Uitbeelden':'Alleen jij ziet dit')+'</h1></div>'
+    + '<h1 style="font-size:clamp(28px,7vw,36px)">'+ (S.vak === 'uitbeelden' ? 'Uitbeelden' : (S.vak === 'dichtbij' || S.vak === 'weten') ? 'Alleen jij ziet dit' : 'Lees voor aan tafel') + '</h1></div>'
     + '<div class="body">' + body
     + '<div class="klok" id="klok"><span class="tijd">'
     + (klok.t === 0 ? 'Tijd om' : Math.floor(klok.t/60) + ':' + (klok.t % 60 < 10 ? '0' : '') + (klok.t % 60)) + '</span>'
@@ -609,7 +669,7 @@ function punt(){
   toon(balk()
     + '<div class="kop"><span class="oog">Jij bent master</span><h1>Wie had gelijk?</h1>'
     + '<p>Tik iemand aan voor 1 punt. Nog een keer tikken maakt er 2 van, en een derde keer haalt hem weg.</p></div>'
-    + '<div class="body">' + rijen
+    + '<div class="body"><div class="lijst">' + rijen + '</div>'
     + '<button type="button" class="knop stil" data-pt="-1">Niemand, geen punt</button>'
     + '</div>'
     + '<div class="voet"><button type="button" class="knop" data-deel="1">'
@@ -658,7 +718,7 @@ function stand(){
       + bollen(s.punten) + '</div>';
   }).join('');
   toon('<div class="kop"><span class="oog">Na ronde '+(S.ronde - (S.scherm==='stand'?1:0))+'</span><h1>De stand</h1></div>'
-    + '<div class="body">' + rijen
+    + '<div class="body"><div class="lijst">' + rijen + '</div>'
     + (gepakt() ? '<div><span class="label">Al gepakt vanavond</span><div class="cadeaus" style="margin-top:8px">'
       + new Array(gepakt()+1).join('<i></i>') + '</div></div>' : '')
     + '<div class="kaart licht"><span class="label g">Nu aan de beurt</span>'
@@ -681,7 +741,7 @@ function einde(){
   }).join('');
   toon('<div class="kop goud"><span class="oog">Einde</span><h1>Dat was het</h1>'
     + '<p>Na '+S.ronde+' rondes en '+gepakt()+' cadeau'+(gepakt()===1?'':'s')+'.</p></div>'
-    + '<div class="body">' + rijen + '</div>'
+    + '<div class="body"><div class="lijst">' + rijen + '</div></div>'
     + '<div class="voet"><button type="button" class="knop" data-opnieuw="1">Nog een keer</button></div>');
 }
 
@@ -749,6 +809,9 @@ document.addEventListener('click', function(e){
       if (n > 2) delete S.toekenning[w2]; else S.toekenning[w2] = n;
     }
     bewaar(); punt(); return;
+  }
+  if ((t = e.target.closest('[data-tempo]'))){
+    tempoStart(+t.getAttribute('data-tempo')); return;
   }
   if ((t = e.target.closest('[data-klok]'))){
     if (t.getAttribute('data-klok') === 'reset'){ klokZet(vakVan(S.vak).tijd); } else { klokKnop(); }
