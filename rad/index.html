@@ -228,7 +228,7 @@ input[type=text]{width:100%;font:inherit;font-weight:700;background:var(--vlak);
 
 /* ---------- personages ---------- */
 var PERS = [
- {naam:'Anne',      leeftijd:'jong',  huid:'#f6d5b8', haar:'#9c7547', stijl:'golf',      trui:['#33333c','#1b1b22'], kleur:'#c9a06a', nr:1},
+ {naam:'Anne',      leeftijd:'jong',  huid:'#f6d5b8', haar:'#9c7547', stijl:'golf',      trui:['#3d2a5c','#1f1430'], kleur:'#a87fe0', nr:1, heks:true},
  {naam:'Sven',      leeftijd:'jong',  huid:'#f4d3b4', haar:'#c9a150', stijl:'warkuif',   trui:['#2f7d46','#17522d'], kleur:'#3b9d5c', nr:2},
  {naam:'Trudy',     leeftijd:'ouder', huid:'#eec6a0', haar:'#e6c87f', stijl:'kortblond', trui:['#f4f2ea','#c3c0b6'], kleur:'#e8e6de', nr:3, bril:true, donkernr:true, bw:54},
  {naam:'Jean-Marc', leeftijd:'ouder', huid:'#eec6a0', haar:'#a3a3a3', stijl:'kort',      trui:['#2a4a7d','#172f52'], kleur:'#5a8fdd', nr:4, lach:true},
@@ -252,7 +252,8 @@ function schaduw(hex, f){
 var uid = 0;
 function poppetje(p, breedte){
   var u = 'p' + (++uid), L = LEEFTIJD[p.leeftijd] || LEEFTIJD.jong;
-  var hoog = Math.round(breedte * 128 / 100);
+  var boven = p.heks ? 34 : 0;
+  var hoog = Math.round(breedte * (128 + boven) / 100);
   var cy = L.cy, hx = L.hx, hy = L.hy, bw = p.bw || L.bw, by = L.by;
   var bx = 50 - bw / 2, bx2 = 50 + bw / 2;
   var huid = p.huid, haar = p.haar, hd = schaduw(haar, 0.72);
@@ -266,7 +267,7 @@ function poppetje(p, breedte){
   var dl = (p.nr || 1) * 0.43;
   var S = [];
 
-  S.push('<svg class="pop" width="' + breedte + '" height="' + hoog + '" viewBox="0 0 100 128" aria-hidden="true">');
+  S.push('<svg class="pop" width="' + breedte + '" height="' + hoog + '" viewBox="0 ' + (-boven) + ' 100 ' + (128 + boven) + '" aria-hidden="true">');
   S.push('<defs><radialGradient id="' + u + 'h" cx="36%" cy="26%" r="76%"><stop offset="0" stop-color="' + huid + '"/><stop offset="1" stop-color="' + schaduw(huid, 0.84) + '"/></radialGradient>'
     + '<linearGradient id="' + u + 't" x1="0" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="' + p.trui[0] + '"/><stop offset="1" stop-color="' + p.trui[1] + '"/></linearGradient></defs>');
   S.push('<ellipse cx="50" cy="125" rx="' + (bw * 0.5).toFixed(0) + '" ry="4" fill="#000" opacity="0.4"/>');
@@ -384,6 +385,26 @@ function poppetje(p, breedte){
       + '<rect x="' + (50 + ox - gw / 2) + '" y="' + gy + '" width="' + gw + '" height="' + gh + '" rx="3" fill="#ffffff" fill-opacity="0.08" stroke="#4a4a52" stroke-width="2"/>'
       + '<path d="M' + (gx + gw) + ' ' + oy + ' H' + (50 + ox - gw / 2) + '" stroke="#4a4a52" stroke-width="2"/>'
       + '<path d="M' + gx + ' ' + (oy - 1) + ' L' + (50 - hx) + ' ' + (oy - 3) + ' M' + (50 + ox + gw / 2) + ' ' + (oy - 1) + ' L' + (50 + hx) + ' ' + (oy - 3) + '" stroke="#4a4a52" stroke-width="2"/>');
+  }
+  if (p.heks){
+    var bry = lijn + 2, hoedL = 50 - hx - 11, hoedR = 50 + hx + 11;
+    S.push('<g class="hoed">'
+      + '<path d="M' + hoedL + ' ' + bry + ' Q' + (50 - hx + 4) + ' ' + (bry - 32) + ' ' + (50 - 1) + ' ' + (bry - 46)
+        + ' Q' + (50 + 9) + ' ' + (bry - 53) + ' ' + (50 + 17) + ' ' + (bry - 49)
+        + ' Q' + (50 + 22) + ' ' + (bry - 46) + ' ' + (50 + 18) + ' ' + (bry - 40)
+        + ' Q' + (50 + 14) + ' ' + (bry - 34) + ' ' + (50 + 13) + ' ' + (bry - 26)
+        + ' Q' + (50 + 12) + ' ' + (bry - 12) + ' ' + hoedR + ' ' + bry + ' Z" fill="#4a2d6b"/>'
+      + '<path d="M' + (50 - 1) + ' ' + (bry - 46) + ' Q' + (50 + 9) + ' ' + (bry - 53) + ' ' + (50 + 17) + ' ' + (bry - 49)
+        + ' Q' + (50 + 22) + ' ' + (bry - 46) + ' ' + (50 + 18) + ' ' + (bry - 40)
+        + ' Q' + (50 + 10) + ' ' + (bry - 42) + ' ' + (50 - 1) + ' ' + (bry - 46) + ' Z" fill="#35204e"/>'
+      + '<path d="M' + (50 - hx - 2) + ' ' + (bry - 11) + ' Q50 ' + (bry - 6) + ' ' + (50 + hx + 1) + ' ' + (bry - 11)
+        + ' L' + (50 + hx + 2) + ' ' + (bry - 4) + ' Q50 ' + (bry + 1) + ' ' + (50 - hx - 3) + ' ' + (bry - 4) + ' Z" fill="#f2c14e"/>'
+      + '<rect x="' + (50 - 5) + '" y="' + (bry - 11) + '" width="10" height="8.5" rx="2" fill="none" stroke="#1a1204" stroke-width="2.2"/>'
+      + '<ellipse cx="50" cy="' + bry + '" rx="' + (hx + 13) + '" ry="6.4" fill="#4a2d6b"/>'
+      + '<ellipse cx="50" cy="' + (bry - 1.4) + '" rx="' + (hx + 13) + '" ry="6.4" fill="#5c3a84"/>'
+      + '<path d="M' + (50 + 6) + ' ' + (bry - 30) + ' l1.5 3.4 3.7.4-2.8 2.5.8 3.6-3.2-1.9-3.2 1.9.8-3.6-2.8-2.5 3.7-.4 Z" fill="#ffd978" opacity=".9"/>'
+      + '<path d="M' + (50 - 12) + ' ' + (bry - 18) + ' l1.1 2.5 2.7.3-2 1.8.6 2.6-2.4-1.4-2.4 1.4.6-2.6-2-1.8 2.7-.3 Z" fill="#ffd978" opacity=".65"/>'
+      + '</g>');
   }
   S.push('</g>');
 
