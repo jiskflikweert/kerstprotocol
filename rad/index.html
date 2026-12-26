@@ -96,6 +96,7 @@ input[type=text]{width:100%;font:inherit;font-weight:700;background:var(--vlak);
 </head>
 <body>
 <div id="app"></div>
+<script src="vragen.js"></script>
 <script>
 (function(){
 "use strict";
@@ -169,46 +170,29 @@ function poppetje(p, breedte){
 
 /* ---------- de vijf vakken ---------- */
 var VAKKEN = [
-  {id:'quiz', naam:'Quiz', kleur:'#f2c14e', tekst:'#1a1204',
-   hoe:'Lees de vraag hardop voor. Daarna noemt iedereen om de beurt een antwoord, met de klok mee, te beginnen bij je linkerbuur. Iedereen moet iets noemen \u2014 gokken mag.',
+  {id:'dichtbij', naam:'Dichtbij', kleur:'#f2c14e', tekst:'#1a1204',
+   hoe:'Lees de vraag hardop voor. Daarna noemt iedereen om de beurt een getal, met de klok mee vanaf je linkerbuur. Iedereen moet iets noemen \u2014 gokken mag.',
    punt:'Wie er het dichtst bij zit krijgt 1 punt. Precies goed is 2 punten. Zitten er twee even dicht bij, dan krijgen ze allebei een punt.'},
-  {id:'wijzen', naam:'Wijzen', kleur:'#16223a', tekst:'#f3f1ea',
+  {id:'weten', naam:'Weten', kleur:'#16223a', tekst:'#f3f1ea',
+   hoe:'Lees de vraag hardop voor. Iedereen mag door elkaar roepen, overleggen mag niet. Komt er na een halve minuut niets, geef dan een hint.',
+   punt:'Wie het eerst het goede antwoord roept krijgt 1 punt. Roepen er twee tegelijk, dan beslis jij. Komt niemand eruit, dan krijgt niemand iets.'},
+  {id:'wijzen', naam:'Wijzen', kleur:'#233557', tekst:'#f3f1ea',
    hoe:'Lees de vraag voor en tel af vanaf drie. Bij nul wijst iedereen tegelijk iemand aan. Jezelf aanwijzen mag niet, en je mag niet eerst overleggen.',
    punt:'Wie de meeste vingers krijgt, krijgt 1 punt. Staken de stemmen, dan beslis jij. Wijst iedereen iemand anders aan, dan krijgt niemand iets.'},
-  {id:'uitbeelden', naam:'Uitbeelden', kleur:'#233557', tekst:'#f3f1ea',
-   hoe:'Kies \u00e9\u00e9n speler en laat die stiekem het woord zien. Die beeldt het uit: geen geluid, geen letters in de lucht, niet wijzen naar iets in de kamer. De rest roept wat ze denken, \u00e9\u00e9n minuut lang.',
-   punt:'Wie het eerst goed raadt krijgt 1 punt, en de uitbeelder krijgt er ook 1. Raadt niemand het op tijd, dan krijgt niemand iets.'},
-  {id:'mikken', naam:'Mikken', kleur:'#16223a', tekst:'#f3f1ea',
+  {id:'uitbeelden', naam:'Uitbeelden', kleur:'#16223a', tekst:'#f3f1ea',
+   hoe:'Jij beeldt het woord zelf uit. Geen geluid, geen letters in de lucht, en niet wijzen naar iets in de kamer. Iedereen mag raden en door elkaar roepen.',
+   punt:'Wie het eerst goed raadt krijgt 1 punt. Raadt niemand het, dan krijgt niemand iets.'},
+  {id:'mikken', naam:'Mikken', kleur:'#233557', tekst:'#f3f1ea',
    hoe:'Leg klaar wat er nodig is en lees voor wat de bedoeling is. Daarna doet iedereen hem om de beurt, met de klok mee. Jij kijkt toe en telt mee.',
    punt:'De beste poging krijgt 1 punt. Gaat het foutloos, dan zijn het er 2. Eindigen er twee gelijk, dan doen die twee hem nog een keer.'},
-  {id:'durven', naam:'Durven', kleur:'#233557', tekst:'#f3f1ea',
+  {id:'durven', naam:'Durven', kleur:'#16223a', tekst:'#f3f1ea',
    hoe:'Lees de opdracht voor en kies wie hem doet. Durft die niet, dan mag hij hem doorgeven aan iemand anders naar keuze.',
    punt:'Doe je hem, dan krijg je 1 punt. Is hij doorgegeven en doet die ander hem, dan gaat het punt naar die ander. Doet niemand hem, dan is er geen punt.'}
 ];
 
 var OPDRACHTEN = {
-quiz:[
- {v:'Hoeveel botten zitten er in één hand?', a:'27'},
- {v:'Hoeveel toetsen heeft een piano?', a:'88'},
- {v:'In welk jaar viel de Berlijnse Muur?', a:'1989'},
- {v:'Hoeveel landen liggen er in Zuid-Amerika?', a:'12'},
- {v:'Hoeveel ribben heeft een mens?', a:'24, twaalf aan elke kant'},
- {v:'Hoeveel inwoners heeft Nederland ongeveer?', a:'Ruim 18 miljoen'},
- {v:'Hoeveel seconden zitten er in een etmaal?', a:'86.400'},
- {v:'Hoeveel provincies heeft Nederland?', a:'12'},
- {v:'Hoe hoog is de Eiffeltoren ongeveer, in meters?', a:'330 meter'},
- {v:'Hoeveel spelers staan er bij een voetbalwedstrijd op het veld, inclusief keepers?', a:'22'},
- {v:'Hoeveel graden zit er tussen de wijzers van een klok om drie uur?', a:'90 graden'},
- {v:'Hoeveel kilometer is een marathon, op de meter nauwkeurig?', a:'42,195 km'},
- {v:'Hoeveel tanden heeft een volwassen mens normaal, inclusief verstandskiezen?', a:'32'},
- {v:'In welk jaar werd Nederland Europees kampioen voetbal?', a:'1988'},
- {v:'Hoeveel sterren staan er op de vlag van de Europese Unie?', a:'12'},
- {v:'Hoeveel weken zitten er in een jaar, afgerond naar beneden?', a:'52'},
- {v:'Wat is het diepste punt van de oceaan ongeveer, in kilometers?', a:'Bijna 11 kilometer'},
- {v:'Hoeveel procent van de aarde is bedekt met water?', a:'Ongeveer 71 procent'},
- {v:'Hoeveel nullen heeft een miljard?', a:'9'},
- {v:'Hoeveel kleuren zitten er in een regenboog, zoals we hem meestal noemen?', a:'7'}
-],
+dichtbij: VRAGEN_DICHTBIJ,
+weten: VRAGEN_WETEN,
 wijzen:[
  {v:'Wie van ons slaapt als eerste in voor de tv?'},
  {v:'Wie van ons komt het vaakst te laat?'},
@@ -232,11 +216,56 @@ wijzen:[
  {v:'Wie van ons zou als laatste opstaan bij brandalarm?'}
 ],
 uitbeelden:[
- {v:'Tandarts'},{v:'Zeilen'},{v:'Stofzuigen'},{v:'Bungeejumpen'},{v:'Kapper'},
- {v:'Pingu\u00efn'},{v:'Sollicitatiegesprek'},{v:'Achtbaan'},{v:'Taart bakken'},{v:'Verhuizen'},
- {v:'Treinconducteur'},{v:'Yoga'},{v:'Een band plakken'},{v:'Dirigent'},{v:'Schaatsen'},
- {v:'Een spin in bad'},{v:'Paspoortcontrole'},{v:'Ikea-kast in elkaar zetten'},{v:'Karaoke'},{v:'Een auto duwen'},
- {v:'Boodschappen met een kapotte tas'},{v:'Vissen'},{v:'Een baby verschonen'},{v:'Tent opzetten in de wind'}
+{v:"Stofzuigen"},
+{v:"Afwassen"},
+{v:"De was ophangen"},
+{v:"Tanden poetsen"},
+{v:"Koffie zetten"},
+{v:"Een ei bakken"},
+{v:"Schoenveters strikken"},
+{v:"De hond uitlaten"},
+{v:"Gras maaien"},
+{v:"Ramen lappen"},
+{v:"Een lamp vervangen"},
+{v:"Een boodschappenkar duwen"},
+{v:"Fietsen tegen de wind in"},
+{v:"Een paraplu die omklapt"},
+{v:"Je jas aantrekken"},
+{v:"Een pak melk dat niet opengaat"},
+{v:"Kaartlezen naast de chauffeur"},
+{v:"Inparkeren op een te kleine plek"},
+{v:"Een berichtje typen op je telefoon"},
+{v:"In de file staan"},
+{v:"Wachten bij de kassa"},
+{v:"Een kop thee die te heet is"},
+{v:"Op de bank in slaap vallen"},
+{v:"De wekker afzetten"},
+{v:"Je sok zoeken"},
+{v:"Een pot augurken openmaken"},
+{v:"De vuilnisbak buitenzetten"},
+{v:"Een pakketje aannemen"},
+{v:"Op de weegschaal staan"},
+{v:"Een selfie maken"},
+{v:"Een oplaadkabel die er niet in wil"},
+{v:"De trap op met volle handen"},
+{v:"Een kussen opschudden"},
+{v:"Je bed opmaken"},
+{v:"Nagels knippen"},
+{v:"Een broek die te strak zit"},
+{v:"Lezen en in slaap vallen"},
+{v:"De verwarming hoger zetten"},
+{v:"Een pleister op je vinger plakken"},
+{v:"De kat eten geven"},
+{v:"Een kaars uitblazen"},
+{v:"De tafel dekken"},
+{v:"Een cadeautje inpakken"},
+{v:"Je haar föhnen"},
+{v:"Een boterham smeren"},
+{v:"Een spijker in de muur slaan"},
+{v:"De plant water geven"},
+{v:"Een kruimel van de bank vegen"},
+{v:"Je bril zoeken die op je hoofd staat"},
+{v:"De afstandsbediening kwijt zijn"}
 ],
 mikken:[
  {v:'Sokbal', u:'Rol vijf sokken op. Zet een pan op de grond, drie grote stappen ervandaan. Vijf worpen, de meeste raak wint.', n:'Een pan en vijf sokken'},
@@ -278,7 +307,7 @@ var S, SLEUTEL = 'radvanelf.v1';
 function nieuw(){
   return {
     spelers: PERS.map(function(p,i){ return {i:i, naam:p.naam, punten:0, cadeaus:0}; }),
-    cadeaus: 8, doel: 3, master: 0, ronde: 1, scherm: 'setup',
+    doel: 3, master: 0, ronde: 1, scherm: 'setup',
     vak: null, opdracht: null, gebruikt: {}, toekenning: {}, pakker: null, open: false
   };
 }
@@ -336,11 +365,6 @@ function setup(){
     + '<div class="body">'
     + '<span class="label">De spelers</span>' + rijen
     + (S.spelers.length < 6 ? '<button type="button" class="knop stil" data-erbij="1">Speler erbij</button>' : '')
-    + '<div class="kaart"><span class="label">Cadeaus op de stapel</span>'
-    + '<div class="tel"><button type="button" data-cad="-1" aria-label="Minder cadeaus">\u2212</button>'
-    + '<span class="n">'+S.cadeaus+'</span>'
-    + '<button type="button" data-cad="1" aria-label="Meer cadeaus">+</button>'
-    + '<span class="klein" style="flex:1">Het spel stopt als de stapel leeg is.</span></div></div>'
     + '<div class="kaart"><span class="label">Punten nodig voor een cadeau</span>'
     + '<div class="tel"><button type="button" data-doel="-1" aria-label="Minder punten nodig">\u2212</button>'
     + '<span class="n">'+S.doel+'</span>'
@@ -348,7 +372,7 @@ function setup(){
     + '<span class="klein" style="flex:1">'
     + (S.doel <= 2 ? 'Snel klaar \u2014 de cadeaus vliegen eruit.'
       : S.doel >= 6 ? 'Lange avond. Neem er de tijd voor.'
-      : 'Een ronde of ' + (S.doel * S.spelers.length) + ' per cadeau, ongeveer.')
+      : 'Ongeveer ' + (S.doel * S.spelers.length) + ' rondes per cadeau.')
     + '</span></div></div>'
     + '</div>'
     + '<div class="voet"><button type="button" class="knop" data-start="1">Beginnen</button></div>');
@@ -384,7 +408,7 @@ function radSvg(){
     var om = mid > 90 && mid < 270;
     s += '<g transform="rotate('+((om?mid+180:mid).toFixed(2))+' 160 160)"><text x="160" y="'+(om?268:52)
       + '" text-anchor="middle" fill="'+VAKKEN[i].tekst
-      + '" font-family="Barlow Condensed,sans-serif" font-size="19" font-weight="800" letter-spacing=".5">'+VAKKEN[i].naam.toUpperCase()+'</text></g>';
+      + '" font-family="Barlow Condensed,sans-serif" font-size="17" font-weight="800" letter-spacing=".5">'+VAKKEN[i].naam.toUpperCase()+'</text></g>';
   }
   s += '<circle cx="160" cy="160" r="34" fill="#060a12" stroke="#f2c14e" stroke-width="2"/><circle cx="160" cy="160" r="9" fill="#f2c14e"/>';
   return '<svg id="rad" viewBox="0 0 320 320">'+s+'</svg>';
@@ -426,19 +450,19 @@ function opdracht(){
   for (var i=0;i<VAKKEN.length;i++) if (VAKKEN[i].id === S.vak) v = VAKKEN[i];
   var o = S.opdracht, body = '';
 
-  if (S.vak === 'quiz'){
+  if (S.vak === 'dichtbij' || S.vak === 'weten'){
     body = '<span class="label">Lees hardop voor</span><h2 class="opdr">'+esc(o.v)+'</h2>'
       + '<button type="button" class="verberg" data-open="1" aria-label="Toon of verberg het antwoord">'
       + '<span class="label g">Het antwoord</span>'
-      + '<span class="wrd'+(S.open?'':' dicht')+'">'+esc(o.a)+'</span></button>'
-      + '<p class="klein">Tik op het antwoord om het te verbergen of te laten zien.</p>';
+      + '<span class="wrd'+(S.open?'':' dicht')+'" style="text-align:right;max-width:58%">'+esc(o.a)+'</span></button>'
+      + '<p class="klein">Tik op het antwoord om het te tonen of te verbergen. Houd je scherm naar je toe.</p>';
   } else if (S.vak === 'wijzen'){
     body = '<span class="label">Lees hardop voor</span><h2 class="opdr">'+esc(o.v)+'</h2>'
       + '<div class="kaart"><span class="label">Zo doe je het</span>'
       + '<p class="sterk">Tel af vanaf drie. Iedereen wijst tegelijk iemand aan \u2014 jezelf mag niet.</p></div>';
   } else if (S.vak === 'uitbeelden'){
-    body = '<div class="kaart"><span class="label">Geef de telefoon aan \u00e9\u00e9n speler</span>'
-      + '<p class="sterk">Kies iemand uit, laat alleen hem het woord zien en geef de telefoon weer terug.</p></div>'
+    body = '<div class="kaart"><span class="label">Jij beeldt dit uit</span>'
+      + '<p class="sterk">Geen geluid, geen letters in de lucht, en niet wijzen naar iets in de kamer. Iedereen mag raden.</p></div>'
       + '<button type="button" class="verberg" data-open="1" aria-label="Toon of verberg het woord" style="justify-content:center;padding:26px 17px">'
       + '<span class="wrd'+(S.open?'':' dicht')+'" style="font-size:40px">'+esc(o.v)+'</span></button>'
       + '<p class="klein">Tik om te tonen. Tik weer om te verbergen.</p>';
@@ -459,6 +483,8 @@ function opdracht(){
     + '<p class="klein" style="margin-top:4px">Bij '+S.doel+' '+(S.doel===1?'punt':'punten')+' mag je een cadeau pakken.</p></div>'
     + '</div>'
     + '<div class="voet"><button type="button" class="knop" data-ga="punt">Ik beslis</button>'
+    + '<button type="button" class="knop stil" data-ander="1">'
+    + (S.vak === 'dichtbij' || S.vak === 'weten' ? 'Andere vraag' : 'Andere opdracht') + '</button>'
     + '<button type="button" class="knop stil" data-ga="rad">Nog een keer draaien</button></div>');
 }
 
@@ -489,7 +515,7 @@ function deelUit(){
   var pakker = null;
   for (var i=0;i<S.spelers.length;i++) if (sp(i).punten >= S.doel){ pakker = i; break; }
   S.toekenning = {};
-  if (pakker !== null && S.cadeaus > 0){ S.pakker = pakker; ga('pakken'); }
+  if (pakker !== null){ S.pakker = pakker; ga('pakken'); }
   else { volgendeRonde(); }
 }
 
@@ -499,15 +525,16 @@ function pakken(){
     + '<h1 style="font-size:clamp(40px,11vw,54px);line-height:.98">'+esc(s.naam)+',<br>jij mag pakken</h1></div>'
     + '<div class="body" style="align-items:center;justify-content:center;text-align:center;gap:18px">'
     + poppetje(pers(i), 150)
-    + '<p class="sterk" style="max-width:320px">Loop naar de stapel en kies er een uit. Daarna sta je weer op nul en gaat het gewoon door.</p>'
-    + '<div class="kaart" style="width:100%"><span class="label">Nog op de stapel</span>'
-    + '<div class="cadeaus" style="margin-top:6px">' + new Array(S.cadeaus+1).join('<i></i>') + '</div></div>'
+    + '<p class="sterk" style="max-width:320px">Pak een cadeau van de stapel. Daarna sta je weer op nul en gaat het gewoon door.</p>'
+    + '<div class="kaart" style="width:100%"><span class="label">Dan heb jij er</span>'
+    + '<div class="cadeaus" style="margin-top:6px">' + new Array(s.cadeaus+2).join('<i></i>') + '</div></div>'
     + '</div>'
     + '<div class="voet"><button type="button" class="knop" data-gepakt="1">Ik heb er een</button></div>');
 }
 
+function gepakt(){ var n=0; for (var i=0;i<S.spelers.length;i++) n += S.spelers[i].cadeaus; return n; }
+
 function volgendeRonde(){
-  if (S.cadeaus <= 0){ ga('einde'); return; }
   S.master = volgende(); S.ronde++; S.vak = null; S.opdracht = null; S.open = false;
   ga('stand');
 }
@@ -526,13 +553,13 @@ function stand(){
   }).join('');
   toon('<div class="kop"><span class="oog">Na ronde '+(S.ronde - (S.scherm==='stand'?1:0))+'</span><h1>De stand</h1></div>'
     + '<div class="body">' + rijen
-    + '<div><span class="label">Nog op de stapel</span><div class="cadeaus" style="margin-top:8px">'
-    + new Array(S.cadeaus+1).join('<i></i>') + '</div></div>'
+    + (gepakt() ? '<div><span class="label">Al gepakt vanavond</span><div class="cadeaus" style="margin-top:8px">'
+      + new Array(gepakt()+1).join('<i></i>') + '</div></div>' : '')
     + '<div class="kaart licht"><span class="label g">Nu aan de beurt</span>'
     + '<p class="sterk">'+esc(masterS().naam)+' is master. Geef de telefoon door.</p></div>'
     + '</div>'
     + '<div class="voet"><button type="button" class="knop" data-ga="master">Volgende ronde</button>'
-    + '<button type="button" class="knop stil" data-opnieuw="1">Nieuw spel</button></div>');
+    + '<button type="button" class="knop stil" data-stop="1">Stop het spel</button></div>');
 }
 
 function einde(){
@@ -546,8 +573,8 @@ function einde(){
       + '<span style="font-family:var(--dis);font-size:26px;font-weight:800;color:'+(n===0?'var(--goud)':'var(--mist)')+'">'+(n+1)+'</span>'
       + '</div>';
   }).join('');
-  toon('<div class="kop goud"><span class="oog">De stapel is leeg</span><h1>Dat was het</h1>'
-    + '<p>Na '+S.ronde+' rondes. Bedankt voor het spelen.</p></div>'
+  toon('<div class="kop goud"><span class="oog">Einde</span><h1>Dat was het</h1>'
+    + '<p>Na '+S.ronde+' rondes en '+gepakt()+' cadeau'+(gepakt()===1?'':'s')+'.</p></div>'
     + '<div class="body">' + rijen + '</div>'
     + '<div class="voet"><button type="button" class="knop" data-opnieuw="1">Nog een keer</button></div>');
 }
@@ -592,10 +619,6 @@ document.addEventListener('click', function(e){
     if (S.spelers.length > 2){ S.spelers.splice(+t.getAttribute('data-weg'), 1); bewaar(); teken(); }
     return;
   }
-  if ((t = e.target.closest('[data-cad]'))){
-    S.cadeaus = Math.max(1, Math.min(30, S.cadeaus + (+t.getAttribute('data-cad'))));
-    bewaar(); teken(); return;
-  }
   if ((t = e.target.closest('[data-doel]'))){
     S.doel = Math.max(1, Math.min(10, S.doel + (+t.getAttribute('data-doel'))));
     bewaar(); teken(); return;
@@ -621,9 +644,16 @@ document.addEventListener('click', function(e){
     }
     bewaar(); punt(); return;
   }
+  if (e.target.closest('[data-ander]')){
+    S.opdracht = trek(S.vak); S.open = false; bewaar(); opdracht(); return;
+  }
+  if (e.target.closest('[data-stop]')){
+    if (confirm('Het spel afsluiten en de eindstand bekijken?')) ga('einde');
+    return;
+  }
   if (e.target.closest('[data-deel]')){ deelUit(); return; }
   if (e.target.closest('[data-gepakt]')){
-    sp(S.pakker).cadeaus++; sp(S.pakker).punten = 0; S.cadeaus--; S.pakker = null;
+    sp(S.pakker).cadeaus++; sp(S.pakker).punten = 0; S.pakker = null;
     bewaar(); volgendeRonde(); return;
   }
   if (e.target.closest('[data-opnieuw]')){
@@ -643,6 +673,8 @@ S = laad() || nieuw();
 if (typeof S.doel !== 'number' || S.doel < 1) S.doel = 3;
 if (!S.toekenning || typeof S.toekenning !== 'object' || S.toekenning.length !== undefined) S.toekenning = {};
 if (S.scherm === 'pakken' && S.pakker === null) S.scherm = 'stand';
+if (S.vak === 'quiz'){ S.vak = null; S.opdracht = null; S.scherm = 'rad'; }
+delete S.cadeaus;
 teken();
 })();
 </script>
