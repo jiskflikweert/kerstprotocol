@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060a12">
+<title>Rad van Elf</title>
+<meta name="description" content="Feestspel met een rad: de master draait, leest de opdracht voor en beslist wie gelijk heeft. Bij drie punten mag je een cadeau pakken.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#060a12; --vlak:#0d1626; --vlak2:#16223a; --lijn:rgba(255,255,255,.12);
+  --ink:#f3f1ea; --mist:#b4c0d2; --goud:#f2c14e; --geel:#ffd978; --op:#1a1204;
+  --goed:#34c77b; --fout:#ef5b5b;
+  --dis:'Barlow Condensed','Arial Narrow',sans-serif;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.5 Barlow,system-ui,-apple-system,'Segoe UI',sans-serif;
+  overflow-x:hidden;-webkit-text-size-adjust:100%;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+h1,h2,h3{font-family:var(--dis);font-weight:800;line-height:1;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--goud);outline-offset:2px}
+#app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.scherm{display:flex;flex-direction:column;flex:1;min-height:100dvh}
+.kop{background:var(--vlak);border-bottom:1px solid var(--lijn);padding:26px 22px 18px;display:flex;flex-direction:column;gap:6px}
+.kop.goud{background:var(--goud);color:var(--op);border-bottom:0}
+.oog{font-size:12px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--goud)}
+.kop.goud .oog{color:var(--op)}
+.kop h1{font-size:clamp(32px,8.5vw,42px)}
+.kop p{font-size:15px;line-height:1.4;color:var(--mist);margin-top:3px}
+.kop.goud p{color:rgba(26,18,4,.8)}
+.body{flex:1;padding:18px 22px 0;display:flex;flex-direction:column;gap:14px}
+.voet{padding:16px 22px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.knop{display:block;width:100%;text-align:center;font-family:var(--dis);font-size:25px;font-weight:800;
+  background:var(--goud);color:var(--op);padding:16px;border-radius:13px;text-decoration:none}
+.knop:active{filter:brightness(.92);transform:translateY(1px)}
+.knop.stil{background:transparent;border:1.5px solid var(--lijn);color:var(--mist);font-size:17px;font-family:Barlow,sans-serif;font-weight:700;padding:13px}
+.knop.donker{background:var(--op);color:var(--goud)}
+.klein{font-size:13px;line-height:1.4;color:var(--mist)}
+.kaart{background:var(--vlak);border:1px solid var(--lijn);border-radius:13px;padding:15px 17px;display:flex;flex-direction:column;gap:5px}
+.kaart.licht{background:var(--vlak2);border-color:rgba(242,193,78,.45)}
+.label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mist)}
+.label.g{color:var(--goud)}
+.rij{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  background:var(--vlak);border:1px solid var(--lijn);border-radius:13px;padding:11px 14px}
+.rij[aria-pressed="true"]{background:var(--vlak2);border:2px solid var(--goud);padding:10px 13px}
+.rij .nm{flex:1;display:flex;flex-direction:column;gap:1px}
+.rij b{font-size:17px;font-weight:700}
+.rij .sub{font-size:12.5px;color:var(--mist)}
+.bol{width:11px;height:11px;border-radius:50%;border:1px solid #39455c;display:block}
+.bol.aan{background:var(--goud);border-color:var(--goud)}
+.punten{display:flex;gap:4px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:var(--vlak);border:1px solid var(--lijn);border-radius:20px;padding:6px 13px;font-size:14px;font-weight:600;color:var(--mist)}
+.chip.aan{background:var(--goud);border-color:var(--goud);color:var(--op);font-weight:700}
+.stap{display:flex;gap:13px;align-items:flex-start}
+.stap i{font-family:var(--dis);font-style:normal;font-size:29px;font-weight:800;color:var(--goud);line-height:1;width:20px;flex:none}
+.stap b{display:block;font-size:17px;font-weight:700}
+.stap span{font-size:15px;line-height:1.4;color:var(--mist)}
+.radwrap{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0}
+.rad{position:relative;width:min(100%,320px);aspect-ratio:1}
+.rad svg{display:block;width:100%;height:auto;transition:transform 4.6s cubic-bezier(.1,.72,.05,1)}
+.pijl{position:absolute;top:-4px;left:50%;translate:-50% 0;z-index:2;
+  width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid var(--goud)}
+.uitslag{font-family:var(--dis);font-size:30px;font-weight:800;min-height:34px;text-align:center}
+.verberg{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  background:var(--vlak2);border:1px solid rgba(242,193,78,.45);border-radius:13px;padding:15px 17px;text-align:left}
+.verberg .wrd{font-family:var(--dis);font-size:34px;font-weight:800;color:var(--geel);line-height:1}
+.verberg .wrd.dicht{filter:blur(9px);opacity:.55}
+.sterk{font-size:17px;line-height:1.45}
+.opdr{font-family:var(--dis);font-size:clamp(30px,8vw,40px);line-height:1.04;font-weight:800}
+.mid{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.cadeaus{display:flex;flex-wrap:wrap;gap:6px}
+.cadeaus i{width:26px;height:26px;border-radius:5px;background:var(--goud);display:block}
+.tel{display:flex;align-items:center;gap:10px}
+.tel button{width:46px;height:46px;border-radius:12px;background:var(--vlak);border:1px solid var(--lijn);
+  font-size:24px;font-weight:700;line-height:1;display:grid;place-items:center}
+.tel .n{font-family:var(--dis);font-size:36px;font-weight:800;min-width:50px;text-align:center}
+input[type=text]{width:100%;font:inherit;font-weight:700;background:var(--vlak);border:1px solid var(--lijn);
+  color:var(--ink);border-radius:11px;padding:12px 14px}
+.poppetje{display:block}
+.balk{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 22px;
+  border-bottom:1px solid var(--lijn);background:var(--bg);position:sticky;top:0;z-index:5}
+.balk span{font-size:12.5px;font-weight:700;color:var(--mist)}
+.balk button{font-size:13px;font-weight:700;color:var(--goud);padding:6px 4px}
+.fade{animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}.rad svg{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+
+/* ---------- personages ---------- */
+var PERS = [
+ {naam:'Anne',      kleur:'#e86a7c', huid:['#f9d9bd','#dda87f'], haar:['#d0a771','#7b5330'], shirt:['#e86a7c','#a2364d'], stijl:'lang',  nr:1},
+ {naam:'Sven',      kleur:'#36a35a', huid:['#f8d7b8','#dca97f'], haar:['#eecb88','#a67f3e'], shirt:['#36a35a','#17522d'], stijl:'sweep', extra:'kraag', nr:2},
+ {naam:'Trudy',     kleur:'#e8e6de', huid:['#f6d2b1','#d7a47c'], haar:['#f6ecd4','#bfab80'], shirt:['#f4f2ea','#b3b0a6'], stijl:'kort',  extra:'bril',  nr:3, donkernr:true},
+ {naam:'Jean-Marc', kleur:'#5a8fdd', huid:['#f5d0ac','#d29e76'], haar:['#dde1e7','#868b94'], shirt:['#5a8fdd','#25447c'], stijl:'kort',  extra:'rits',  nr:4},
+ {naam:'Lynn',      kleur:'#deb173', huid:['#f9d8ba','#deaa82'], haar:['#f2da9e','#a9874a'], shirt:['#deb173','#946b31'], stijl:'kort',  extra:'brilop',nr:5},
+ {naam:'Jisk',      kleur:'#ffd271', huid:['#f8d5b2','#dba77e'], haar:['#e8c686','#9c7a3e'], shirt:['#ffd271','#c08f24'], stijl:'sweep', nr:6, donkernr:true}
+];
+
+var uid = 0;
+function poppetje(p, breedte){
+  var u = 'g' + (++uid), h = Math.round(breedte * 146 / 120);
+  var laag = p.extra === 'brilop' ? 2 : 0;
+  var s = '<svg class="poppetje" width="'+breedte+'" height="'+h+'" viewBox="0 0 120 146" aria-hidden="true">';
+  s += '<defs>'
+    + '<radialGradient id="'+u+'s" cx="36%" cy="28%" r="78%"><stop offset="0" stop-color="'+p.huid[0]+'"/><stop offset="1" stop-color="'+p.huid[1]+'"/></radialGradient>'
+    + '<radialGradient id="'+u+'h" cx="34%" cy="20%" r="82%"><stop offset="0" stop-color="'+p.haar[0]+'"/><stop offset="1" stop-color="'+p.haar[1]+'"/></radialGradient>'
+    + '<linearGradient id="'+u+'t" x1="0" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="'+p.shirt[0]+'"/><stop offset="1" stop-color="'+p.shirt[1]+'"/></linearGradient>'
+    + '</defs>';
+  s += '<ellipse cx="60" cy="141" rx="34" ry="5" fill="#000" opacity=".4"/>';
+  if (p.stijl === 'lang')
+    s += '<path d="M60 12C92 12 102 36 102 62c0 26-2 42-5 52-6-12-2-38-5-56-3-22-16-30-32-30S31 36 28 58c-3 18 1 44-5 56-3-10-5-26-5-52C18 36 28 12 60 12Z" fill="url(#'+u+'h)"/>';
+  s += '<path d="M19 142c0-30 18-44 41-44s41 14 41 44Z" fill="url(#'+u+'t)"/>';
+  s += '<path d="M19 142c0-22 7-36 16-42v42Z" fill="#fff" opacity=".1"/>';
+  if (p.extra === 'kraag') s += '<path d="M47 99 60 114 73 99l-6-3-7 10-7-10Z" fill="#fff" opacity=".9"/>';
+  if (p.extra === 'rits')  s += '<path d="M60 104v38" stroke="#000" stroke-width="2.4" opacity=".28"/>';
+  s += '<ellipse cx="60" cy="100" rx="13" ry="6" fill="#000" opacity=".24"/>';
+  s += '<rect x="51" y="76" width="18" height="27" rx="9" fill="url(#'+u+'s)"/>';
+  s += '<ellipse cx="33" cy="58" rx="5.5" ry="7.5" fill="url(#'+u+'s)"/><ellipse cx="87" cy="58" rx="5.5" ry="7.5" fill="url(#'+u+'s)"/>';
+  s += '<ellipse cx="60" cy="54" rx="27" ry="29" fill="url(#'+u+'s)"/>';
+  if (p.stijl === 'sweep'){
+    s += '<path d="M31 60C31 10 89 10 89 60c0-15-10-20-31-19-18 1-27 6-27 19Z" fill="url(#'+u+'h)"/>';
+    s += '<path d="M40 44c12-11 36-8 48 6-10-10-30-14-48-6Z" fill="url(#'+u+'h)"/>';
+  } else if (p.stijl === 'lang'){
+    s += '<path d="M31 62C31 10 89 10 89 62c0-14-11-18-29-18s-29 4-29 18Z" fill="url(#'+u+'h)"/>';
+  } else {
+    s += '<path d="M30 62C30 10 90 10 90 62c0-15-12-20-30-20s-30 5-30 20Z" fill="url(#'+u+'h)"/>';
+  }
+  s += '<path d="M43 28c10-6 29-4 39 5" stroke="#fff" stroke-width="3.4" opacity=".28" fill="none" stroke-linecap="round"/>';
+  var oy = laag ? 58 : 56;
+  if (p.extra === 'bril'){
+    s += '<rect x="36" y="50" width="21" height="13" rx="5" fill="#2d323d"/><rect x="63" y="50" width="21" height="13" rx="5" fill="#2d323d"/>'
+      + '<rect x="56" y="53" width="8" height="3" rx="1.5" fill="#2d323d"/>'
+      + '<rect x="31" y="52" width="6" height="3" rx="1.5" fill="#2d323d"/><rect x="83" y="52" width="6" height="3" rx="1.5" fill="#2d323d"/>'
+      + '<path d="M39 53h7" stroke="#fff" stroke-width="2.4" opacity=".4" stroke-linecap="round"/>';
+    oy = null;
+  } else {
+    if (p.extra === 'brilop')
+      s += '<g transform="rotate(-6 60 38)"><rect x="36" y="33" width="20" height="11" rx="4.5" fill="#2d323d"/>'
+        + '<rect x="64" y="33" width="20" height="11" rx="4.5" fill="#2d323d"/><rect x="55" y="36" width="10" height="3" rx="1.5" fill="#2d323d"/>'
+        + '<path d="M39 35.5h7" stroke="#fff" stroke-width="2.2" opacity=".4" stroke-linecap="round"/></g>';
+    s += '<path d="M44 '+(oy-8)+'q6-3 12-1" stroke="'+p.haar[1]+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      + '<path d="M64 '+(oy-9)+'q6-2 12 1" stroke="'+p.haar[1]+'" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="50" cy="'+oy+'" rx="3.2" ry="3.8" fill="#3d2d1f"/><circle cx="51.2" cy="'+(oy-1.4)+'" r="1.1" fill="#fff" opacity=".85"/>'
+      + '<ellipse cx="70" cy="'+oy+'" rx="3.2" ry="3.8" fill="#3d2d1f"/><circle cx="71.2" cy="'+(oy-1.4)+'" r="1.1" fill="#fff" opacity=".85"/>';
+  }
+  var my = p.extra === 'bril' ? 74 : (laag ? 73 : 71);
+  s += '<path d="M59 '+(my-11)+'q4 6-2 7.5" stroke="#000" stroke-width="1.6" fill="none" opacity=".16" stroke-linecap="round"/>';
+  s += '<path d="M50 '+my+'q10 10 20 0Z" fill="#8c4b45"/><path d="M51.6 '+(my+.6)+'q8.4 5.4 16.8 0Z" fill="#fff" opacity=".92"/>';
+  s += '<path d="M35 42a27 29 0 0 0-1 22" stroke="#fff" stroke-width="2.6" opacity=".2" fill="none" stroke-linecap="round"/>';
+  var by = p.extra === 'kraag' || p.extra === 'rits' ? 126 : 124;
+  s += '<circle cx="60" cy="'+by+'" r="13.5" fill="'+(p.donkernr?'#1a1f2b':'#fff')+'" opacity=".92"/>'
+    + '<text x="60" y="'+(by+7)+'" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="20" font-weight="800" fill="'+(p.donkernr?p.shirt[0]:'#1a1204')+'">'+p.nr+'</text>';
+  return s + '</svg>';
+}
+
+/* ---------- de vijf vakken ---------- */
+var VAKKEN = [
+  {id:'quiz',      naam:'Quiz',       kleur:'#f2c14e', tekst:'#1a1204', win:'De andere vijf roepen hun antwoord. Wie er het dichtst bij zit, krijgt het punt.'},
+  {id:'wijzen',    naam:'Wijzen',     kleur:'#16223a', tekst:'#f3f1ea', win:'Aftellen, dan wijst iedereen tegelijk iemand aan. De meeste vingers is het punt. Gelijk? Jij beslist.'},
+  {id:'uitbeelden',naam:'Uitbeelden', kleur:'#233557', tekst:'#f3f1ea', win:'Geef de telefoon stiekem aan één speler. Die beeldt het uit zonder geluid. Wie het eerst goed raadt krijgt een punt, en de uitbeelder ook.'},
+  {id:'mikken',    naam:'Mikken',     kleur:'#16223a', tekst:'#f3f1ea', win:'Iedereen krijgt één poging, op volgorde. De beste krijgt het punt.'},
+  {id:'durven',    naam:'Durven',     kleur:'#233557', tekst:'#f3f1ea', win:'Jij kiest wie het doet. Doet die het echt? Dan is het een punt.'}
+];
+
+var OPDRACHTEN = {
+quiz:[
+ {v:'Hoeveel botten zitten er in één hand?', a:'27'},
+ {v:'Hoeveel toetsen heeft een piano?', a:'88'},
+ {v:'In welk jaar viel de Berlijnse Muur?', a:'1989'},
+ {v:'Hoeveel landen liggen er in Zuid-Amerika?', a:'12'},
+ {v:'Hoeveel ribben heeft een mens?', a:'24, twaalf aan elke kant'},
+ {v:'Hoeveel inwoners heeft Nederland ongeveer?', a:'Ruim 18 miljoen'},
+ {v:'Hoeveel seconden zitten er in een etmaal?', a:'86.400'},
+ {v:'Hoeveel provincies heeft Nederland?', a:'12'},
+ {v:'Hoe hoog is de Eiffeltoren ongeveer, in meters?', a:'330 meter'},
+ {v:'Hoeveel spelers staan er bij een voetbalwedstrijd op het veld, inclusief keepers?', a:'22'},
+ {v:'Hoeveel graden zit er tussen de wijzers van een klok om drie uur?', a:'90 graden'},
+ {v:'Hoeveel kilometer is een marathon, op de meter nauwkeurig?', a:'42,195 km'},
+ {v:'Hoeveel tanden heeft een volwassen mens normaal, inclusief verstandskiezen?', a:'32'},
+ {v:'In welk jaar werd Nederland Europees kampioen voetbal?', a:'1988'},
+ {v:'Hoeveel sterren staan er op de vlag van de Europese Unie?', a:'12'},
+ {v:'Hoeveel weken zitten er in een jaar, afgerond naar beneden?', a:'52'},
+ {v:'Wat is het diepste punt van de oceaan ongeveer, in kilometers?', a:'Bijna 11 kilometer'},
+ {v:'Hoeveel procent van de aarde is bedekt met water?', a:'Ongeveer 71 procent'},
+ {v:'Hoeveel nullen heeft een miljard?', a:'9'},
+ {v:'Hoeveel kleuren zitten er in een regenboog, zoals we hem meestal noemen?', a:'7'}
+],
+wijzen:[
+ {v:'Wie van ons slaapt als eerste in voor de tv?'},
+ {v:'Wie van ons komt het vaakst te laat?'},
+ {v:'Wie van ons zou het langst overleven op een onbewoond eiland?'},
+ {v:'Wie van ons heeft de meeste foto\u2019s op zijn telefoon?'},
+ {v:'Wie van ons zingt het hardst mee in de auto?'},
+ {v:'Wie van ons durft als eerste in koud water?'},
+ {v:'Wie van ons kan het slechtst tegen verliezen?'},
+ {v:'Wie van ons geeft het meeste geld uit aan onzin?'},
+ {v:'Wie van ons zou het snelst een nieuwe taal leren?'},
+ {v:'Wie van ons heeft de meeste ongelezen appjes?'},
+ {v:'Wie van ons rent het hardst weg voor een spin?'},
+ {v:'Wie van ons kan het beste een geheim bewaren?'},
+ {v:'Wie van ons zou het verst komen in een kookwedstrijd?'},
+ {v:'Wie van ons praat het meest aan tafel?'},
+ {v:'Wie van ons is het eerste kwijt waar de autosleutels liggen?'},
+ {v:'Wie van ons zou er het beste uitzien met een snor?'},
+ {v:'Wie van ons wordt het eerst boos bij een gezelschapsspel?'},
+ {v:'Wie van ons zou een dag lang de baas van Nederland moeten zijn?'},
+ {v:'Wie van ons heeft de meeste spullen die nooit gebruikt worden?'},
+ {v:'Wie van ons zou als laatste opstaan bij brandalarm?'}
+],
+uitbeelden:[
+ {v:'Tandarts'},{v:'Zeilen'},{v:'Stofzuigen'},{v:'Bungeejumpen'},{v:'Kapper'},
+ {v:'Pingu\u00efn'},{v:'Sollicitatiegesprek'},{v:'Achtbaan'},{v:'Taart bakken'},{v:'Verhuizen'},
+ {v:'Treinconducteur'},{v:'Yoga'},{v:'Een band plakken'},{v:'Dirigent'},{v:'Schaatsen'},
+ {v:'Een spin in bad'},{v:'Paspoortcontrole'},{v:'Ikea-kast in elkaar zetten'},{v:'Karaoke'},{v:'Een auto duwen'},
+ {v:'Boodschappen met een kapotte tas'},{v:'Vissen'},{v:'Een baby verschonen'},{v:'Tent opzetten in de wind'}
+],
+mikken:[
+ {v:'Sokbal', u:'Rol vijf sokken op. Zet een pan op de grond, drie grote stappen ervandaan. Vijf worpen, de meeste raak wint.', n:'Een pan en vijf sokken'},
+ {v:'Over de rand', u:'Schuif een muntje over de tafel, zo dicht mogelijk bij de rand zonder eraf te vallen. Eraf is af.', n:'Een muntje'},
+ {v:'Prop in de mok', u:'Drie proppen papier, een mok op twee meter. Wie de meeste erin krijgt, wint.', n:'Papier en een mok'},
+ {v:'Dop over tafel', u:'Tik een flessendop vanaf de ene tafelrand zo dicht mogelijk naar de andere, zonder eraf.', n:'Een flessendop'},
+ {v:'Schoen in de doos', u:'Gooi een schoen van achter de bank in een doos of wasmand. Twee pogingen.', n:'Een schoen en een doos'},
+ {v:'Kaarten in de hoed', u:'Vijf speelkaarten in een hoed of pan op een meter afstand. Flippen mag.', n:'Speelkaarten'},
+ {v:'Lepel in het glas', u:'Laat een lepel van ooghoogte in een glas vallen. Drie pogingen.', n:'Een lepel en een glas'},
+ {v:'Blind mikken', u:'Gooi een prop in de prullenbak met je ogen dicht. Eén poging, de dichtstbijzijnde wint.', n:'Een prullenbak'},
+ {v:'Muntje in het bord', u:'Stuiter een muntje op tafel in een bord. Drie pogingen.', n:'Een muntje en een bord'},
+ {v:'Toren omver', u:'Bouw een stapeltje van drie dingen en gooi hem om met een opgerolde sok, van twee meter.', n:'Drie spullen en een sok'},
+ {v:'Pinda vangen', u:'Gooi een nootje of druifje omhoog en vang het met je mond. Drie pogingen.', n:'Iets kleins om te eten'},
+ {v:'Door de benen', u:'Rol een appel of bal door de benen van iemand die wijdbeens staat, van drie meter.', n:'Een appel of bal'}
+],
+durven:[
+ {v:'Doe dertig seconden iemand aan tafel na, zonder te zeggen wie. De rest mag raden.'},
+ {v:'Praat de hele volgende ronde met een zwaar accent naar keuze.'},
+ {v:'Laat de laatste foto in je fotorol zien aan de tafel.'},
+ {v:'Dans twintig seconden alsof er muziek aanstaat, terwijl het stil is.'},
+ {v:'Laat je meest recente zoekopdracht zien.'},
+ {v:'Doe vijftien push-ups, of probeer het in elk geval.'},
+ {v:'Vertel in één minuut een ge\u00eant verhaal over jezelf.'},
+ {v:'Laat iemand van de tafel je haar doen zoals hij wil. Zo blijft het tot het einde van de ronde.'},
+ {v:'Zing het refrein van een liedje dat je leuk vindt, staand.'},
+ {v:'Eet een hap van iets wat de master van tafel voor je uitkiest.'},
+ {v:'Spreek een voicemail in voor de tafel, in je beste Engels.'},
+ {v:'Doe een handstand tegen de muur, of probeer het drie keer.'},
+ {v:'Vertel dertig seconden over je werk alsof je het aan een kleuter uitlegt.'},
+ {v:'Laat de tafel je volgende appje typen. Verstuur het ook.'},
+ {v:'Imiteer een dier naar keuze tot iemand raadt welk dier het is.'},
+ {v:'Vertel welke bijnaam je als kind had, en waarom.'}
+]
+};
+
+/* ---------- staat ---------- */
+var S, SLEUTEL = 'radvanelf.v1';
+
+function nieuw(){
+  return {
+    spelers: PERS.map(function(p,i){ return {i:i, naam:p.naam, punten:0, cadeaus:0}; }),
+    cadeaus: 8, master: 0, ronde: 1, scherm: 'setup',
+    vak: null, opdracht: null, gebruikt: {}, winnaars: [], pakker: null, open: false
+  };
+}
+function bewaar(){ try{ localStorage.setItem(SLEUTEL, JSON.stringify(S)); }catch(e){} }
+function laad(){
+  try{ var r = JSON.parse(localStorage.getItem(SLEUTEL)); if (r && r.spelers && r.spelers.length) return r; }catch(e){}
+  return null;
+}
+
+function trek(vakId){
+  var pool = OPDRACHTEN[vakId];
+  var g = S.gebruikt[vakId] || [];
+  if (g.length >= pool.length) g = [];
+  var vrij = [];
+  for (var i=0;i<pool.length;i++) if (g.indexOf(i) < 0) vrij.push(i);
+  var k = vrij[Math.floor(Math.random()*vrij.length)];
+  g.push(k); S.gebruikt[vakId] = g;
+  return pool[k];
+}
+
+function sp(i){ return S.spelers[i]; }
+function pers(i){ return PERS[S.spelers[i].i % PERS.length]; }
+function masterS(){ return sp(S.master); }
+function anderen(){ var a=[]; for (var i=0;i<S.spelers.length;i++) if (i !== S.master) a.push(i); return a; }
+function volgende(){ return (S.master + 1) % S.spelers.length; }
+
+/* ---------- helpers ---------- */
+function esc(v){ return String(v==null?'':v).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+var app = document.getElementById('app');
+function toon(html){ app.innerHTML = '<div class="scherm fade">' + html + '</div>'; window.scrollTo(0,0); }
+function ga(s){ S.scherm = s; bewaar(); teken(); }
+function bollen(n){ var s='<span class="punten">'; for (var i=0;i<3;i++) s += '<i class="bol'+(i<n?' aan':'')+'"></i>'; return s+'</span>'; }
+function balk(){
+  return '<div class="balk"><span>Ronde '+S.ronde+' \u00b7 '+esc(masterS().naam)+' is master</span>'
+    + '<button type="button" data-ga="stand">Stand</button></div>';
+}
+
+/* ---------- schermen ---------- */
+function setup(){
+  var rijen = S.spelers.map(function(s,i){
+    return '<div class="rij">'+ poppetje(pers(i), 42)
+      + '<span class="nm"><input type="text" data-naam="'+i+'" value="'+esc(s.naam)+'" aria-label="Naam speler '+(i+1)+'"></span>'
+      + (S.spelers.length > 2 ? '<button type="button" data-weg="'+i+'" aria-label="Haal '+esc(s.naam)+' weg" style="color:var(--mist);font-size:22px;padding:6px 10px">\u00d7</button>' : '')
+      + '</div>';
+  }).join('');
+  toon('<div class="kop"><span class="oog">Rad van Elf</span><h1>Wie doen er mee?</h1>'
+    + '<p>De telefoon ligt op tafel en gaat elke ronde naar de master. Verder speel je gewoon in de kamer.</p></div>'
+    + '<div class="body">'
+    + '<span class="label">De spelers</span>' + rijen
+    + (S.spelers.length < 6 ? '<button type="button" class="knop stil" data-erbij="1">Speler erbij</button>' : '')
+    + '<div class="kaart"><span class="label">Cadeaus op de stapel</span>'
+    + '<div class="tel"><button type="button" data-cad="-1" aria-label="Minder cadeaus">\u2212</button>'
+    + '<span class="n">'+S.cadeaus+'</span>'
+    + '<button type="button" data-cad="1" aria-label="Meer cadeaus">+</button>'
+    + '<span class="klein" style="flex:1">Bij drie punten mag je er een pakken. Het spel stopt als de stapel leeg is.</span></div></div>'
+    + '</div>'
+    + '<div class="voet"><button type="button" class="knop" data-start="1">Beginnen</button></div>');
+}
+
+function master(){
+  var m = masterS(), p = pers(S.master), vgIdx = volgende();
+  var volg = S.spelers.map(function(s,i){
+    return '<span class="chip'+(i===S.master?' aan':'')+'">'+esc(s.naam)+'</span>';
+  }).join('');
+  toon('<div class="kop goud" style="flex-direction:row;align-items:center;gap:16px">'
+    + poppetje(p, 74)
+    + '<div><span class="oog">Ronde '+S.ronde+'</span><h1 style="margin-top:4px">'+esc(m.naam)+' is master</h1></div></div>'
+    + '<div class="body">'
+    + '<div class="stap"><i>1</i><div><b>Draai het rad</b><span>Alleen jij hebt de knop.</span></div></div>'
+    + '<div class="stap"><i>2</i><div><b>Lees de opdracht voor</b><span>Die staat alleen op jouw scherm, met het antwoord erbij.</span></div></div>'
+    + '<div class="stap"><i>3</i><div><b>Beslis wie gelijk heeft</b><span>Jouw woord telt. Daarna deelt de telefoon het punt uit.</span></div></div>'
+    + '<div class="kaart"><span class="label">Let op</span>'
+    + '<p class="sterk">Je speelt deze ronde zelf niet mee. Omdat het rondgaat, is dat voor iedereen even vaak.</p></div>'
+    + '<div><span class="label">De beurt gaat zo rond</span><div class="chips" style="margin-top:8px">'+volg+'</div></div>'
+    + '<p class="klein">Na deze ronde is '+esc(sp(vgIdx).naam)+' master.</p>'
+    + '</div>'
+    + '<div class="voet"><button type="button" class="knop" data-ga="rad">Naar het rad</button>'
+    + '<button type="button" class="knop stil" data-ga="stand">Bekijk de stand</button></div>');
+}
+
+function radSvg(){
+  var n = VAKKEN.length, stap = 360/n, s = '';
+  function pt(a, r){ var t=(a-90)*Math.PI/180; return [(160+r*Math.cos(t)).toFixed(2), (160+r*Math.sin(t)).toFixed(2)]; }
+  for (var i=0;i<n;i++){
+    var a0=i*stap, a1=a0+stap, p0=pt(a0,150), p1=pt(a1,150), mid=a0+stap/2;
+    s += '<path d="M160 160L'+p0[0]+' '+p0[1]+'A150 150 0 0 1 '+p1[0]+' '+p1[1]+'Z" fill="'+VAKKEN[i].kleur+'" stroke="#060a12" stroke-width="2"/>';
+    var om = mid > 90 && mid < 270;
+    s += '<g transform="rotate('+((om?mid+180:mid).toFixed(2))+' 160 160)"><text x="160" y="'+(om?268:52)
+      + '" text-anchor="middle" fill="'+VAKKEN[i].tekst
+      + '" font-family="Barlow Condensed,sans-serif" font-size="19" font-weight="800" letter-spacing=".5">'+VAKKEN[i].naam.toUpperCase()+'</text></g>';
+  }
+  s += '<circle cx="160" cy="160" r="34" fill="#060a12" stroke="#f2c14e" stroke-width="2"/><circle cx="160" cy="160" r="9" fill="#f2c14e"/>';
+  return '<svg id="rad" viewBox="0 0 320 320">'+s+'</svg>';
+}
+
+var radHoek = 0, draait = false;
+function rad(){
+  toon(balk()
+    + '<div class="kop"><span class="oog">Jij bent master</span><h1>'+esc(masterS().naam)+' draait</h1>'
+    + '<p>De telefoon kiest het spel. Jij leest het voor aan de andere '+(S.spelers.length-1)+'.</p></div>'
+    + '<div class="body"><div class="radwrap"><div class="rad"><div class="pijl"></div>'+radSvg()+'</div>'
+    + '<p class="uitslag" id="uitslag"></p></div></div>'
+    + '<div class="voet"><button type="button" class="knop" id="draai">Draaien</button></div>');
+  draait = false;
+}
+
+function draaiNu(){
+  if (draait) return;
+  draait = true;
+  var knop = document.getElementById('draai'), el = document.getElementById('rad'), uit = document.getElementById('uitslag');
+  knop.disabled = true; knop.style.opacity = '.5'; uit.textContent = '';
+  var n = VAKKEN.length, stap = 360/n, k = Math.floor(Math.random()*n);
+  var doel = -(k*stap + stap/2), minimaal = radHoek + 360*(4 + Math.floor(Math.random()*3));
+  while (doel < minimaal) doel += 360;
+  radHoek = doel;
+  el.style.transform = 'rotate(' + doel.toFixed(2) + 'deg)';
+  setTimeout(function(){
+    uit.textContent = VAKKEN[k].naam;
+    S.vak = VAKKEN[k].id;
+    S.opdracht = trek(S.vak);
+    S.open = false;
+    bewaar();
+    setTimeout(function(){ ga('opdracht'); }, 850);
+  }, 4700);
+}
+
+function opdracht(){
+  var v = null;
+  for (var i=0;i<VAKKEN.length;i++) if (VAKKEN[i].id === S.vak) v = VAKKEN[i];
+  var o = S.opdracht, body = '';
+
+  if (S.vak === 'quiz'){
+    body = '<span class="label">Lees hardop voor</span><h2 class="opdr">'+esc(o.v)+'</h2>'
+      + '<button type="button" class="verberg" data-open="1" aria-label="Toon of verberg het antwoord">'
+      + '<span class="label g">Het antwoord</span>'
+      + '<span class="wrd'+(S.open?'':' dicht')+'">'+esc(o.a)+'</span></button>'
+      + '<p class="klein">Tik op het antwoord om het te verbergen of te laten zien.</p>';
+  } else if (S.vak === 'wijzen'){
+    body = '<span class="label">Lees hardop voor</span><h2 class="opdr">'+esc(o.v)+'</h2>'
+      + '<div class="kaart"><span class="label">Zo doe je het</span>'
+      + '<p class="sterk">Tel af vanaf drie. Iedereen wijst tegelijk iemand aan \u2014 jezelf mag niet.</p></div>';
+  } else if (S.vak === 'uitbeelden'){
+    body = '<div class="kaart"><span class="label">Geef de telefoon aan \u00e9\u00e9n speler</span>'
+      + '<p class="sterk">Kies iemand uit, laat alleen hem het woord zien en geef de telefoon weer terug.</p></div>'
+      + '<button type="button" class="verberg" data-open="1" aria-label="Toon of verberg het woord" style="justify-content:center;padding:26px 17px">'
+      + '<span class="wrd'+(S.open?'':' dicht')+'" style="font-size:40px">'+esc(o.v)+'</span></button>'
+      + '<p class="klein">Tik om te tonen. Tik weer om te verbergen.</p>';
+  } else if (S.vak === 'mikken'){
+    body = '<span class="label">Lees hardop voor</span><h2 class="opdr">'+esc(o.v)+'</h2>'
+      + '<p class="sterk">'+esc(o.u)+'</p>'
+      + '<div class="chips"><span class="chip">Nodig: '+esc(o.n)+'</span></div>';
+  } else {
+    body = '<span class="label">Lees hardop voor</span><h2 class="opdr" style="font-size:clamp(24px,6.4vw,32px)">'+esc(o.v)+'</h2>';
+  }
+
+  toon(balk()
+    + '<div class="kop goud"><span class="oog">Vak \u00b7 '+esc(v.naam)+'</span>'
+    + '<h1 style="font-size:clamp(28px,7vw,36px)">'+(S.vak==='uitbeelden'?'Uitbeelden':'Alleen jij ziet dit')+'</h1></div>'
+    + '<div class="body">' + body
+    + '<div class="kaart"><span class="label">Wanneer is het een punt</span><p class="sterk">'+esc(v.win)+'</p></div>'
+    + '</div>'
+    + '<div class="voet"><button type="button" class="knop" data-ga="punt">Ik beslis</button>'
+    + '<button type="button" class="knop stil" data-ga="rad">Nog een keer draaien</button></div>');
+}
+
+function punt(){
+  var rijen = anderen().map(function(i){
+    var s = sp(i), aan = S.winnaars.indexOf(i) >= 0;
+    return '<button type="button" class="rij" data-win="'+i+'" aria-pressed="'+(aan?'true':'false')+'">'
+      + poppetje(pers(i), 38)
+      + '<span class="nm"><b>'+esc(s.naam)+'</b><span class="sub">'+s.punten+' van 3 \u00b7 '+s.cadeaus+' cadeau'+(s.cadeaus===1?'':'s')+'</span></span>'
+      + bollen(s.punten) + '</button>';
+  }).join('');
+  toon(balk()
+    + '<div class="kop"><span class="oog">Jij bent master</span><h1>Wie had gelijk?</h1>'
+    + '<p>Tik aan wie het punt krijgt. Je mag er ook twee aantikken.</p></div>'
+    + '<div class="body">' + rijen
+    + '<button type="button" class="knop stil" data-win="-1">Niemand, geen punt</button>'
+    + '</div>'
+    + '<div class="voet"><button type="button" class="knop" data-deel="1">'
+    + (S.winnaars.length ? 'Punt erbij' : 'Verder zonder punt') + '</button></div>');
+}
+
+function deelUit(){
+  for (var k=0;k<S.winnaars.length;k++) sp(S.winnaars[k]).punten++;
+  var pakker = null;
+  for (var i=0;i<S.spelers.length;i++) if (sp(i).punten >= 3){ pakker = i; break; }
+  S.winnaars = [];
+  if (pakker !== null && S.cadeaus > 0){ S.pakker = pakker; ga('pakken'); }
+  else { volgendeRonde(); }
+}
+
+function pakken(){
+  var i = S.pakker, s = sp(i);
+  toon('<div class="kop goud"><span class="oog">Drie punten</span>'
+    + '<h1 style="font-size:clamp(40px,11vw,54px);line-height:.98">'+esc(s.naam)+',<br>jij mag pakken</h1></div>'
+    + '<div class="body" style="align-items:center;justify-content:center;text-align:center;gap:18px">'
+    + poppetje(pers(i), 150)
+    + '<p class="sterk" style="max-width:320px">Loop naar de stapel en kies er een uit. Daarna sta je weer op nul en gaat het gewoon door.</p>'
+    + '<div class="kaart" style="width:100%"><span class="label">Nog op de stapel</span>'
+    + '<div class="cadeaus" style="margin-top:6px">' + new Array(S.cadeaus+1).join('<i></i>') + '</div></div>'
+    + '</div>'
+    + '<div class="voet"><button type="button" class="knop" data-gepakt="1">Ik heb er een</button></div>');
+}
+
+function volgendeRonde(){
+  if (S.cadeaus <= 0){ ga('einde'); return; }
+  S.master = volgende(); S.ronde++; S.vak = null; S.opdracht = null; S.open = false;
+  ga('stand');
+}
+
+function stand(){
+  var lijst = S.spelers.map(function(s,i){ return {i:i, s:s}; });
+  lijst.sort(function(a,b){ return (b.s.cadeaus - a.s.cadeaus) || (b.s.punten - a.s.punten); });
+  var rijen = lijst.map(function(r){
+    var s = r.s, isM = r.i === S.master;
+    return '<div class="rij"'+(isM?' style="background:var(--vlak2);border-color:rgba(242,193,78,.5)"':'')+'>'
+      + poppetje(pers(r.i), 38)
+      + '<span class="nm"><b>'+esc(s.naam)+'</b><span class="sub">'
+      + (s.cadeaus ? s.cadeaus+' cadeau'+(s.cadeaus===1?'':'s') : 'nog geen cadeau')
+      + (isM ? ' \u00b7 master' : '') + '</span></span>'
+      + bollen(s.punten) + '</div>';
+  }).join('');
+  toon('<div class="kop"><span class="oog">Na ronde '+(S.ronde - (S.scherm==='stand'?1:0))+'</span><h1>De stand</h1></div>'
+    + '<div class="body">' + rijen
+    + '<div><span class="label">Nog op de stapel</span><div class="cadeaus" style="margin-top:8px">'
+    + new Array(S.cadeaus+1).join('<i></i>') + '</div></div>'
+    + '<div class="kaart licht"><span class="label g">Nu aan de beurt</span>'
+    + '<p class="sterk">'+esc(masterS().naam)+' is master. Geef de telefoon door.</p></div>'
+    + '</div>'
+    + '<div class="voet"><button type="button" class="knop" data-ga="master">Volgende ronde</button>'
+    + '<button type="button" class="knop stil" data-opnieuw="1">Nieuw spel</button></div>');
+}
+
+function einde(){
+  var lijst = S.spelers.map(function(s,i){ return {i:i, s:s}; });
+  lijst.sort(function(a,b){ return (b.s.cadeaus - a.s.cadeaus) || (b.s.punten - a.s.punten); });
+  var rijen = lijst.map(function(r, n){
+    return '<div class="rij"'+(n===0?' style="background:var(--vlak2);border-color:var(--goud)"':'')+'>'
+      + poppetje(pers(r.i), 38)
+      + '<span class="nm"><b>'+esc(r.s.naam)+'</b><span class="sub">'
+      + (r.s.cadeaus ? r.s.cadeaus+' cadeau'+(r.s.cadeaus===1?'':'s') : 'geen cadeau') + '</span></span>'
+      + '<span style="font-family:var(--dis);font-size:26px;font-weight:800;color:'+(n===0?'var(--goud)':'var(--mist)')+'">'+(n+1)+'</span>'
+      + '</div>';
+  }).join('');
+  toon('<div class="kop goud"><span class="oog">De stapel is leeg</span><h1>Dat was het</h1>'
+    + '<p>Na '+S.ronde+' rondes. Bedankt voor het spelen.</p></div>'
+    + '<div class="body">' + rijen + '</div>'
+    + '<div class="voet"><button type="button" class="knop" data-opnieuw="1">Nog een keer</button></div>');
+}
+
+/* ---------- tekenen ---------- */
+function teken(){
+  var s = S.scherm;
+  if (s === 'setup') setup();
+  else if (s === 'master') master();
+  else if (s === 'rad') rad();
+  else if (s === 'opdracht') opdracht();
+  else if (s === 'punt') punt();
+  else if (s === 'pakken') pakken();
+  else if (s === 'stand') stand();
+  else if (s === 'einde') einde();
+  else setup();
+}
+
+/* ---------- klikken ---------- */
+document.addEventListener('click', function(e){
+  var t;
+  if ((t = e.target.closest('[data-ga]'))){
+    var naar = t.getAttribute('data-ga');
+    if (naar === 'punt') S.winnaars = [];
+    ga(naar); return;
+  }
+  if ((t = e.target.closest('[data-erbij]'))){
+    if (S.spelers.length < 6){
+      var vrij = [];
+      for (var i=0;i<PERS.length;i++){
+        var bezet = false;
+        for (var j=0;j<S.spelers.length;j++) if (S.spelers[j].i === i) bezet = true;
+        if (!bezet) vrij.push(i);
+      }
+      var k = vrij.length ? vrij[0] : S.spelers.length % PERS.length;
+      S.spelers.push({i:k, naam:PERS[k].naam, punten:0, cadeaus:0});
+      bewaar(); teken();
+    }
+    return;
+  }
+  if ((t = e.target.closest('[data-weg]'))){
+    if (S.spelers.length > 2){ S.spelers.splice(+t.getAttribute('data-weg'), 1); bewaar(); teken(); }
+    return;
+  }
+  if ((t = e.target.closest('[data-cad]'))){
+    S.cadeaus = Math.max(1, Math.min(30, S.cadeaus + (+t.getAttribute('data-cad'))));
+    bewaar(); teken(); return;
+  }
+  if (e.target.closest('[data-start]')){
+    S.master = 0; S.ronde = 1; S.gebruikt = {};
+    for (var q=0;q<S.spelers.length;q++){ S.spelers[q].punten = 0; S.spelers[q].cadeaus = 0; }
+    ga('master'); return;
+  }
+  if (e.target.closest('#draai')){ draaiNu(); return; }
+  if (e.target.closest('[data-open]')){
+    S.open = !S.open; bewaar();
+    var w = document.querySelector('.verberg .wrd');
+    if (w) w.classList.toggle('dicht', !S.open);
+    return;
+  }
+  if ((t = e.target.closest('[data-win]'))){
+    var w2 = +t.getAttribute('data-win');
+    if (w2 < 0) S.winnaars = [];
+    else {
+      var p = S.winnaars.indexOf(w2);
+      if (p >= 0) S.winnaars.splice(p,1); else S.winnaars.push(w2);
+    }
+    bewaar(); punt(); return;
+  }
+  if (e.target.closest('[data-deel]')){ deelUit(); return; }
+  if (e.target.closest('[data-gepakt]')){
+    sp(S.pakker).cadeaus++; sp(S.pakker).punten = 0; S.cadeaus--; S.pakker = null;
+    bewaar(); volgendeRonde(); return;
+  }
+  if (e.target.closest('[data-opnieuw]')){
+    if (confirm('Nieuw spel beginnen? De stand gaat weg.')){ S = nieuw(); bewaar(); teken(); }
+    return;
+  }
+});
+
+document.addEventListener('input', function(e){
+  var t = e.target.closest('[data-naam]');
+  if (!t) return;
+  S.spelers[+t.getAttribute('data-naam')].naam = t.value.slice(0,16);
+  bewaar();
+});
+
+S = laad() || nieuw();
+if (S.scherm === 'pakken' && S.pakker === null) S.scherm = 'stand';
+teken();
+})();
+</script>
+</body>
+</html>
