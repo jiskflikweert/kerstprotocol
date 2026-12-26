@@ -123,8 +123,8 @@ input[type=text]{width:100%;font:inherit;font-weight:700;background:var(--vlak);
 @keyframes pknip{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
 @keyframes parm{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
 @keyframes pstaart{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(7deg)}}
-.tb{font-family:var(--dis);font-size:clamp(26px,7.2vw,36px);font-weight:800;line-height:1.32;display:flex;flex-wrap:wrap;gap:2px 4px}
-.tb .w{border-radius:7px;padding:1px 5px;transition:background .1s linear,color .1s linear}
+.tb{font-family:var(--dis);font-size:clamp(23px,6.2vw,34px);font-weight:800;line-height:1.5;overflow-wrap:anywhere;word-break:break-word}
+.tb .w{border-radius:7px;padding:1px 4px;overflow-wrap:anywhere;transition:background .1s linear,color .1s linear}
 .tb .w.aan{background:var(--goud);color:var(--op)}
 .tb .w.was{color:var(--mist)}
 .lijst{display:grid;gap:8px}
@@ -412,46 +412,51 @@ var VAKKEN = [
 ];
 
 var TONGBREKERS = [
-"De kat krabt de krullen van de trap.",
-"Liesje leerde Lotje lopen langs de lange Lindenlaan.",
-"Als een potvis in een pispot pist, zit de pispot vol met potvispis.",
-"De koetsier poetst de postkoets met postkoetspoets.",
-"Achtentachtig prachtige grachten.",
-"Moeder sneed zeven scheve sneden brood.",
-"Frisse vissers vissen frisse vissen.",
-"Zeven Scheveningse zeelui zeilden over zeven zeeen.",
-"Wim weet waar wij wonen, wij weten waar Wim woont.",
-"Tien tamme tortelduiven tikten tegen tien tinnen tonnen.",
-"Pietje Puk plukt pruimen. Plukt Pietje Puk pruimen?",
-"Als vliegen achter vliegen vliegen, vliegen vliegen vliegensvlug.",
-"Grote grijze geiten grazen graag in groene gaarden.",
-"Vier vlotte vlinders vlogen vlug voorbij.",
-"Zes Zaanse zagen zagen zes Zaanse huizen.",
-"Bakker Bakker bakt bruine broodjes bij de brug.",
-"De dikke dokter Dirk dompelde dertien dadels.",
-"Knappe kapper Knapen knipt knap, maar zijn knecht knipt nog knapper.",
-"Een rooie rok met rooie stippen, een rooie rok met rooie strikken.",
-"Spaanse spionnen sponnen spinnenwebben.",
-"Chinese kinderen kijken in de kieren van de kerk.",
-"Schipper Schuurman schuurt het schuine schip.",
-"De snelle sneltrein snelde snel langs Schiedam.",
-"Negen nijdige neushoorns nipten nerveus.",
-"Twaalf tweedehands trompetten tetterden tegelijk.",
-"Lastig is het lezen van lastig geschreven letters.",
-"Stientje sliep slecht in Stiens.",
-"Mieke maakte maandag maar matig mooie mandjes.",
-"Drie droge droppen in een droge doos.",
-"Willem Wever wilde wel weten wie wanneer wat wist.",
-"Smalle smurrie smeert smerig op smalle smoelen.",
-"Rare rode rakkers rennen rondjes rond de ruine.",
-"Brave Bram braadt bruine bonen bij Berend.",
-"Kleine kinderen kunnen klaar kraakhelder klappen.",
-"Honderd hongerige hamsters happen heel hard.",
-"Gerrit gaf Grietje graag gele geraniums.",
-"Vijf vieze vliegen vlogen vlug van Vlissingen.",
-"Praatzieke papegaaien praten prachtig prietpraat.",
-"Trees trok twintig touwen tegelijk tussen twee torens.",
-"Sjaak schoot scheef, Sjaan schopte scherp."
+"Wij smachten naar achtentachtig prachtige nachten bij achtentachtig prachtige grachten.",
+"De koetsier poetst de postkoets met postkoetspoets, want postkoetspoets poetst postkoetsen prachtig.",
+"Het schapenscheerdersschaap scheert scheve schapen met een scherpe schapenschaar.",
+"Scheve Sjaak schopte scherpe scherven scheef, terwijl Sjaan schuin schuifelend schaatste.",
+"De knecht knakt knappende knoken terwijl de knaap knellende knopen knoopt.",
+"Zeven Zwitserse zwervers zwalkten zwetend en zwijgend langs zeven Zwolse zwembaden.",
+"Spiksplinternieuwe splinterspitse spijkers splijten spierwitte spanten.",
+"Als een potvis in een pispot pist, pist de pispotpotvis de pispot potvispisnat.",
+"De stoere struise struikrover struikelde struikelend over struise struikrovers.",
+"Kapper Knaap knipt knap, maar knechtje Knak knipt knapper dan kapper Knaap knippen kan.",
+"De nachtwacht wacht acht nachten op acht wachters met acht wachtlantaarns.",
+"Als wasbeerwassers wasberen wassen, wassen wasberen wasbeerwassers waarschijnlijk niet.",
+"Stijfselstampers stampten stijfsel stevig in stoffige stijfselstampvaten.",
+"Twintig twijfelende tweelingzussen twistten twee tellen over twaalf tweedehands trompetten.",
+"Knakworstknakkers knakken knakworsten knakkend in knusse knakworstkraampjes.",
+"Schele Sjef schepte scheepsschroeven in schemerige scheepswerfschuren.",
+"Het gesmolten smeltsel smeulde smerig in de smalle smeltsmidse.",
+"De plaatselijke plantsoenplanner plantte plotseling plompe planten in plassen.",
+"Een krasse kraai kraste krakend kromme krassen in de krijtrotsen.",
+"Trouwe trambestuurders trokken traag twintig trillende tramstellen tegelijk.",
+"Slobberende slobkousen slobberen slordig langs slonzige slaapzaalsloffen.",
+"Vlugge vlieger Vlo vloog vluchtig voorbij vijf vlugge vlindervleugels.",
+"Lastige lispelende leerlingen lazen lusteloos lange lastige leesletters.",
+"Schipper Schuurman schuurde schuin het schuine scheepsschot van zijn schuit.",
+"Brugwachter Bram bewaakt brede Brugse bruggen, maar Brugse brugwachters bewaken bredere bruggen.",
+"Flappende flamingo's flaneerden fladderend door flauwe flessengroene flarden.",
+"Zes zware zakken zand zakten zuchtend in het zompige zuidelijke zandzakkenzand.",
+"Prachtige prentbriefkaarten pronkten preuts op prins Pieters prikbord.",
+"Slimme slakken slurpten slijmerig slablaadjes langs slaperige slootkanten.",
+"Grietje greep gretig grove grijze grindkorrels uit Gerrits grauwe grindgroeve.",
+"Wie weet waarom wij wekelijks weer willen weten wat wij allang wisten?",
+"Drie dronken dromedarissen dribbelden dromerig door droge Drentse dreven.",
+"Stoere stuurlui stuurden stuurs sturende stoomsleepboten stroomopwaarts.",
+"Blauwe bloesemblaadjes blonken blinkend boven blauwgeblokte bloembakken.",
+"De dief dook duizelig het donkere doornige doolhof door.",
+"Zuster Zus zat zuchtend zeven zure zuurstokken stuk te zuigen.",
+"Pratende papegaaien praten prompt alle prietpraat prachtig na.",
+"Gierige gieren gierden gierend door gortdroge gierstvelden.",
+"Vier vieze vrachtrijders vervoerden vrijdag vijfentwintig volle vaten vruchtensap.",
+"Het stugge struikgewas schuurde stug langs de stugste struikgewassen.",
+"De gladde glazenwasser gleed gluiperig langs glanzende glazen glasgevels.",
+"Krakende krukken kraakten krakend onder kreupele kroegklanten.",
+"Zeventien zenuwachtige zeemeerminnen zwommen zingend in de zinderende Zuiderzee.",
+"Smalle smokkelaars smokkelden smakelijke smeerkaas in smoezelige smalspoorwagons.",
+"Driftige drammers dramden drie dagen door over drassige Drentse drempels."
 ];
 
 var OPDRACHTEN = {
@@ -826,7 +831,7 @@ function opdracht(){
       + '<p class="sterk">Tel af vanaf drie. Iedereen wijst tegelijk iemand aan \u2014 jezelf mag niet.</p></div>';
   } else if (S.vak === 'tongbreker'){
     body = '<span class="label">Lees hardop voor</span>'
-      + '<div class="tb">' + o.v.split(' ').map(function(w){ return '<span class="w">' + esc(w) + '</span>'; }).join('') + '</div>'
+      + '<div class="tb">' + o.v.split(' ').map(function(w){ return '<span class="w">' + esc(w) + '</span>'; }).join(' ') + '</div>'
       + '<button type="button" class="knop stil" data-tempo="1">Speel hem af</button>'
       + '<p class="klein" id="tbtel">Hij loopt ' + TEMPO_KEER + ' keer achter elkaar mee op het hoogste tempo.</p>'
       + '<div class="kaart"><span class="label">Wijs iemand aan</span>'
@@ -855,8 +860,8 @@ function opdracht(){
   }
 
   toon(balk()
-    + '<div class="kop" style="background:'+v.kleur+';color:'+v.tekst+';border-bottom:0;flex-direction:row;align-items:center;justify-content:space-between;gap:12px">'
-    + '<h1 style="font-size:clamp(28px,7.4vw,36px)">'+esc(v.naam)+'</h1>'
+    + '<div class="kop" style="background:'+v.kleur+';color:'+v.tekst+';border-bottom:0;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">'
+    + '<h1 style="font-size:clamp(28px,7.4vw,36px);min-width:0">'+esc(v.naam)+'</h1>'
     + '<span style="background:rgba(0,0,0,.26);border-radius:20px;padding:6px 13px;font-size:13px;font-weight:700">'
     + (S.vak === 'uitbeelden' ? 'Jij beeldt uit' : (S.vak === 'dichtbij' || S.vak === 'weten') ? 'Antwoord alleen voor jou' : 'Lees voor aan tafel')
     + '</span></div>'
