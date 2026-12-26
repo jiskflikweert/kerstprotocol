@@ -157,12 +157,12 @@ input[type=text]{width:100%;font:inherit;font-weight:700;background:var(--vlak);
 
 /* ---------- personages ---------- */
 var PERS = [
- {naam:'Anne',      leeftijd:'jong',  huid:'#f7d7bb', haar:'#a9682e', stijl:'lang',   trui:['#e86a7c','#a2364d'], kleur:'#e86a7c', nr:1},
- {naam:'Sven',      leeftijd:'jong',  huid:'#f7d7bb', haar:'#e0b14a', stijl:'kort',   trui:['#36a35a','#17522d'], kleur:'#36a35a', nr:2},
- {naam:'Trudy',     leeftijd:'ouder', huid:'#efc69c', haar:'#efe7da', stijl:'bob',    trui:['#f4f2ea','#b3b0a6'], kleur:'#e8e6de', nr:3, bril:true, donkernr:true},
- {naam:'Jean-Marc', leeftijd:'ouder', huid:'#efc69c', haar:'#9a9a9a', stijl:'kort',   trui:['#5a8fdd','#25447c'], kleur:'#5a8fdd', nr:4},
- {naam:'Lynn',      leeftijd:'kind',  huid:'#f7d7bb', haar:'#e0b14a', stijl:'staart', trui:['#deb173','#946b31'], kleur:'#deb173', nr:5},
- {naam:'Jisk',      leeftijd:'kind',  huid:'#f7d7bb', haar:'#c89a4e', stijl:'kuif',   trui:['#ffd271','#c08f24'], kleur:'#ffd271', nr:6, donkernr:true}
+ {naam:'Anne',      leeftijd:'jong',  huid:'#f6d5b8', haar:'#9c7547', stijl:'golf',      trui:['#33333c','#1b1b22'], kleur:'#c9a06a', nr:1},
+ {naam:'Sven',      leeftijd:'jong',  huid:'#f4d3b4', haar:'#c9a150', stijl:'warkuif',   trui:['#2f7d46','#17522d'], kleur:'#3b9d5c', nr:2},
+ {naam:'Trudy',     leeftijd:'ouder', huid:'#eec6a0', haar:'#e6c87f', stijl:'kortblond', trui:['#f4f2ea','#c3c0b6'], kleur:'#e8e6de', nr:3, bril:true, donkernr:true, bw:54},
+ {naam:'Jean-Marc', leeftijd:'ouder', huid:'#eec6a0', haar:'#a3a3a3', stijl:'kort',      trui:['#2a4a7d','#172f52'], kleur:'#5a8fdd', nr:4, lach:true},
+ {naam:'Lynn',      leeftijd:'jong',  huid:'#f6d5b8', haar:'#ddb765', stijl:'knot',      trui:['#d9b98a','#a98a5d'], kleur:'#d9b98a', nr:5, zonbril:true},
+ {naam:'Jisk',      leeftijd:'jong',  huid:'#f2cfae', haar:'#8f6c45', stijl:'kort',      trui:['#e6ddc6','#b8ad90'], kleur:'#e6ddc6', nr:6, baard:true, donkernr:true}
 ];
 
 var LEEFTIJD = {
@@ -182,11 +182,16 @@ var uid = 0;
 function poppetje(p, breedte){
   var u = 'p' + (++uid), L = LEEFTIJD[p.leeftijd] || LEEFTIJD.jong;
   var hoog = Math.round(breedte * 128 / 100);
-  var cy = L.cy, hx = L.hx, hy = L.hy, bw = L.bw, by = L.by;
+  var cy = L.cy, hx = L.hx, hy = L.hy, bw = p.bw || L.bw, by = L.by;
   var bx = 50 - bw / 2, bx2 = 50 + bw / 2;
   var huid = p.huid, haar = p.haar, hd = schaduw(haar, 0.72);
-  var vert = cy - hy * 1.8, lijn = cy - hy * 0.46;
-  var zij = (p.stijl === 'bob') ? cy + hy * 0.45 : (p.stijl === 'lang' ? cy + hy * 0.3 : cy + 2);
+  var kortHaar = (p.stijl === 'kort' || p.stijl === 'kortblond' || p.stijl === 'warkuif');
+  var vert = cy - hy * 1.8, lijn = cy - hy * (kortHaar ? 0.66 : 0.5);
+  var zij = (p.stijl === 'bob') ? cy + hy * 0.45
+    : (p.stijl === 'lang') ? cy + hy * 0.3
+    : (p.stijl === 'golf') ? cy + hy * 0.4
+    : (p.stijl === 'kortblond') ? cy - hy * 0.08
+    : cy + 2;
   var dl = (p.nr || 1) * 0.43;
   var S = [];
 
@@ -196,9 +201,11 @@ function poppetje(p, breedte){
   S.push('<ellipse cx="50" cy="125" rx="' + (bw * 0.5).toFixed(0) + '" ry="4" fill="#000" opacity="0.4"/>');
   S.push('<g class="lijf" style="animation-delay:-' + dl.toFixed(2) + 's">');
 
-  if (p.stijl === 'lang')
-    S.push('<rect x="' + (50 - hx - 6) + '" y="' + (cy - 8) + '" width="13" height="' + (by + 20 - cy + 8) + '" rx="6.5" fill="' + hd + '"/>'
-      + '<rect x="' + (50 + hx - 7) + '" y="' + (cy - 8) + '" width="13" height="' + (by + 20 - cy + 8) + '" rx="6.5" fill="' + hd + '"/>');
+  if (p.stijl === 'lang' || p.stijl === 'golf') {
+    var ach = (p.stijl === 'golf' ? by + 1 : by + 20) - cy + 8;
+    S.push('<rect x="' + (50 - hx - 6) + '" y="' + (cy - 8) + '" width="13" height="' + ach + '" rx="6.5" fill="' + hd + '"/>'
+      + '<rect x="' + (50 + hx - 7) + '" y="' + (cy - 8) + '" width="13" height="' + ach + '" rx="6.5" fill="' + hd + '"/>');
+  }
 
   S.push('<g class="arm l" style="animation-delay:-' + (dl + 0.6).toFixed(2) + 's">'
     + '<rect x="' + (bx - 7) + '" y="' + (by + 4) + '" width="11" height="' + (126 - by - 14) + '" rx="5.5" fill="' + p.trui[1] + '"/>'
@@ -220,6 +227,11 @@ function poppetje(p, breedte){
   var oy = cy + 3, ox = hx * 0.42;
   S.push('<ellipse cx="' + (50 - hx * 0.62) + '" cy="' + (oy + 9) + '" rx="' + L.blos + '" ry="' + (L.blos * 0.6) + '" fill="#e0756c" opacity="0.32"/>'
     + '<ellipse cx="' + (50 + hx * 0.62) + '" cy="' + (oy + 9) + '" rx="' + L.blos + '" ry="' + (L.blos * 0.6) + '" fill="#e0756c" opacity="0.32"/>');
+  if (p.baard)
+    S.push('<path d="M' + (50 - hx + 0.5) + ' ' + (oy + 2) + ' Q' + (50 - hx + 1) + ' ' + (cy + hy + 2) + ' 50 ' + (cy + hy + 2)
+      + ' Q' + (50 + hx - 1) + ' ' + (cy + hy + 2) + ' ' + (50 + hx - 0.5) + ' ' + (oy + 2)
+      + ' Q50 ' + (oy + 13) + ' ' + (50 - hx + 0.5) + ' ' + (oy + 2) + ' Z" fill="' + haar + '" opacity="0.5"/>'
+      + '<path d="M' + (50 - 7) + ' ' + (oy + 12) + ' Q50 ' + (oy + 9) + ' ' + (50 + 7) + ' ' + (oy + 12) + ' Q50 ' + (oy + 15.5) + ' ' + (50 - 7) + ' ' + (oy + 12) + ' Z" fill="' + haar + '" opacity="0.55"/>');
   S.push('<g class="ogen" style="animation-delay:-' + (dl * 1.7).toFixed(2) + 's">'
     + '<ellipse cx="' + (50 - ox) + '" cy="' + oy + '" rx="' + L.oog + '" ry="' + (L.oog * 1.18) + '" fill="#fff"/>'
     + '<ellipse cx="' + (50 + ox) + '" cy="' + oy + '" rx="' + L.oog + '" ry="' + (L.oog * 1.18) + '" fill="#fff"/>'
@@ -230,7 +242,11 @@ function poppetje(p, breedte){
   S.push('<path d="M' + (50 - ox - 6) + ' ' + (oy - L.oog - 3) + ' Q' + (50 - ox) + ' ' + (oy - L.oog - 6) + ' ' + (50 - ox + 6) + ' ' + (oy - L.oog - 3) + '" stroke="' + hd + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
     + '<path d="M' + (50 + ox - 6) + ' ' + (oy - L.oog - 3) + ' Q' + (50 + ox) + ' ' + (oy - L.oog - 6) + ' ' + (50 + ox + 6) + ' ' + (oy - L.oog - 3) + '" stroke="' + hd + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>');
   S.push('<path d="M' + (50 - 1.5) + ' ' + (oy + 7) + ' Q51 ' + (oy + 11) + ' ' + (50 + 2.5) + ' ' + (oy + 9.5) + '" stroke="#00000055" stroke-width="2" fill="none" stroke-linecap="round"/>');
-  S.push('<path d="M' + (50 - 8) + ' ' + (oy + 15) + ' Q50 ' + (oy + 22) + ' ' + (50 + 8) + ' ' + (oy + 15) + '" stroke="#8c4b45" stroke-width="2.8" fill="none" stroke-linecap="round"/>');
+  if (p.lach)
+    S.push('<path d="M' + (50 - 10) + ' ' + (oy + 14) + ' Q50 ' + (oy + 25) + ' ' + (50 + 10) + ' ' + (oy + 14) + ' Z" fill="#7d3f3a"/>'
+      + '<path d="M' + (50 - 8.8) + ' ' + (oy + 14.8) + ' Q50 ' + (oy + 19.4) + ' ' + (50 + 8.8) + ' ' + (oy + 14.8) + ' Z" fill="#fbf7f0"/>');
+  else
+    S.push('<path d="M' + (50 - 8) + ' ' + (oy + 15) + ' Q50 ' + (oy + 22) + ' ' + (50 + 8) + ' ' + (oy + 15) + '" stroke="#8c4b45" stroke-width="2.8" fill="none" stroke-linecap="round"/>');
   if (p.leeftijd === 'ouder')
     S.push('<path d="M' + (50 - hx * 0.7) + ' ' + (oy + 12) + ' q3 4 1 7" stroke="#00000022" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
       + '<path d="M' + (50 + hx * 0.7) + ' ' + (oy + 12) + ' q-3 4 -1 7" stroke="#00000022" stroke-width="1.6" fill="none" stroke-linecap="round"/>');
@@ -243,6 +259,47 @@ function poppetje(p, breedte){
     S.push('<rect x="' + (50 - hx - 5) + '" y="' + (cy - 10) + '" width="12" height="' + (hy + 16) + '" rx="6" fill="' + haar + '"/>'
       + '<rect x="' + (50 + hx - 7) + '" y="' + (cy - 10) + '" width="12" height="' + (hy + 16) + '" rx="6" fill="' + haar + '"/>');
 
+  if (p.stijl === 'golf') {
+    var gl = hy + 14, gt = cy - hy * 0.2;
+    S.push('<rect x="' + (50 - hx - 4) + '" y="' + gt + '" width="13" height="' + gl + '" rx="6.5" fill="' + haar + '"/>'
+      + '<rect x="' + (50 + hx - 9) + '" y="' + gt + '" width="13" height="' + gl + '" rx="6.5" fill="' + haar + '"/>'
+      + '<ellipse cx="' + (50 - hx + 2.5) + '" cy="' + (gt + gl - 1) + '" rx="9" ry="7" fill="' + haar + '"/>'
+      + '<ellipse cx="' + (50 + hx - 2.5) + '" cy="' + (gt + gl - 1) + '" rx="9" ry="7" fill="' + haar + '"/>'
+      + '<path d="M' + (50 - hx + 3) + ' ' + (lijn + 2) + ' Q50 ' + (lijn - 4) + ' ' + (50 + hx - 3) + ' ' + (lijn + 2) + '" stroke="' + hd + '" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.5"/>');
+  }
+
+  if (p.stijl === 'warkuif')
+    S.push('<path d="M' + (50 - hx - 1) + ' ' + (lijn + 5) + ' C' + (50 - hx - 2) + ' ' + (lijn - 9) + ' ' + (50 - 8) + ' ' + (lijn - 15) + ' ' + (50 + 4) + ' ' + (lijn - 12)
+      + ' C' + (50 + hx - 4) + ' ' + (lijn - 9) + ' ' + (50 + hx + 3) + ' ' + (lijn - 5) + ' ' + (50 + hx + 1) + ' ' + (lijn + 4)
+      + ' C' + (50 + hx - 6) + ' ' + (lijn - 3) + ' ' + (50 - hx + 6) + ' ' + (lijn - 2) + ' ' + (50 - hx - 1) + ' ' + (lijn + 5) + ' Z" fill="' + haar + '"/>'
+      + '<path d="M' + (50 - 7) + ' ' + (lijn - 1) + ' Q' + (50 + 1) + ' ' + (lijn - 9) + ' ' + (50 + 11) + ' ' + (lijn - 4) + '" stroke="' + hd + '" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.75"/>'
+      + '<path d="M' + (50 - 13) + ' ' + (lijn + 1) + ' Q' + (50 - 6) + ' ' + (lijn - 6) + ' ' + (50 + 2) + ' ' + (lijn - 3) + '" stroke="' + hd + '" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.6"/>');
+
+  if (p.stijl === 'kort')
+    S.push('<path d="M' + (50 - hx * 0.55) + ' ' + (lijn + 2) + ' Q' + (50 - hx * 0.2) + ' ' + (cy - hy * 0.95) + ' ' + (50 + hx * 0.5) + ' ' + (cy - hy * 0.86) + '" stroke="' + hd + '" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.6"/>'
+      + '<path d="M' + (50 - hx + 3) + ' ' + (lijn + 3) + ' Q' + (50 - hx * 0.4) + ' ' + (lijn - 3) + ' ' + (50 + 4) + ' ' + (lijn + 1) + '" stroke="' + hd + '" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.45"/>');
+
+  if (p.stijl === 'kortblond')
+    S.push('<path d="M' + (50 - hx - 1) + ' ' + (lijn + 5) + ' C' + (50 - hx + 1) + ' ' + (lijn - 7) + ' ' + (50 + hx - 13) + ' ' + (lijn - 9) + ' ' + (50 + hx + 1) + ' ' + (lijn - 1)
+      + ' C' + (50 + hx - 5) + ' ' + (lijn + 4) + ' ' + (50 - hx + 9) + ' ' + (lijn + 8) + ' ' + (50 - hx - 1) + ' ' + (lijn + 5) + ' Z" fill="' + haar + '"/>'
+      + '<path d="M' + (50 - hx + 3) + ' ' + (lijn + 1) + ' Q' + (50 - 2) + ' ' + (lijn - 5) + ' ' + (50 + hx - 4) + ' ' + (lijn + 1) + '" stroke="' + hd + '" stroke-width="1.6" fill="none" stroke-linecap="round" opacity="0.55"/>'
+      + '<path d="M' + (50 - hx + 2) + ' ' + (cy - hy * 0.9) + ' Q50 ' + (cy - hy * 1.12) + ' ' + (50 + hx - 2) + ' ' + (cy - hy * 0.9) + '" stroke="' + hd + '" stroke-width="1.5" fill="none" stroke-linecap="round" opacity="0.45"/>');
+
+  if (p.stijl === 'knot')
+    S.push('<ellipse cx="' + (50 + hx * 0.3) + '" cy="' + (vert + 8) + '" rx="10.5" ry="9" fill="' + haar + '"/>'
+      + '<ellipse cx="' + (50 + hx * 0.3) + '" cy="' + (vert + 8) + '" rx="10.5" ry="9" fill="#00000014"/>'
+      + '<path d="M' + (50 - hx + 4) + ' ' + (lijn - 1) + ' Q50 ' + (vert + 11) + ' ' + (50 + hx * 0.3) + ' ' + (vert + 12) + '" stroke="' + hd + '" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.75"/>');
+
+  if (p.zonbril) {
+    var zy = lijn + 5.5;
+    S.push('<path d="M' + (50 - hx - 1) + ' ' + (zy - 1) + ' Q50 ' + (zy - 8) + ' ' + (50 + hx + 1) + ' ' + (zy - 1) + '" stroke="#2b2b33" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="' + (50 - hx * 0.5) + '" cy="' + zy + '" rx="7.4" ry="5.4" fill="#2b2b33"/>'
+      + '<ellipse cx="' + (50 + hx * 0.5) + '" cy="' + zy + '" rx="7.4" ry="5.4" fill="#2b2b33"/>'
+      + '<path d="M' + (50 - hx * 0.5 + 7) + ' ' + (zy - 1.5) + ' H' + (50 + hx * 0.5 - 7) + '" stroke="#2b2b33" stroke-width="2.6"/>'
+      + '<ellipse cx="' + (50 - hx * 0.5 - 2) + '" cy="' + (zy - 1.6) + '" rx="2.4" ry="1.6" fill="#ffffff" opacity="0.32"/>'
+      + '<ellipse cx="' + (50 + hx * 0.5 - 2) + '" cy="' + (zy - 1.6) + '" rx="2.4" ry="1.6" fill="#ffffff" opacity="0.32"/>');
+  }
+
   if (p.stijl === 'kuif')
     S.push('<path d="M' + (50 - hx + 2) + ' ' + (lijn - 4) + ' L' + (50 - hx + 6) + ' ' + (vert + 14) + ' L' + (50 - 6) + ' ' + (lijn - 7) + ' L50 ' + (vert + 10) + ' L' + (50 + 8) + ' ' + (lijn - 7) + ' L' + (50 + hx - 4) + ' ' + (vert + 16) + ' L' + (50 + hx - 1) + ' ' + (lijn - 2) + ' Z" fill="' + haar + '"/>');
   if (p.stijl === 'staart')
@@ -250,11 +307,13 @@ function poppetje(p, breedte){
       + '<rect x="' + (50 + hx - 3) + '" y="' + (cy - 7) + '" width="8" height="6" rx="3" fill="#00000033"/></g>');
   S.push('<path d="M' + (50 - hx * 0.6) + ' ' + (vert + hy * 1.35) + ' C' + (50 - hx * 0.2) + ' ' + (vert + hy * 1.05) + ' ' + (50 + hx * 0.45) + ' ' + (vert + hy * 1.1) + ' ' + (50 + hx * 0.75) + ' ' + (vert + hy * 1.45) + '" stroke="#ffffff" stroke-width="3" opacity="0.26" fill="none" stroke-linecap="round"/>');
 
-  if (p.bril)
-    S.push('<circle cx="' + (50 - ox) + '" cy="' + oy + '" r="' + (L.oog + 3.4) + '" fill="#ffffff" fill-opacity="0.1" stroke="#3b3b44" stroke-width="2.3"/>'
-      + '<circle cx="' + (50 + ox) + '" cy="' + oy + '" r="' + (L.oog + 3.4) + '" fill="#ffffff" fill-opacity="0.1" stroke="#3b3b44" stroke-width="2.3"/>'
-      + '<path d="M' + (50 - ox + L.oog + 3.4) + ' ' + oy + ' H' + (50 + ox - L.oog - 3.4) + '" stroke="#3b3b44" stroke-width="2.3"/>'
-      + '<path d="M' + (50 - ox - L.oog - 3.4) + ' ' + (oy - 1) + ' L' + (50 - hx) + ' ' + (oy - 3) + ' M' + (50 + ox + L.oog + 3.4) + ' ' + (oy - 1) + ' L' + (50 + hx) + ' ' + (oy - 3) + '" stroke="#3b3b44" stroke-width="2.3"/>');
+  if (p.bril) {
+    var gw = L.oog * 2 + 5, gh = L.oog * 1.9, gx = 50 - ox - gw / 2, gy = oy - gh / 2;
+    S.push('<rect x="' + gx + '" y="' + gy + '" width="' + gw + '" height="' + gh + '" rx="3" fill="#ffffff" fill-opacity="0.08" stroke="#4a4a52" stroke-width="2"/>'
+      + '<rect x="' + (50 + ox - gw / 2) + '" y="' + gy + '" width="' + gw + '" height="' + gh + '" rx="3" fill="#ffffff" fill-opacity="0.08" stroke="#4a4a52" stroke-width="2"/>'
+      + '<path d="M' + (gx + gw) + ' ' + oy + ' H' + (50 + ox - gw / 2) + '" stroke="#4a4a52" stroke-width="2"/>'
+      + '<path d="M' + gx + ' ' + (oy - 1) + ' L' + (50 - hx) + ' ' + (oy - 3) + ' M' + (50 + ox + gw / 2) + ' ' + (oy - 1) + ' L' + (50 + hx) + ' ' + (oy - 3) + '" stroke="#4a4a52" stroke-width="2"/>');
+  }
   S.push('</g>');
 
   S.push('<circle cx="50" cy="' + L.nr + '" r="12" fill="' + (p.donkernr ? '#1a1f2b' : '#ffffff') + '" opacity="0.93"/>'
